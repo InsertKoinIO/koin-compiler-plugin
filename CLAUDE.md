@@ -248,6 +248,8 @@ Test classes are generated: `generateTests` (runs before `compileTestKotlin` whe
 
 **Proving RED for a diagnostic test**: the error-message runner passes when nothing fires and no `.errors.txt` exists, and writes whatever fires into a missing golden. So for a *missing*-diagnostic bug, hand-write the expected `.errors.txt` first; for a *false-positive* bug, commit an empty `.errors.txt` first. Otherwise the test is green on unfixed code, or bakes the bug into the golden.
 
+**Box tests ignore Koin diagnostics.** `AbstractJvmBoxTest` never reads the captured `[Koin][KOIN-…]` messages, so a box test compiles and runs even when the plugin reports KOIN-D001. A box test proves runtime behavior only; prove a compile-safety outcome with a `diagnostics/` or `crossmodule/` test.
+
 ## PR Guards — check on EVERY pull request
 
 Before opening (or approving) any PR, guards 1 and 2 must pass; guard 3 gates every published version.
