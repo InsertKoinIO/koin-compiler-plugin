@@ -271,6 +271,11 @@ class KoinAnnotationProcessor(
             // @Module with or without @ComponentScan
             val scanPackages = if (hasComponentScan) getComponentScanPackages(declaration) else emptyList()
             val definitionFunctions = collectDefinitionFunctions(declaration)
+            if (!declaration.isExpect) {
+                declaration.declarations.filterIsInstance<IrSimpleFunction>()
+                    .filterNot { it.isFakeOverride }
+                    .forEach(::warnOnScopeAnnotationMisuse)
+            }
             val includedModules = getModuleIncludes(declaration)
             val moduleCreatedAtStart = getModuleCreatedAtStart(declaration)
             moduleClasses.add(ModuleClass(declaration, hasComponentScan, scanPackages, definitionFunctions, includedModules, moduleCreatedAtStart))
@@ -321,6 +326,11 @@ class KoinAnnotationProcessor(
             return
         }
 
+        val isInstantiableClass = declaration.isClass &&
+            declaration.modality != Modality.ABSTRACT && declaration.modality != Modality.SEALED
+        if (!hasModule && isInstantiableClass) {
+            warnOnScopeAnnotationMisuse(declaration)
+        }
 
         if (definitionType != null || scopeArchetype != null) {
             val packageFqName = declaration.packageFqName ?: FqName.ROOT
@@ -350,6 +360,7 @@ class KoinAnnotationProcessor(
      * These are treated like annotated classes and can be discovered by @ComponentScan.
      */
     private fun processTopLevelFunction(declaration: IrSimpleFunction) {
+        if (!declaration.isExpect) warnOnScopeAnnotationMisuse(declaration)
         val definitionType = getDefinitionType(declaration) ?: return
         val returnType = declaration.returnType
         val returnTypeClass = (returnType.classifierOrNull?.owner as? IrClass) ?: return
@@ -367,6 +378,30 @@ class KoinAnnotationProcessor(
         ))
 
         logDefinitionDiscovery(declaration, definitionType, scopeArchetype, scopeClass, scopeName, bindings, createdAtStart, "function ${declaration.name}() -> ${returnTypeClass.name}")
+    }
+
+    // A scope annotation that yields no definition must say so: otherwise it fails only at runtime.
+    private fun warnOnScopeAnnotationMisuse(declaration: IrDeclaration) {
+        val definitionType = getDefinitionType(declaration)
+        val diagnostic = when {
+            definitionType == null && declaration.hasAnnotation(KoinAnnotationFqNames.SCOPE) ->
+                KoinDiagnostic.ScopeWithoutDefinition(describeForDiagnostic(declaration))
+            definitionType == DefinitionType.SCOPED && hasNoScope(declaration) ->
+                KoinDiagnostic.ScopedWithoutScope(describeForDiagnostic(declaration))
+            else -> return
+        }
+        val origin = SourceOrigin.of(declaration)
+        KoinPluginLogger.report(diagnostic, origin.filePath, origin.line ?: -1, origin.column ?: -1)
+    }
+
+    private fun hasNoScope(declaration: IrDeclaration): Boolean =
+        getScopeClass(declaration) == null && getScopeName(declaration) == null &&
+            getScopeArchetype(declaration) == null
+
+    private fun describeForDiagnostic(declaration: IrDeclaration): String = when (declaration) {
+        is IrSimpleFunction -> "${declaration.fqNameWhenAvailable ?: declaration.name}()"
+        is IrClass -> "${declaration.fqNameWhenAvailable ?: declaration.name}"
+        else -> declaration.toString()
     }
 
     /**

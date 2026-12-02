@@ -1,0 +1,5 @@
+test.kt:21:1 [Koin][KOIN-W016] testpkg.SessionCache has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
+test.kt:24:1 [Koin][KOIN-W016] testpkg.NamedSessionData has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
+test.kt:27:1 [Koin][KOIN-W016] testpkg.BareScopeData has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
+test.kt:31:1 [Koin][KOIN-W016] testpkg.sessionTicker() has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
+test.kt:37:5 [Koin][KOIN-W016] testpkg.AppModule.sessionClock() has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.

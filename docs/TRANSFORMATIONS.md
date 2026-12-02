@@ -146,16 +146,21 @@ buildWorker(MyWorker::class, null) { scope, params ->
 
 **Input**:
 ```kotlin
+@Scope(SessionScope::class)
 @Scoped
 class SessionData(val userId: String)
 ```
 
-**Generated**:
+**Generated** (in module body):
 ```kotlin
-buildScoped(SessionData::class, null) { scope, params ->
-    SessionData(scope.get())
+scope<SessionScope> {
+    buildScoped(SessionData::class, null) { scope, params ->
+        SessionData(scope.get())
+    }
 }
 ```
+
+`@Scoped` needs a scope: `@Scope(MyScope::class)`, `@Scope(name = "...")` or a scope archetype (5.2). Without one, no definition is generated and the plugin reports `KOIN-W017`.
 
 ### 2.6 Top-Level Functions
 
@@ -767,6 +772,8 @@ scope<MyScope> {
     }
 }
 ```
+
+`@Scope` needs a definition annotation next to it (`@Scoped`, `@Factory`…). `@Scope` alone generates nothing and the plugin reports `KOIN-W016`. A future release makes `@Scope` alone a scoped definition, as Koin Annotations (KSP) does.
 
 ### 5.2 Scope Archetypes
 

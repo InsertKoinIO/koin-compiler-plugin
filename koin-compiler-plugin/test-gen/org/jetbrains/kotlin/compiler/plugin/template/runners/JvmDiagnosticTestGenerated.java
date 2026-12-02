@@ -705,9 +705,21 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   }
 
   @Test
+  @TestMetadata("scope_without_definition_w016.kt")
+  public void testScope_without_definition_w016() {
+    runTest("koin-compiler-plugin/testData/diagnostics/scope_without_definition_w016.kt");
+  }
+
+  @Test
   @TestMetadata("scoped_cross_scope.kt")
   public void testScoped_cross_scope() {
     runTest("koin-compiler-plugin/testData/diagnostics/scoped_cross_scope.kt");
+  }
+
+  @Test
+  @TestMetadata("scoped_without_scope_w017.kt")
+  public void testScoped_without_scope_w017() {
+    runTest("koin-compiler-plugin/testData/diagnostics/scoped_without_scope_w017.kt");
   }
 
   @Test

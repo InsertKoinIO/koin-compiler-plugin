@@ -119,7 +119,7 @@ These work exactly the same:
 | `@Named("...")` | ✅ Same |
 | `@InjectedParam` | ✅ Same |
 | `@Property("...")` | ✅ Same |
-| `@Scope(T::class)` | ✅ Same |
+| `@Scope(T::class)` | ⚠️ Needs a definition annotation — see note below |
 | Custom `@Qualifier` annotation (no value) | ⚠️ Behavior change — see note below |
 
 ### Custom Qualifier Annotations — Behavior Change
@@ -147,6 +147,18 @@ koin.get<String>(named("BaseUrl"))
 ```
 
 Custom qualifier annotations that **carry a value** (enum or string arg, e.g. `@Dispatcher(IO)`) are unchanged — they continue to resolve as string qualifiers keyed on the value.
+
+### `@Scope` Needs a Definition Annotation
+
+With KSP, `@Scope(MyScope::class)` alone declares a `scoped` definition. With the Compiler Plugin it declares nothing yet, and the plugin reports `KOIN-W016` on the declaration. Add `@Scoped` next to it:
+
+```kotlin
+@Scope(MyScope::class)
+@Scoped
+class SessionData
+```
+
+`@Scope` + `@Scoped` keeps working when a future release makes `@Scope` alone a scoped definition, as with KSP.
 
 ### Package Changes
 

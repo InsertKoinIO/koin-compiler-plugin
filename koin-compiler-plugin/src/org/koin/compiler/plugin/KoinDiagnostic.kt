@@ -574,6 +574,28 @@ sealed class KoinDiagnostic(
         }
     }
 
+    /** KOIN-W016 — `@Scope` with no definition annotation generates nothing; KSP made it `scoped`. */
+    class ScopeWithoutDefinition(
+        declaration: String,
+    ) : KoinDiagnostic(
+        code = "KOIN-W016",
+        severity = Severity.WARNING,
+        message = "$declaration has @Scope but no definition annotation: no definition is generated for it, " +
+            "and a future release makes @Scope alone a scoped definition.\n  Add @Scoped (or @Factory) next to " +
+            "@Scope to declare it now, or remove @Scope if Koin should not define it.",
+    )
+
+    /** KOIN-W017 — `@Scoped` with no scope: no `scope { }` block takes it and `Module` has no scoped builder. */
+    class ScopedWithoutScope(
+        declaration: String,
+    ) : KoinDiagnostic(
+        code = "KOIN-W017",
+        severity = Severity.WARNING,
+        message = "$declaration is @Scoped but has no scope, so no definition is generated and resolving it " +
+            "fails at runtime.\n  Add @Scope(MyScope::class) or @Scope(name = \"...\"), or use @Single or " +
+            "@Factory for a root definition.",
+    )
+
     /** KOIN-A001 — `@KoinViewModel` used without `io.insert-koin:koin-core-viewmodel`. */
     class MissingViewModelArtifact(
         def: String,
