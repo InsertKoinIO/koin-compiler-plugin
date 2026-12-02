@@ -59,9 +59,6 @@ dependencies {
     annotationsRuntimeClasspath(libs.koin.ktor)
     annotationsRuntimeClasspath(libs.ktor.server.core)
 
-    // Kotzilla SDK for @Monitor annotation testing
-    annotationsRuntimeClasspath(libs.kotzilla.core)
-
     // Dependencies required to run the internal test framework.
     testRuntimeOnly(libs.junit)
     testRuntimeOnly(kotlin("reflect"))

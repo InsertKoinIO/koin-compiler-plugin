@@ -129,24 +129,19 @@ Detect missing dependencies at compile time instead of runtime crashes.
 - [x] `@ScopeId` support — see §2.8
 - [x] `Scope` parameter injection — see §2.9
 
-### 2.4 `@Monitor` Annotation Support ✅
-Function interception for logging and performance capture:
-- [x] `@Monitor` annotation on class or function
-- [x] Generate wrapper code to intercept function calls
-- [x] Log function entry/exit with parameters
-- [x] Capture execution time and performance metrics
-- [x] Integration with Koin's logging/monitoring API
+### 2.4 `@Monitor` Annotation Support → moved to Kotzilla SDK 3.1+
+Up to 1.2.3 the plugin wrapped `@Monitor` bodies with Kotzilla trace calls. Since 1.2.4 Kotzilla
+SDK 3.1+ and its Gradle plugin process `@Monitor`; the Koin compiler plugin leaves it untouched.
 
 ```kotlin
 @Monitor
 class MyService {
-    fun fetchData(): Data { ... }  // Calls will be intercepted
+    fun fetchData(): Data { ... }  // every public function traced
 }
 
-// Or on specific functions
 class MyService {
     @Monitor
-    fun fetchData(): Data { ... }  // Only this function intercepted
+    fun fetchData(): Data { ... }  // only this function traced
 }
 ```
 

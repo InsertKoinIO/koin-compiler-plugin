@@ -649,10 +649,6 @@ sealed class KoinDiagnostic(
             "$def in module $module. Property must be provided at runtime via properties().",
     )
 
-    /** KOIN-M001 — `@Monitor` used without the Kotzilla SDK on classpath. */
-    class MonitorNoSdk : KoinDiagnostic(
-        code = "KOIN-M001",
-        severity = Severity.WARNING,
-        message = "@Monitor: Kotzilla SDK not found on classpath - monitoring disabled",
-    )
+    // KOIN-M001 (MonitorNoSdk) retired in 1.2.4: the plugin no longer processes `@Monitor`, Kotzilla
+    // SDK 3.1+ does. The code is not reused.
 }

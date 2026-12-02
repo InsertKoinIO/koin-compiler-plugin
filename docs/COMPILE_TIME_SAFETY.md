@@ -608,9 +608,6 @@ IR Phase 3.5: validatePendingCallSites()
 
 IR Phase 3.6: validateCallSiteHintsFromDependencies()
   └── Discover and validate call-site hints from dependency modules
-
-IR Phase 4: KoinMonitorTransformer
-  └── Process @Monitor annotations
 ```
 
 ## Key Components

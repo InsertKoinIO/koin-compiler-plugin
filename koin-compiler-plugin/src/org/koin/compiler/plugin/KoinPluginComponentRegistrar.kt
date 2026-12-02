@@ -274,9 +274,8 @@ object KoinPluginLogger {
      * Log a message that is always emitted regardless of userLogs/debugLogs settings.
      *
      * Despite the name, this is NOT "never-silenceable, critical" material — its only current
-     * caller ([org.koin.compiler.plugin.ir.KoinMonitorTransformer.logSummary]) is a "@Monitor
-     * tracing enabled" feature-status summary, the same class of output as [user]. It obeys the
-     * same severity setting so it doesn't reintroduce #73 on its own.
+     * caller is the "compile-safety validation skipped" disclosure, the same class of output as
+     * [user]. It obeys the same severity setting so it doesn't reintroduce #73 on its own.
      */
     fun warn(message: String) {
         effectiveCollector.report(effectiveLogCompilerSeverity, "[Koin] $message")

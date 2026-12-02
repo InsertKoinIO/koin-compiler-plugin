@@ -283,13 +283,6 @@ class KoinIrExtension(
             }
         }
 
-        // Phase 4: Transform @Monitor annotated functions
-        // Wraps function bodies with Kotzilla trace calls for performance monitoring
-        KoinPluginLogger.debug { "Phase 4: Processing @Monitor annotations" }
-        val monitorTransformer = KoinMonitorTransformer(pluginContext)
-        moduleFragment.transform(monitorTransformer, null)
-        monitorTransformer.logSummary()
-
         // Final: emit one AI-assist CTA at the tail of the log if any Koin diagnostic fired.
         // Pass our captured collector to dodge the parallel-daemon singleton race.
         KoinPluginLogger.flushAiAssistCta(messageCollector)

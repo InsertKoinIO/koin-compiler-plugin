@@ -101,8 +101,8 @@ open class KoinGradleExtension(objectFactory: ObjectFactory) {
     val aiAssist: Property<Boolean> = objectFactory.property(Boolean::class.java).convention(true)
 
     /**
-     * Severity of the plugin's informational output — `userLogs`/`debugLogs` messages and
-     * `@Monitor` tracing-enabled summaries (default: `"warning"`, preserving today's behavior).
+     * Severity of the plugin's informational output — `userLogs`/`debugLogs` messages and the
+     * "compile-safety validation skipped" disclosure (default: `"warning"`, preserving today's behavior).
      *
      * Set to `"info"` if your build uses `allWarningsAsErrors` / `-Werror`: WARNING-severity
      * output fails such a build even though this is purely informational (issue #73). Does NOT

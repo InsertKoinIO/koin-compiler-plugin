@@ -84,7 +84,6 @@ koin-compiler-plugin/
 | `ScopeBlockBuilder.kt` | Builds `scope { }` DSL blocks |
 | `QualifierExtractor.kt` | Extracts qualifier annotations (`@Named`, `@Qualifier`) |
 | `ModuleFunctionResolver.kt` | Resolves `module()` extensions for `@Module` classes, cross-module included |
-| `KoinMonitorTransformer.kt` | Wraps `@Monitor` functions with Kotzilla trace calls |
 
 **Compile safety** (`ir/`) — design in [docs/COMPILE_TIME_SAFETY.md](docs/COMPILE_TIME_SAFETY.md)
 
@@ -113,7 +112,7 @@ koin-compiler-plugin/
 4. `DslHintGenerator` — emit/relay DSL hints for downstream modules
 5. `KoinStartTransformer` — entry points; full-graph safety via `CompileSafetyValidator`
 6. `CallSiteValidator.validateDslDefinitionGraph` — only when DSL defs exist and no typed entry point assembled a graph
-7. `KoinMonitorTransformer`, then the `aiAssist` hint if any diagnostic fired
+7. The `aiAssist` hint if any diagnostic fired
 
 Cross-module data travels only through hint functions (see [docs/PLUGIN_HINTS.md](docs/PLUGIN_HINTS.md)) — custom `@Qualifier` meta-annotations are not preserved in Kotlin metadata, so anything a downstream module must see needs a hint.
 
@@ -233,7 +232,7 @@ koin-compiler-plugin/
 │   │   ├── toplevel/      # Top-level function definitions
 │   │   ├── bindings/      # Interface auto-binding
 │   │   ├── safety/        # Compile safety that must still compile and run (largest suite)
-│   │   └── monitor/       # @Monitor (Kotzilla SDK)
+│   │   └── monitor/       # @Monitor left untouched (Kotzilla SDK 3.1+ processes it)
 │   ├── diagnostics/       # Single-module KOIN-Dxxx/Wxxx tests: *.errors.txt + *.fir.txt, both asserted
 │   ├── crossmodule/       # Multi-module diagnostics (`// MODULE:` blocks): only *.errors.txt is asserted
 │   └── registry/          # Input for KoinIrExtensionRegistryReleaseTest / KoinCompilationRetentionTest (not generated)
@@ -304,8 +303,8 @@ koinCompiler {
 
 ### Informational output severity (`allWarningsAsErrors` compatibility, #73)
 
-`userLogs`/`debugLogs` messages and `@Monitor` tracing-enabled summaries are emitted at WARNING
-severity by default, which fails a build compiled with Gradle's `allWarningsAsErrors` (`-Werror`)
+`userLogs`/`debugLogs` messages and the "compile-safety validation skipped" disclosure are emitted
+at WARNING severity by default, which fails a build compiled with Gradle's `allWarningsAsErrors` (`-Werror`)
 even though this output is purely informational. Set `logSeverity = "info"` to downgrade it —
 `INFO` is not treated as a build-failing warning under `-Werror`.
 

@@ -30,7 +30,7 @@
 9. [IR Phase 3.1 — DSL-only A3 Validation](#9-ir-phase-31)
 10. [IR Phase 3.5 — Call-site Validation](#10-ir-phase-35)
 11. [IR Phase 3.6 — Cross-module Call-site Hints](#11-ir-phase-36)
-12. [IR Phase 4 — @Monitor Transformation](#12-ir-phase-4)
+12. [IR Phase 4 — @Monitor (removed)](#12-ir-phase-4)
 13. [Helper Classes Reference](#13-helper-classes)
 14. [Data Model Reference](#14-data-models)
 15. [Hint Function Naming Convention](#15-hint-naming)
@@ -94,9 +94,6 @@ FIR (declaration generation + IC checker) → IR (everything else, in 8 ordered 
 │                             │         ├─────────────────────────────────────┤
 │                             │         │ Phase 3.6 — CallSiteValidator       │
 │                             │         │   validate dep callsite hints       │
-│                             │         ├─────────────────────────────────────┤
-│                             │         │ Phase 4 — KoinMonitorTransformer    │
-│                             │         │   wrap @Monitor bodies w/ trace{}   │
 │                             │         └─────────────────────────────────────┘
 └─────────────────────────────┘
 ```
@@ -126,7 +123,6 @@ FIR (declaration generation + IC checker) → IR (everything else, in 8 ordered 
 | `@Configuration("test") class M` | FIR `configurationModules` | Phase 3 `discoverConfigurationModules` | Loaded by `startKoin<App>()` when label matches |
 | `startKoin<App>()` | Phase 3 `visitCall` | Phase 3 A3 validation + `startKoinWith(...)` rewrite | `startKoinWith(listOf(M1().module(), …), …)` |
 | `koinInject<T>()` (compose) | Phase 2 `collectCallSiteIfResolutionFunction` | Phase 3.5 against graph or emits `callsite` hint | Validation error or deferred hint |
-| `@Monitor fun foo()` | Phase 4 `visitSimpleFunction` | `wrapBodyWithTrace` | `KotzillaCore.trace("foo") { ... }` |
 
 ### Reading order
 
@@ -265,7 +261,6 @@ All annotation FqNames. Key groups:
 - **Scope**: `SCOPE`, `VIEW_MODEL_SCOPE`, `ACTIVITY_SCOPE`, `ACTIVITY_RETAINED_SCOPE`, `FRAGMENT_SCOPE`
 - **Parameter**: `NAMED`, `QUALIFIER`, `INJECTED_PARAM`, `PROPERTY`, `PROPERTY_VALUE`, `PROVIDED`, `SCOPE_ID`
 - **App**: `KOIN_APPLICATION`
-- **Monitor**: `MONITOR`, `KOTZILLA_CORE`
 - **JSR-330**: `JAKARTA_SINGLETON`, `JAKARTA_INJECT`, `JAKARTA_NAMED`, `JAKARTA_QUALIFIER`, `JAVAX_*`
 - **Core classes**: `KOIN_MODULE`, `SCOPE_CLASS`, `PARAMETERS_HOLDER`, `MODULE_DSL`, `SCOPE_DSL`, `PLUGIN_MODULE_DSL`, `QUALIFIER_PACKAGE`
 - **Call-site functions**: `CALL_SITE_RESOLUTION_FUNCTIONS` (19 entries: compose, compose-viewmodel, androidx-compose, androidx-compose-navigation, core, android, android-viewmodel, ktor). `Scope.get`/`inject` are intentionally excluded — used by plugin-generated code and indistinguishable from user calls.
@@ -1223,36 +1218,9 @@ for each hintFunction:
 
 ---
 
-## 12. IR Phase 4 — @Monitor Transformation
+## 12. IR Phase 4 — @Monitor (removed)
 
-### `KoinMonitorTransformer` (KoinMonitorTransformer.kt)
-
-**Extends `IrElementTransformerVoid`.**
-
-```
-Wraps @Monitor function bodies with:
-  KotzillaCore.getDefaultInstance().trace("functionName") { originalBody }
-  // For suspend: suspendTrace("functionName") { originalBody }
-
-@Monitor on class → applies to all public functions in that class.
-
-logSummary(): Reports number of functions transformed + warnings for missing SDK.
-```
-
-### Cheat sheet — Phase 4
-
-`KoinMonitorTransformer.kt` (323 lines)
-
-| Member | Line | What |
-|--------|------|------|
-| `visitSimpleFunction` | L116 | wrap eligible function bodies |
-| `logSummary` | L170 | end-of-phase report |
-| `shouldMonitorFunction` | L176 | `@Monitor` on fn or enclosing class? + public/non-suspend check |
-| `IrDeclaration.hasAnnotation` | L192 | local helper |
-| `generateLabel` | L198 | trace label = function name |
-| `wrapBodyWithTrace` | L207 | builds `KotzillaCore.trace("…") { original }` |
-| `createTraceLambda` | L250 | lambda containing the original body |
-| `transformBodyForLambda` | L299 | rewires `return` statements inside lambda |
+Since 1.2.4 the plugin no longer processes `@Monitor`: Kotzilla SDK 3.1+ and its Gradle plugin do.
 
 ---
 
@@ -1635,7 +1603,7 @@ q_<sanitized>: Unit                  // Roster entry (one per qualifier on roste
 
 **Error severity**:
 - A2/A3/A4 missing dependency → `KoinPluginLogger.error()` → **compilation fails**
-- @Property missing → `KoinDiagnostic.MissingPropertyValue` (`KOIN-P001`) via `KoinPluginLogger.report()` → **warning only** (not `warn()` — that's reserved for `@Monitor` tracing-enabled summaries)
+- @Property missing → `KoinDiagnostic.MissingPropertyValue` (`KOIN-P001`) via `KoinPluginLogger.report()` → **warning only** (not `warn()` — that's reserved for the "compile-safety validation skipped" disclosure)
 - Unreachable modules → `KoinPluginLogger.error()` → **compilation fails**
 
 ---

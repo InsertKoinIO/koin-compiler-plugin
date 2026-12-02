@@ -85,8 +85,9 @@ class KoinCommandLineProcessor : CommandLineProcessor {
         CliOption(
             optionName = OPTION_LOG_SEVERITY,
             valueDescription = "<warning|info>",
-            description = "Severity of the plugin's informational output (user/debug logs, @Monitor summaries). 'info' is safe under allWarningsAsErrors.",
-            required = false
+            description = "Severity of the plugin's informational output (user/debug logs, no-entry-point " +
+                "disclosure). 'info' is safe under allWarningsAsErrors.",
+            required = false,
         ),
         CliOption(
             optionName = OPTION_VERSION_CHECK_SEVERITY,

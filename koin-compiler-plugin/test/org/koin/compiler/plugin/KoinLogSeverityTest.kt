@@ -104,7 +104,7 @@ class KoinLogSeverityTest {
 
     @Test
     fun `real diagnostics stay at their own severity regardless of logSeverity`() {
-        // KOIN-W001/P001/M001 (WARNING-severity diagnostics) and KOIN-D001 (ERROR) must not be
+        // KOIN-W001/P001 (WARNING-severity diagnostics) and KOIN-D001 (ERROR) must not be
         // affected by the informational-output severity setting — only `user`/`debug`/`userFir`/
         // `debugFir`/`warn` are in scope for #73.
         val rec = Recorder()
@@ -113,13 +113,11 @@ class KoinLogSeverityTest {
         KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
         KoinPluginLogger.report(KoinDiagnostic.UnreachableModule("m", listOf("T")))
         KoinPluginLogger.report(KoinDiagnostic.MissingPropertyValue("k", "D", "M"))
-        KoinPluginLogger.report(KoinDiagnostic.MonitorNoSdk())
 
-        assertEquals(4, rec.reports.size)
+        assertEquals(3, rec.reports.size)
         assertEquals(CompilerMessageSeverity.ERROR, rec.reports[0].severity, "KOIN-D001 must stay ERROR")
         assertEquals(CompilerMessageSeverity.WARNING, rec.reports[1].severity, "KOIN-W001 must stay WARNING")
         assertEquals(CompilerMessageSeverity.WARNING, rec.reports[2].severity, "KOIN-P001 must stay WARNING")
-        assertEquals(CompilerMessageSeverity.WARNING, rec.reports[3].severity, "KOIN-M001 must stay WARNING")
     }
 
     @Test
