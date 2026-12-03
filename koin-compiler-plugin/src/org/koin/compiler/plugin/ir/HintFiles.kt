@@ -8,6 +8,8 @@ import org.jetbrains.kotlin.fir.builder.buildPackageDirective
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.builder.buildFile
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
+import org.jetbrains.kotlin.ir.builders.declarations.addTypeParameter
+import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
@@ -43,7 +45,7 @@ import kotlin.io.path.absolutePathString
  * FIR-output file shared the hints package). A synthetic file is never in the FIR output, so on
  * Native/JS/Wasm its hints were silently dropped (#105, #106, #113). On those platforms FIR declares
  * an anchor in the hints package ([KoinPluginConstants.HINT_ANCHOR_NAME]), and every hint is
- * parented to the anchor's file instead.
+ * parented to the anchor's file instead, and made this KLIB's own ([bindToKlib]).
  *
  * JVM has no anchor: each batch keeps its own synthetic file, which compiles to its own class
  * (regenerated wholesale, so a removed hint leaves no orphan class for IC to miss). When
@@ -63,7 +65,8 @@ internal fun addHintFunctions(
     fileName: String,
     sourceBacked: Boolean,
 ) {
-    val hintFile = moduleFragment.findHintAnchorFile()
+    val anchorFile = moduleFragment.findHintAnchorFile()
+    val hintFile = anchorFile
         ?: createSyntheticHintFile(
             context,
             moduleFragment,
@@ -71,8 +74,13 @@ internal fun addHintFunctions(
             // JVM only: KLIB keys files by path, a second file at a source's path must not exist there.
             HintFileLocation(basePath, fileName, sourceBacked && firModuleData.platform.isJvm()),
         )
+    val klibMarker = anchorFile?.let { moduleFragment.findKlibMarker() }
+    if (anchorFile != null && klibMarker == null) {
+        KoinPluginLogger.debug { "  WARN: no KLIB marker in the hints package, hints stay unique per KLIB file only" }
+    }
     val taken = hintFile.declarations.filterIsInstance<IrSimpleFunction>().mapTo(mutableSetOf()) { it.signatureKey() }
     for (function in functions) {
+        klibMarker?.let { function.bindToKlib(it) }
         function.makeSignatureUniqueIn(context, taken, position = hintFile.declarations.size)
         hintFile.addChild(function)
         function.parent = hintFile
@@ -102,6 +110,27 @@ private fun IrSimpleFunction.makeSignatureUniqueIn(context: IrPluginContext, tak
         parameters = parameters + newUnitParameter(context, this, "dup${marker}_$position")
     }
 }
+
+/**
+ * A KLIB signature is a hint's name, parameter types and type-parameter bounds, never the KLIB that
+ * declares it. A hint relayed under its owner's name (`relayIncludedModuleHints`,
+ * `relayConfigurationHints`, `relayDslDefinitionHints`), or one two modules build alike (a `callsite`
+ * of one type), is then one signature in several KLIBs, and once a link loads two of them (an
+ * `export()`ed library is enough) the Native linker fails with "IrSimpleFunctionSymbolImpl is already
+ * bound" (#146, #149). A type parameter bounded by this KLIB's [marker] makes the signature this
+ * KLIB's own. Decoders read value parameters only, so no consumer, older ones included, sees it.
+ */
+private fun IrSimpleFunction.bindToKlib(marker: IrClass) {
+    if (typeParameters.isEmpty()) {
+        addTypeParameter(KoinPluginConstants.KLIB_MARKER_TYPE_PARAMETER, marker.symbol.defaultType)
+    }
+}
+
+private fun IrModuleFragment.findKlibMarker(): IrClass? = files.asSequence()
+    .filter { it.packageFqName == KoinModuleFirGenerator.HINTS_PACKAGE }
+    .flatMap { it.declarations.asSequence() }
+    .filterIsInstance<IrClass>()
+    .firstOrNull { it.name.asString().startsWith(KoinPluginConstants.KLIB_MARKER_PREFIX) }
 
 private fun IrSimpleFunction.signatureKey(): String =
     name.asString() + "(" + parameters.joinToString(",") { it.type.render() } + ")"

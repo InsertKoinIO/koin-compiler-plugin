@@ -226,6 +226,28 @@ object KoinPluginConstants {
      */
     const val HINT_ANCHOR_NAME = "koin_hints_anchor"
 
+    /**
+     * Prefix of the internal interface FIR declares beside the hint anchor, one per KLIB. Every hint
+     * of that KLIB, FIR-built or IR-built, is generic over it, so two KLIBs never declare one hint
+     * signature (see `bindToKlib` in HintFiles.kt). Never declared on JVM.
+     */
+    const val KLIB_MARKER_PREFIX = "KoinHintsKlib_"
+
+    /** Name of the type parameter, bounded by the KLIB marker, that every hint of a KLIB declares. */
+    const val KLIB_MARKER_TYPE_PARAMETER = "Klib"
+
+    /**
+     * The KLIB marker's name for [moduleName], the compilation's module name: the KLIB's
+     * `unique_name`, which one link never holds twice. The hash keeps apart two names that
+     * sanitize to the same identifier.
+     */
+    fun klibMarkerName(moduleName: String): String {
+        val identifier = moduleName.replace(NON_IDENTIFIER_CHAR, "_")
+        return KLIB_MARKER_PREFIX + identifier + "_" + Integer.toHexString(moduleName.hashCode())
+    }
+
+    private val NON_IDENTIFIER_CHAR = Regex("[^A-Za-z0-9_]")
+
     /** Function name for call-site hints (deferred validation across modules). */
     const val CALLSITE_HINT_NAME = "callsite"
 

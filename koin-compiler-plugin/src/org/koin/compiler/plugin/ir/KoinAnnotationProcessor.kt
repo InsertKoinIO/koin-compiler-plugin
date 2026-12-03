@@ -949,7 +949,8 @@ class KoinAnnotationProcessor(
         // functions → a hard KLIB SignatureClashDetector failure on native/wasm (invisible on JVM).
         // Dedupe COMPILATION-WIDE — emit each return-fqn once — mirroring InjectedParamHintGenerator's
         // single cross-compilation index. `.add()` returns true only on first encounter. (Cross-*Gradle*-
-        // module duplicates are fine: separate klibs.) The set is a field shared with
+        // module duplicates are fine: each KLIB's hints are generic over its own marker, see
+        // bindToKlib in HintFiles.kt.) The set is a field shared with
         // [emitOrphanFuncReqsHints], which runs AFTER this and therefore only emits funcreqs for
         // top-level functions NOT already covered by a @ComponentScan module here (true orphans).
         for (moduleClass in modulesWithScan) {

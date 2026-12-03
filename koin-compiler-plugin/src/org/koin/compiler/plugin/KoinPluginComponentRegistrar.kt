@@ -433,7 +433,7 @@ class KoinPluginComponentRegistrar: CompilerPluginRegistrar() {
         // trailing AI-assist CTA so a parallel daemon compilation can't redirect its output.
         adapter.registerCompilerExtensions(
             this,
-            KoinPluginRegistrar(),
+            KoinPluginRegistrar(configuration.get(CommonConfigurationKeys.MODULE_NAME)),
             KoinIrExtension(lookupTracker, expectActualTracker, messageCollector, KoinPluginLogger.captureFlags()),
         )
     }
