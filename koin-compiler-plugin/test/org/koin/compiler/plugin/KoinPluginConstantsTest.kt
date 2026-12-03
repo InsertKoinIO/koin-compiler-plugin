@@ -19,6 +19,14 @@ class KoinPluginConstantsTest {
     }
 
     @Test
+    fun `KLIB marker names are identifiers, distinct for module names that sanitize alike`() {
+        val names = listOf("app:lib-a", "app:lib_a", "app:lib.a", "app:lib-a_test")
+            .map { KoinPluginConstants.klibMarkerName(it) }
+        assertEquals(names.size, names.toSet().size)
+        names.forEach { assertTrue(Regex("[A-Za-z_][A-Za-z0-9_]*").matches(it), it) }
+    }
+
+    @Test
     fun `definition types are correct`() {
         assertEquals("single", KoinPluginConstants.DEF_TYPE_SINGLE)
         assertEquals("factory", KoinPluginConstants.DEF_TYPE_FACTORY)
