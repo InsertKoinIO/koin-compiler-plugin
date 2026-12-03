@@ -1854,7 +1854,8 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
      * Cross-module top-level FUNCTION discovery hints. Function name format:
      * definition_function_<type> (e.g., definition_function_single). The hint carries the return
      * type as the parameter type (what the function provides), plus additional parameters
-     * encoding bindings, scope, and qualifier metadata.
+     * encoding bindings, scope, and qualifier metadata, and last the function itself (`funcref_`)
+     * so the scanning module can register it.
      */
     private fun generateDefinitionFunctionHintFunctions(callableId: CallableId, funcDefType: String): List<FirNamedFunctionSymbol> {
         val matchingFunctions = definitionFunctionInfos.filter { it.definitionType == funcDefType }
@@ -1896,6 +1897,10 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
                     val sanitized = funcPackage.replace(".", "_")
                     valueParameter(Name.identifier("funcpkg_$sanitized"), session.builtinTypes.unitType.coneType)
                 }
+                valueParameter(
+                    KoinPluginConstants.functionRefHintParamName(funcInfo.functionSymbol.callableId),
+                    session.builtinTypes.unitType.coneType,
+                )
             }.apply { markAsDeprecatedHidden() }.symbol
         }
     }

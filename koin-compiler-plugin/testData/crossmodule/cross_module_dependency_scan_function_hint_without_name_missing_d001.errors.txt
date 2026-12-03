@@ -1,0 +1,3 @@
+[Koin][KOIN-D001] Missing dependency: lib.Clock
+  required by: app.Ticker (parameter 'clock')
+  in module: app

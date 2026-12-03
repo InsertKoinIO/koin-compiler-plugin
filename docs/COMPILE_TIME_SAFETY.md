@@ -735,7 +735,7 @@ sealed class Definition {
 ```
 
 - **DslDef** — collected during Phase 2 (`KoinDSLTransformer`) when DSL calls like `single<T>()` or `factory<T>()` are transformed. Participates in A3 (Phase 3/3.1) and A4 (Phase 3.5) validation as both provider and consumer.
-- **ExternalFunctionDef** — provider-only definition discovered from cross-module function hints. Represents a tagged top-level function (`@Singleton fun provide...()`) from another Gradle module. Only contributes to the provided types set; its own requirements were validated in its source module.
+- **ExternalFunctionDef** — provider-only: a tagged top-level function (`@Singleton fun provide...()`) that another module's `module()` registers, read from that module's hints. Only contributes to the provided types set. An orphan function a `@ComponentScan` reaches in another Gradle module is a `TopLevelFunctionDef` instead (since 1.2.4): the scanning module registers it and reads its requirements off the function.
 
 ## `@Configuration` Label Discovery (module discovery, not a validation pass)
 
@@ -871,7 +871,7 @@ hand-written lambda body.
 
 ### Phase C: Known Limitations
 
-Cross-module **class** definitions have full metadata (annotations are available from JAR metadata). Cross-module **top-level function** definitions use `ExternalFunctionDef` with metadata encoded in hint function parameters (C2):
+Cross-module **class** definitions have full metadata (annotations are available from JAR metadata). A scanned cross-module **top-level function** is resolved through its hint's `funcref_` parameter and read like a local one (since 1.2.4); its qualifier comes from the hint, since a custom `@Qualifier` doesn't survive in metadata. Function providers read from another module's hints (`ExternalFunctionDef`) carry their metadata in hint parameters (C2):
 
 | Metadata | Encoding | Status |
 |----------|----------|--------|
@@ -879,4 +879,4 @@ Cross-module **class** definitions have full metadata (annotations are available
 | `@Scope(MyScope::class)` | `scope` hint parameter | Done |
 | Bindings (supertypes) | `binding0`, `binding1`, ... hint params | Done |
 
-**Remaining limitation:** Package filtering for function hints is based on the **return type's package**, not the function's own package. If `@Singleton fun provideRepo(): Repository` is in package `infra` but `Repository` is in package `domain`, the `@ComponentScan` must match `domain`.
+A scanned function is matched on its **own package**, like a local one: `@ComponentScan("infra")` finds `@Singleton fun provideRepo(): domain.Repository` declared in `infra`.

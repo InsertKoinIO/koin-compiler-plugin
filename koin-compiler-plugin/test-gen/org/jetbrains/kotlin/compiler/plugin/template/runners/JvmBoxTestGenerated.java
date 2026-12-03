@@ -181,6 +181,24 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     }
 
     @Test
+    @TestMetadata("cross_module_componentscan_toplevel_function.kt")
+    public void testCross_module_componentscan_toplevel_function() {
+      runTest("koin-compiler-plugin/testData/box/modules/cross_module_componentscan_toplevel_function.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_componentscan_toplevel_function_local_wins.kt")
+    public void testCross_module_componentscan_toplevel_function_local_wins() {
+      runTest("koin-compiler-plugin/testData/box/modules/cross_module_componentscan_toplevel_function_local_wins.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_componentscan_toplevel_function_scoped_local.kt")
+    public void testCross_module_componentscan_toplevel_function_scoped_local() {
+      runTest("koin-compiler-plugin/testData/box/modules/cross_module_componentscan_toplevel_function_scoped_local.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_dsl_bind_narrowed_dependency_no_false_cycle.kt")
     public void testCross_module_dsl_bind_narrowed_dependency_no_false_cycle() {
       runTest("koin-compiler-plugin/testData/box/modules/cross_module_dsl_bind_narrowed_dependency_no_false_cycle.kt");

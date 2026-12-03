@@ -1115,16 +1115,20 @@ class KoinAnnotationProcessor(
             val defTypeStr = definitionTypeToString(definition.definitionType)
             val targetClass = definition.returnTypeClass
 
+            if (definition is Definition.TopLevelFunctionDef && !definition.declaredInDependency) {
+                collectTopLevelFunctionHint(
+                    definition, defTypeStr, targetClass, sanitizedModuleId, moduleClass, hintFunctions, qualifiedEntriesByDefType
+                )
+                continue
+            }
             when (definition) {
-                is Definition.ClassDef, is Definition.ExternalFunctionDef -> {
+                // A dependency's function: its funcreqs carrier ships with that dependency, a copy here would clash.
+                is Definition.ClassDef, is Definition.ExternalFunctionDef, is Definition.TopLevelFunctionDef -> {
                     scanHintFor(definition, sanitizedModuleId, qualifiedEntriesByDefType)?.let {
                         hintFunctions.add(it)
                         KoinPluginLogger.debug { "    + scan hint ${it.name}: ${targetClass.name} ($defTypeStr)" }
                     }
                 }
-                is Definition.TopLevelFunctionDef -> collectTopLevelFunctionHint(
-                    definition, defTypeStr, targetClass, sanitizedModuleId, moduleClass, hintFunctions, qualifiedEntriesByDefType
-                )
                 is Definition.DslDef -> continue
                 is Definition.FunctionDef -> {} // Resolved from module class, not via hints
             }
@@ -1202,8 +1206,9 @@ class KoinAnnotationProcessor(
     }
 
     /**
-     * Re-published scan hint for a [Definition.ClassDef] / [Definition.ExternalFunctionDef] under
-     * [sanitizedModuleId] — shared by the scan loop below and [relayIncludedModuleHints]. A class
+     * Re-published scan hint for a [Definition.ClassDef], [Definition.ExternalFunctionDef] or a
+     * dependency's [Definition.TopLevelFunctionDef] under [sanitizedModuleId] — shared by the scan
+     * loop below and [relayIncludedModuleHints]. A class
      * goes under the class-scan name; a function provider under the function-scan names (shared name
      * when unqualified, per-qualifier entry recorded in [qualifiedEntriesByDefType] for the roster),
      * or the consumer would rebuild it as a class and validate its return type's constructor (#114).
@@ -1223,32 +1228,35 @@ class KoinAnnotationProcessor(
                 definition.scopeClass,
                 definition.qualifier ?: qualifierExtractor.extractFromClass(definition.irClass),
             )
-            is Definition.ExternalFunctionDef ->
+            is Definition.ExternalFunctionDef, is Definition.TopLevelFunctionDef ->
                 functionScanHintFor(definition, defTypeStr, sanitizedModuleId, qualifiedEntriesByDefType)
             else -> null
         }?.eraseTypesThisModuleCannotName(context) // relays and scans reaching into a dependency
     }
 
     private fun functionScanHintFor(
-        definition: Definition.ExternalFunctionDef,
+        definition: Definition,
         defTypeStr: String,
         sanitizedModuleId: String,
         qualifiedEntriesByDefType: MutableMap<String, LinkedHashSet<String>>,
     ): IrSimpleFunction? {
-        val hintName = functionScanHintName(definition, defTypeStr, sanitizedModuleId, qualifiedEntriesByDefType)
+        val qualifier = resolvedQualifierFor(definition)
+        val hintName =
+            functionScanHintName(definition, qualifier, defTypeStr, sanitizedModuleId, qualifiedEntriesByDefType)
         val hint = hintName?.let {
             createHintFunction(
                 it,
                 definition.returnTypeClass,
                 definition.bindings,
                 definition.scopeClass,
-                definition.qualifier,
+                qualifier,
             )
         }
         // Carry the provider's requirements in the entry itself: its own carrier sits in a module
         // a consumer two hops away can't see (#114). Older consumers ignore these parameters.
         hint?.let { function ->
-            requirementParams(definition.requirements, function.name.asString()) { name, type ->
+            val mustValidate = definition.requirements.filter { it.requiresValidation() }
+            requirementParams(mustValidate, function.name.asString()) { name, type ->
                 hintValueParameter(function, name, type)
             }?.let { function.parameters = function.parameters + it }
         }
@@ -1257,13 +1265,13 @@ class KoinAnnotationProcessor(
 
     /** Shared name when unqualified; per-qualifier entry when qualified; null for a duplicate (type, qualifier). */
     private fun functionScanHintName(
-        definition: Definition.ExternalFunctionDef,
+        definition: Definition,
+        qualifier: QualifierValue?,
         defTypeStr: String,
         sanitizedModuleId: String,
         qualifiedEntriesByDefType: MutableMap<String, LinkedHashSet<String>>,
     ): Name? {
-        val qualifier = definition.qualifier
-            ?: return KoinModuleFirGenerator.moduleScanFunctionHintFunctionName(sanitizedModuleId, defTypeStr)
+        qualifier ?: return KoinModuleFirGenerator.moduleScanFunctionHintFunctionName(sanitizedModuleId, defTypeStr)
         val discriminator = qualifierDiscriminator(qualifier)
         qualifiedEntriesByDefType.getOrPut(defTypeStr) { LinkedHashSet() }.add(discriminator)
         val entryKey = qualifiedEntryKey(sanitizedModuleId, defTypeStr, definition.returnTypeClass, discriminator)
@@ -2083,28 +2091,121 @@ class KoinAnnotationProcessor(
             ).attachA3Metadata(defFunc.irFunction) { parameterAnalyzer.analyzeFunction(defFunc.irFunction) }
         })
 
-        // Cross-module top-level function definitions from hints
-        // These are provider-only (requirements validated in source module)
-        if (moduleClass.hasComponentScan) {
-            val scanPackages = moduleClass.scanPackages.ifEmpty {
-                listOf(moduleClass.irClass.packageFqName?.asString() ?: "")
-            }
-            val crossModuleFunctionDefs = discoverFunctionDefinitionsFromHints(scanPackages)
-            if (crossModuleFunctionDefs.isNotEmpty()) {
-                KoinPluginLogger.debug { "  Found ${crossModuleFunctionDefs.size} cross-module function definitions" }
-                if (KoinPluginLogger.userLogsEnabled) {
-                    val moduleName = moduleClass.irClass.name.asString()
-                    KoinPluginLogger.user { "  $moduleName: Cross-module scan found ${crossModuleFunctionDefs.size} function definitions:" }
-                    crossModuleFunctionDefs.forEach { def ->
-                        KoinPluginLogger.user { "    @${def.definitionType.name} providing ${def.returnTypeClass.name}" }
-                    }
-                }
-                definitions.addAll(crossModuleFunctionDefs)
-            }
-        }
+        // Orphan top-level functions of other Gradle modules: registered here, as scanned classes are.
+        if (moduleClass.hasComponentScan) definitions.addAll(scannedDependencyFunctionDefs(moduleClass, definitions))
 
         return definitions
     }
+
+    /**
+     * [discoverScannedDependencyFunctions] for [moduleClass], minus the ones a local definition
+     * provides with the same type, qualifier and scope: the local one wins.
+     */
+    private fun scannedDependencyFunctionDefs(
+        moduleClass: ModuleClass,
+        localDefinitions: List<Definition>,
+    ): List<Definition.TopLevelFunctionDef> {
+        val localKeys = localDefinitions.mapTo(mutableSetOf()) { scopedDedupeKey(it) }
+        val crossModuleFunctionDefs =
+            discoverScannedDependencyFunctions(moduleClass.effectiveScanPackages(), moduleClass.irClass.fileOrNull)
+                .filterNot { scopedDedupeKey(it) in localKeys }
+        if (crossModuleFunctionDefs.isNotEmpty() && KoinPluginLogger.userLogsEnabled) {
+            val moduleName = moduleClass.irClass.name.asString()
+            KoinPluginLogger.user { "  $moduleName: Cross-module scan found ${crossModuleFunctionDefs.size} function definitions:" }
+            crossModuleFunctionDefs.forEach { def ->
+                val function = def.irFunction.fqNameWhenAvailable
+                KoinPluginLogger.user { "    @${def.definitionType.name} on function $function()" }
+            }
+        }
+        return crossModuleFunctionDefs
+    }
+
+    /**
+     * Orphan top-level definition functions of other Gradle modules under [scanPackages], read from
+     * their `definition_function_*` hints and resolved, so this module registers them. Matched on the
+     * function's own package, like a local function. A hint without `funcref_` (plugin before 1.2.4)
+     * names no function: nothing to register, so it isn't counted either.
+     */
+    private fun discoverScannedDependencyFunctions(
+        scanPackages: List<String>,
+        moduleFile: IrFile?,
+    ): List<Definition.TopLevelFunctionDef> {
+        val seenFunctions = mutableSetOf<String>()
+        return KoinModuleFirGenerator.ALL_DEFINITION_TYPES.flatMap { defType ->
+            val hintName = KoinModuleFirGenerator.definitionFunctionHintFunctionName(defType)
+            cachedReferenceFunctions(CallableId(KoinModuleFirGenerator.HINTS_PACKAGE, hintName)).mapNotNull { hint ->
+                scannedDependencyFunction(hint.owner.regularParameters, defType, scanPackages, moduleFile)
+                    ?.takeIf { seenFunctions.add(functionIdentity(it.irFunction)) }
+            }
+        }
+    }
+
+    /** One `definition_function_*` hint as a definition to register, or null when it isn't one here. */
+    private fun scannedDependencyFunction(
+        params: List<IrValueParameter>,
+        defType: String,
+        scanPackages: List<String>,
+        moduleFile: IrFile?,
+    ): Definition.TopLevelFunctionDef? {
+        val definitionType = parseDefinitionType(defType)
+        val returnTypeClass = params.firstOrNull()?.let { hintClasses.parameterClass(params, it) }
+        val function = returnTypeClass?.let { scannedHintedFunction(params, it, scanPackages) }
+        if (definitionType == null || returnTypeClass == null || function == null) return null
+
+        trackLookup(lookupTracker, moduleFile, function.getPackageFragment().packageFqName, function.name.asString())
+        KoinPluginLogger.debug {
+            "    Discovered function def: ${function.fqNameWhenAvailable} -> ${returnTypeClass.name} ($defType)"
+        }
+        return Definition.TopLevelFunctionDef(
+            irFunction = function,
+            definitionType = definitionType,
+            returnTypeClass = returnTypeClass,
+            bindings = getExplicitBindings(function) ?: emptyList(),
+            scopeClass = getScopeClass(function),
+            scopeName = getScopeName(function),
+            scopeArchetype = getScopeArchetype(function),
+            createdAtStart = getCreatedAtStart(function),
+            qualifier = qualifierFromHint(params) ?: qualifierExtractor.extractFromDeclaration(function),
+            declaredInDependency = true,
+        ).attachA3Metadata(function) { parameterAnalyzer.analyzeFunction(function) }
+    }
+
+    /** The function a hint names, when [scanPackages] cover it and no local definition already is it. */
+    private fun scannedHintedFunction(
+        params: List<IrValueParameter>,
+        returnTypeClass: IrClass,
+        scanPackages: List<String>,
+    ): IrSimpleFunction? {
+        val functionId = KoinPluginConstants.hintFunctionRef(params.map { it.name })
+        if (functionId == null) {
+            KoinPluginLogger.debug { "    Skipping ${returnTypeClass.name}: hint names no function" }
+        }
+        return functionId
+            ?.takeIf { matchesScanPackages(it.packageName.asString(), scanPackages) }
+            ?.let { resolveHintedFunction(it, returnTypeClass) }
+            ?.takeIf { function -> definitionTopLevelFunctions.none { it.irFunction == function } }
+    }
+
+    /**
+     * The definition function [functionId] names, returning [returnTypeClass]. Null when it's gone,
+     * not public (another module can't call it: invalid IR), or overloaded into ambiguity.
+     */
+    private fun resolveHintedFunction(functionId: CallableId, returnTypeClass: IrClass): IrSimpleFunction? {
+        val candidates = cachedReferenceFunctions(functionId).map { it.owner }.filter { function ->
+            function.visibility.isPublicAPI &&
+                function.returnType.classFqName == returnTypeClass.fqNameWhenAvailable &&
+                getDefinitionType(function) != null
+        }
+        // KLIB can surface one function as several symbols: same identity, not an overload.
+        val distinct = candidates.distinctBy { functionIdentity(it) }
+        if (distinct.size != 1) {
+            KoinPluginLogger.debug { "    Skipping $functionId: ${distinct.size} matching definition functions" }
+        }
+        return distinct.singleOrNull()
+    }
+
+    private fun functionIdentity(function: IrSimpleFunction): String =
+        "${function.fqNameWhenAvailable}(${function.parameters.joinToString { it.type.classFqName?.asString() ?: "?" }})"
 
     private fun findMatchingDefinitions(moduleClass: ModuleClass): List<DefinitionClass> {
         // Only scan if @ComponentScan is present
@@ -2229,18 +2330,7 @@ class KoinAnnotationProcessor(
 
                 // Qualifier from hint params (cross-module), fallback to direct extraction.
                 // Direct extraction is unreliable for `@Qualifier` meta-annotations on cross-module classes.
-                val qualifier: QualifierValue? = run {
-                    val qParam = params.firstOrNull { it.name.asString().startsWith("qualifier_") }
-                    if (qParam != null) {
-                        QualifierValue.StringQualifier(KoinPluginConstants.unsanitizeQualifierName(qParam.name.asString().removePrefix("qualifier_")))
-                    } else {
-                        val qTypeParam = params.firstOrNull { it.name.asString() == "qualifierType" }
-                        if (qTypeParam != null) {
-                            val qClass = hintClasses.parameterClass(params, qTypeParam)
-                            if (qClass != null) QualifierValue.TypeQualifier(qClass) else null
-                        } else null
-                    }
-                } ?: qualifierExtractor.extractFromClass(defClass)
+                val qualifier = qualifierFromHint(params) ?: qualifierExtractor.extractFromClass(defClass)
 
                 val createdAtStart = getCreatedAtStart(defClass)
 
@@ -2261,107 +2351,6 @@ class KoinAnnotationProcessor(
         }
 
         return discovered
-    }
-
-    /**
-     * Discover top-level function definitions from hint functions in dependencies.
-     * Used for cross-module @ComponentScan - discovers @Singleton fun provide...() etc. from other Gradle modules.
-     * Creates ExternalFunctionDef instances (provider-only, no requirements to validate).
-     *
-     * Package filtering matches against BOTH the function's return type package AND the function's
-     * own package (encoded as a `funcpkg_*` hint parameter when it differs from the return type's package).
-     * This allows @ComponentScan("infra") to find @Singleton fun provideRepo(): domain.Repository
-     * when the function lives in package `infra` but returns a type from package `domain`.
-     */
-    private fun discoverFunctionDefinitionsFromHints(scanPackages: List<String>): List<Definition.ExternalFunctionDef> {
-        val discovered = mutableListOf<Definition.ExternalFunctionDef>()
-
-        for (defType in KoinModuleFirGenerator.ALL_DEFINITION_TYPES) {
-            val functionName = KoinModuleFirGenerator.definitionFunctionHintFunctionName(defType)
-            val hintFunctions = cachedReferenceFunctions(
-                CallableId(KoinModuleFirGenerator.HINTS_PACKAGE, functionName)
-            )
-
-            KoinPluginLogger.debug { "  Querying function hints: $functionName -> ${hintFunctions.count()} functions" }
-
-            for (hintFuncSymbol in hintFunctions) {
-                val hintFunc = hintFuncSymbol.owner
-                val params = hintFunc.regularParameters
-                // The first parameter type is the return type of the original function (what it provides)
-                val returnTypeClass = params.firstOrNull()?.let { hintClasses.parameterClass(params, it) } ?: continue
-
-                // Extract function's own package from funcpkg_<package> parameter (encoded when it differs from return type)
-                val funcPkgParam = params.firstOrNull { it.name.asString().startsWith("funcpkg_") }
-                val functionPackage = funcPkgParam?.name?.asString()?.removePrefix("funcpkg_")?.replace("_", ".")
-
-                // Check if either the return type's package or the function's own package matches scan packages
-                val defPackage = returnTypeClass.packageFqName?.asString() ?: continue
-                val matchesReturnTypePackage = matchesScanPackages(defPackage, scanPackages)
-                val matchesFunctionPackage = functionPackage != null && matchesScanPackages(functionPackage, scanPackages)
-                if (!matchesReturnTypePackage && !matchesFunctionPackage) continue
-
-                // Skip if we already have this type in local top-level function definitions
-                if (definitionTopLevelFunctions.any { it.returnTypeClass.fqNameWhenAvailable == returnTypeClass.fqNameWhenAvailable }) {
-                    KoinPluginLogger.debug { "    Skipping ${returnTypeClass.name} - already in local function definitions" }
-                    continue
-                }
-
-                val definitionType = parseDefinitionType(defType) ?: continue
-
-                // Extract enriched metadata from hint parameters (C2: cross-module function hint metadata)
-                val bindings = params.filter { it.name.asString().startsWith("binding") }
-                    .mapNotNull { hintClasses.parameterClass(params, it) }
-
-                val scopeClass = params.firstOrNull { it.name.asString() == "scope" }
-                    ?.let { hintClasses.parameterClass(params, it) }
-
-                val qualifier: QualifierValue? = run {
-                    val qualifierParam = params.firstOrNull { it.name.asString().startsWith("qualifier_") }
-                    if (qualifierParam != null) {
-                        val name = KoinPluginConstants.unsanitizeQualifierName(qualifierParam.name.asString().removePrefix("qualifier_"))
-                        QualifierValue.StringQualifier(name)
-                    } else {
-                        val qualTypeParam = params.firstOrNull { it.name.asString() == "qualifierType" }
-                        if (qualTypeParam != null) {
-                            val qualClass = hintClasses.parameterClass(params, qualTypeParam)
-                            if (qualClass != null) QualifierValue.TypeQualifier(qualClass) else null
-                        } else null
-                    }
-                }
-
-                KoinPluginLogger.debug { "    Discovered function def: ${returnTypeClass.name} ($defType) from package $defPackage" }
-                if (bindings.isNotEmpty()) KoinPluginLogger.debug { "      bindings: ${bindings.map { it.name }}" }
-                if (scopeClass != null) KoinPluginLogger.debug { "      scope: ${scopeClass.fqNameWhenAvailable}" }
-                if (qualifier != null) KoinPluginLogger.debug { "      qualifier: ${qualifier.debugString()}" }
-
-                discovered.add(Definition.ExternalFunctionDef(
-                    definitionType = definitionType,
-                    returnTypeClass = returnTypeClass,
-                    bindings = bindings,
-                    scopeClass = scopeClass,
-                    qualifier = qualifier
-                ).also {
-                    // A3 Gate-3: rebuild requirements from the provider's funcreqs carrier hint so the
-                    // entry-point verifier can check this provider's transitive deps (empty when the
-                    // provider carried nothing — today's provider-only behavior).
-                    it.requirements = requirementsFromHint(params, returnTypeClass, qualifier)
-                    it.origin = SourceOrigin.of(returnTypeClass)
-                })
-            }
-        }
-
-        // Dedup by (returnType FQ name, qualifier). K2's cross-module symbol table can surface the SAME
-        // `definition_function_<defType>` hint N times to a consumer (observed 4× for a single top-level
-        // `@Single fun` in a dependency KLIB) — one `ExternalFunctionDef` per symbol produces N identical
-        // provider defs. Those flow into the module's `definitions`, and generateModuleScanHints then emits
-        // N identical `componentscan_<moduleId>_<defType>` roster hints (an ExternalFunctionDef is
-        // provider-only — no `single { }` body is generated in the consumer, only the re-export roster hint)
-        // → a hard KLIB SignatureClashDetector error on native/wasm (invisible on JVM/DEX). Analogous to the
-        // class-path dedup in findMatchingDefinitions, but keyed on type+qualifier rather than
-        // class identity, since a function-provided type legitimately varies by qualifier. See issue #62's
-        // cross-module native manifestation.
-        val seenKeys = mutableSetOf<String>()
-        return discovered.filter { seenKeys.add(definitionDedupeKey(it)) }
     }
 
     /**
@@ -2465,12 +2454,11 @@ class KoinAnnotationProcessor(
         val scanDefs = discoverModuleScanDefinitions(moduleFqName)
         definitions.addAll(scanDefs)
 
-        // Fallback: orphan hints (definition_* / definitionfunc_*) in the module's package
+        // Fallback: orphan class hints in the module's package. Orphan functions it registers are
+        // already in its componentscanfunc_* hints; the rest it doesn't register.
         val existingFqNames = definitions.mapNotNull { it.returnTypeClass.fqNameWhenAvailable }.toSet()
         val orphanDefs = discoverClassDefinitionsFromHints(listOf(modulePackage))
-        val orphanFuncDefs = discoverFunctionDefinitionsFromHints(listOf(modulePackage))
         definitions.addAll(orphanDefs.filter { it.returnTypeClass.fqNameWhenAvailable !in existingFqNames })
-        definitions.addAll(orphanFuncDefs.filter { it.returnTypeClass.fqNameWhenAvailable !in existingFqNames })
 
         // Own class unresolvable → its includes=[...] can't be read off the classpath either, but
         // it already re-published them as a hint (generateModuleScanHints), so we can walk past it.
@@ -2521,16 +2509,14 @@ class KoinAnnotationProcessor(
         val effectiveScanPackages = scanPackages.ifEmpty {
             listOf(moduleIrClass.packageFqName?.asString() ?: "")
         }
+        // No orphan-function fallback: the ones this module registers are in its scan hints.
         val orphanDefs = discoverClassDefinitionsFromHints(effectiveScanPackages)
-        val orphanFuncDefs = discoverFunctionDefinitionsFromHints(effectiveScanPackages)
         // Deduplicate — scan hints may overlap with orphan hints
         val existingFqNames = definitions.mapNotNull { it.returnTypeClass.fqNameWhenAvailable }.toSet()
         val newOrphanDefs = orphanDefs.filter { it.returnTypeClass.fqNameWhenAvailable !in existingFqNames }
-        val newOrphanFuncDefs = orphanFuncDefs.filter { it.returnTypeClass.fqNameWhenAvailable !in existingFqNames }
         definitions.addAll(newOrphanDefs)
-        definitions.addAll(newOrphanFuncDefs)
 
-        return scanDefs.isNotEmpty() || newOrphanDefs.isNotEmpty() || newOrphanFuncDefs.isNotEmpty()
+        return scanDefs.isNotEmpty() || newOrphanDefs.isNotEmpty()
     }
 
     /**
@@ -2873,16 +2859,17 @@ class KoinAnnotationProcessor(
      * Resolve a definition's OWN registered qualifier — the qualifier a consumer must match to
      * depend on it. Mirrors [BindingRegistry.extractQualifierFromDefinition]: [Definition.ClassDef]
      * / [Definition.DslDef] fall back to extracting from the class's own annotations when not
-     * already known from cross-module hint metadata; [Definition.FunctionDef] /
-     * [Definition.TopLevelFunctionDef] carry NO qualifier field at all (see their declarations in
-     * AnnotationModels.kt) and must always be extracted live from the function's own annotations —
-     * treating them as unqualified here is what let issue #94 collapse a `@Named` member-function
-     * provider and an unqualified one of the same return type into a single dedup key.
+     * already known from cross-module hint metadata, as does [Definition.TopLevelFunctionDef];
+     * [Definition.FunctionDef] carries NO qualifier field at all and must always be extracted live
+     * from the function's own annotations — treating it as unqualified here is what let issue #94
+     * collapse a `@Named` member-function provider and an unqualified one of the same return type
+     * into a single dedup key.
      */
     private fun resolvedQualifierFor(definition: Definition): QualifierValue? = when (definition) {
         is Definition.ClassDef -> definition.qualifier ?: qualifierExtractor.extractFromClass(definition.irClass)
         is Definition.FunctionDef -> qualifierExtractor.extractFromDeclaration(definition.irFunction)
-        is Definition.TopLevelFunctionDef -> qualifierExtractor.extractFromDeclaration(definition.irFunction)
+        is Definition.TopLevelFunctionDef ->
+            definition.qualifier ?: qualifierExtractor.extractFromDeclaration(definition.irFunction)
         is Definition.DslDef -> definition.qualifier ?: qualifierExtractor.extractFromClass(definition.irClass)
         is Definition.ExternalFunctionDef -> definition.qualifier
     }
@@ -2893,6 +2880,14 @@ class KoinAnnotationProcessor(
      * simple name) — matches producer-side hint naming and avoids collisions between same-named
      * qualifier annotations in different packages.
      */
+    // Scope-aware: a scoped local provider must not hide a root one (or another scope's).
+    private fun scopedDedupeKey(definition: Definition): String {
+        val scope = definition.scopeClass?.fqNameWhenAvailable?.asString()
+            ?: definition.scopeName?.let { "name:$it" }
+            ?: definition.scopeArchetype?.name
+        return "${definitionDedupeKey(definition)}@${scope ?: "root"}"
+    }
+
     private fun definitionDedupeKey(definition: Definition): String {
         val returnFq = definition.returnTypeClass.fqNameWhenAvailable?.asString() ?: "?"
         val qualifier = resolvedQualifierFor(definition)
@@ -2925,17 +2920,7 @@ class KoinAnnotationProcessor(
             .mapNotNull { hintClasses.parameterClass(params, it) }
         val scopeClass = params.firstOrNull { it.name.asString() == "scope" }
             ?.let { hintClasses.parameterClass(params, it) }
-        val qualifier: QualifierValue? = run {
-            val qStringParam = params.firstOrNull { it.name.asString().startsWith("qualifier_") }
-            if (qStringParam != null) {
-                val raw = KoinPluginConstants.unsanitizeQualifierName(qStringParam.name.asString().removePrefix("qualifier_"))
-                QualifierValue.StringQualifier(raw)
-            } else {
-                val qTypeParam = params.firstOrNull { it.name.asString() == "qualifierType" }
-                val qClass = qTypeParam?.let { hintClasses.parameterClass(params, it) }
-                if (qClass != null) QualifierValue.TypeQualifier(qClass) else null
-            }
-        }
+        val qualifier = qualifierFromHint(params)
 
         val candidate = Definition.ExternalFunctionDef(
             definitionType = definitionType,
@@ -2956,6 +2941,17 @@ class KoinAnnotationProcessor(
         }
         KoinPluginLogger.debug { "        Found: ${returnTypeClass.name} ($defTypeLabel) via module-scan function hint, qualifier=${qualifier?.debugString()}" }
         definitions.add(candidate)
+    }
+
+    /** A definition's own qualifier as a hint encodes it: `qualifier_<name>` or `qualifierType`. */
+    private fun qualifierFromHint(params: List<IrValueParameter>): QualifierValue? {
+        params.firstOrNull { it.name.asString().startsWith("qualifier_") }?.let {
+            val name = KoinPluginConstants.unsanitizeQualifierName(it.name.asString().removePrefix("qualifier_"))
+            return QualifierValue.StringQualifier(name)
+        }
+        return params.firstOrNull { it.name.asString() == "qualifierType" }
+            ?.let { hintClasses.parameterClass(params, it) }
+            ?.let { QualifierValue.TypeQualifier(it) }
     }
 
     /** Convert a hint definition type string to [DefinitionType]. */

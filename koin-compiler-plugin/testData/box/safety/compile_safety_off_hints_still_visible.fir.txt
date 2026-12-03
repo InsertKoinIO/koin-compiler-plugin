@@ -81,4 +81,4 @@ FILE: app/appAppModuleModule.kt
 FILE: org/koin/plugin/hints/orphan_provideOrphanThing_FunctionDefinition.kt
     package org.koin.plugin.hints
 
-    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_single(contributed: R|orphan/OrphanThing|): R|kotlin/Unit|
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_single(contributed: R|orphan/OrphanThing|, funcref_orphan$2fprovideOrphanThing: R|kotlin/Unit|): R|kotlin/Unit|

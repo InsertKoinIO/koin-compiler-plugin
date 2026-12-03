@@ -112,7 +112,6 @@
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(entryName, targetClass, definition.bindings, definition.scopeClass, funcQualifier)</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(entrySymbol.owner, definitionType, defType, definitions, seenKeys)</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(function, defType, returnTypeClass, bindings, scopeClass, scopeName, scopeArchetype, createdAtStart)</ID>
-    <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(functionPackage, scanPackages)</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(functions)</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(hintIncludes, definitions, definitions.mapTo(mutableSetOf()) { definitionDedupeKey(it) }, visited)</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(hintParam("qn_${KoinPluginConstants.sanitizeQualifierName(q.name)}", context.irBuiltIns.unitType))</ID>
@@ -127,9 +126,7 @@
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(q.name)</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(qClass)</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(qParam.name.asString().removePrefix("qualifier_"))</ID>
-    <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(qStringParam.name.asString().removePrefix("qualifier_"))</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(qualifier = QualifierValue.TypeQualifier(qClass))</ID>
-    <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(qualifierParam.name.asString().removePrefix("qualifier_"))</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(req.paramName)</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(sanitizedId, defType, sanitized)</ID>
     <ID>ArgumentListWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(sanitizedModuleId, defTypeStr, discriminator)</ID>
@@ -227,11 +224,9 @@
     <ID>BinaryExpressionWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$(if (selfUnresolved) listOf(moduleFqName) else emptyList()) + hintIncludesUnresolved</ID>
     <ID>BinaryExpressionWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$fqName == KoinAnnotationFqNames.JAKARTA_INJECT.asString() || fqName == KoinAnnotationFqNames.JAVAX_INJECT.asString()</ID>
     <ID>BinaryExpressionWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$fqName == KoinAnnotationFqNames.JAVAX_INJECT.asString()</ID>
-    <ID>BinaryExpressionWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$functionPackage != null &amp;&amp; matchesScanPackages(functionPackage, scanPackages)</ID>
     <ID>BinaryExpressionWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$getDefinitionAnnotationName(defFunc.irFunction) ?: defFunc.definitionType.name</ID>
     <ID>BinaryExpressionWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$it.extensionReceiverParam?.type?.classFqName?.asString() == moduleClass.irClass.fqNameWhenAvailable?.asString()</ID>
     <ID>BinaryExpressionWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$it.owner.extensionReceiverParam?.type?.classFqName?.asString() == KoinAnnotationFqNames.KOIN_MODULE.asString()</ID>
-    <ID>BinaryExpressionWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$it.returnTypeClass.fqNameWhenAvailable == returnTypeClass.fqNameWhenAvailable</ID>
     <ID>BinaryExpressionWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$qClass != null</ID>
     <ID>BinaryExpressionWrapping:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$reqs[reqs.lastIndex] = reqs.last().copy(qualifier = QualifierValue.TypeQualifier(qClass))</ID>
     <ID>BinaryExpressionWrapping:KoinArgumentGenerator.kt:KoinArgumentGenerator$KoinPluginLogger.skipDefaultValuesEnabled &amp;&amp; param.defaultValue != null &amp;&amp; qualifier == null &amp;&amp; !paramType.isMarkedNullable()</ID>
@@ -290,7 +285,6 @@
     <ID>CyclomaticComplexMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun createFuncReqsHintFunction: IrSimpleFunction?</ID>
     <ID>CyclomaticComplexMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun discoverDefinitionsFromHints: List&lt;DefinitionClass&gt;</ID>
     <ID>CyclomaticComplexMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun discoverFuncReqsForExternalDef: List&lt;Requirement&gt;</ID>
-    <ID>CyclomaticComplexMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun discoverFunctionDefinitionsFromHints: List&lt;Definition.ExternalFunctionDef&gt;</ID>
     <ID>CyclomaticComplexMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun discoverModuleScanDefinitions: List&lt;Definition&gt;</ID>
     <ID>CyclomaticComplexMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun emitOrphanFuncReqsHints</ID>
     <ID>CyclomaticComplexMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun generateModuleScanHints</ID>
@@ -424,7 +418,6 @@
     <ID>LongMethod:DslHintGenerator.kt:DslHintGenerator$fun generateDslDefinitionHints</ID>
     <ID>LongMethod:InjectedParamHintGenerator.kt:InjectedParamHintGenerator$private fun emitHintFunction</ID>
     <ID>LongMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun buildModuleCall: IrExpression?</ID>
-    <ID>LongMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun collectAllDefinitions: List&lt;Definition&gt;</ID>
     <ID>LongMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun createHintFunction: IrSimpleFunction?</ID>
     <ID>LongMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun discoverModuleScanDefinitions: List&lt;Definition&gt;</ID>
     <ID>LongMethod:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun generateModuleScanHints</ID>
@@ -557,7 +550,6 @@
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$)</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$/** Step 1 of [collectDefinitionsFromDependencyModule]: function definitions declared directly on the module class. */</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$// Cache for collectAllDefinitions results (populated in generateModuleExtensions, reused in getDefinitionsForModule)</ID>
-    <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$// Extract function's own package from funcpkg_&lt;package&gt; parameter (encoded when it differs from return type)</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$DefinitionFunction(function, defType, returnTypeClass, bindings, scopeClass, scopeName, scopeArchetype, createdAtStart)</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " ! duplicate qualifier '$discriminator' for $defTypeStr in ${moduleClass.irClass.name} — skipping second entry" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " (skip dup) ${returnTypeClass.name} ($defTypeLabel) qualifier=${qualifier?.debugString()}" }</ID>
@@ -575,7 +567,6 @@
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " -&gt; NOT moving: parentFileName='$parentFileName', parentFile isNull=${parentFile == null}" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " -&gt; Using FIR-generated function for ${moduleClass.irClass.name}.module()" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " -&gt; WARNING: $moduleFqName has @ComponentScan but no scan hints found (hint functions unavailable)" }</ID>
-    <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " Discovered function def: ${returnTypeClass.name} ($defType) from package $defPackage" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " Discovered: ${defClass.name} ($defType) from package $defPackage, bindings=${bindings.map { it.name.asString() }}, qualifier=${qualifier?.debugString()}" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " Filling body for ${moduleClass.irClass.name}.module(): ${definitions.size} definitions, ${moduleClass.includedModules.size} includes" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " Found ${localDefinitions.size} local definitions, ${crossModuleDefinitions.size} cross-module definitions" }</ID>
@@ -585,13 +576,11 @@
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " Included (hint-only, classpath-invisible) $includedFqName: ${newDefs.size} new definitions" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " Module functions: ${moduleFunctions.size} (${moduleFunctions.joinToString { it.irFunction.name.asString() }})" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " Resolved class $moduleFqName, declarations: ${moduleIrClass.declarations.size}" }</ID>
-    <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " Skipping ${returnTypeClass.name} - already in local function definitions" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " WARN: No FIR module data for ${moduleClass.irClass.name}, skipping hints" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " WARN: relayConfigurationHints: no FIR module data, skipping ${hints.size} hint(s)" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.debug { " funcreqs SKIP for $returnFqn: type ${classId.asFqNameString()} not on classpath" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.user { " $moduleName: Cross-module scan found ${crossModuleFunctionDefs.size} function definitions:" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.user { " @$annotationName on function ${defFunc.irFunction.name}() -&gt; ${defFunc.returnTypeClass.name}" }</ID>
-    <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.user { " @${def.definitionType.name} providing ${def.returnTypeClass.name}" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$KoinPluginLogger.user { "@Module/@ComponentScan(\"${scanPackages.joinToString("\", \"")}\") on class ${declaration.name}" }</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$QualifierValue.StringQualifier(KoinPluginConstants.unsanitizeQualifierName(qParam.name.asString().removePrefix("qualifier_")))</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$addExternalFunctionDefFromHint(entrySymbol.owner, definitionType, defType, definitions, seenKeys)</ID>
@@ -603,7 +592,6 @@
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$declaration.hasAnnotation(KoinAnnotationFqNames.JAVAX_INJECT) -&gt; DefinitionType.FACTORY</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$definition</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$fqName == KoinAnnotationFqNames.JAKARTA_INJECT.asString() || fqName == KoinAnnotationFqNames.JAVAX_INJECT.asString()</ID>
-    <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$if</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$if (qClass != null) reqs[reqs.lastIndex] = reqs.last().copy(qualifier = QualifierValue.TypeQualifier(qClass))</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$is Definition.ClassDef -&gt; definitionCallBuilder.buildClassDefinitionCall(definition, moduleReceiverParam, lambdaFunction, lambdaBuilder)</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$is Definition.ClassDef -&gt; definitionCallBuilder.buildScopedClassDefinitionCall(definition, scopeDslReceiver, scopeLambdaFunction, scopeLambdaBuilder)</ID>
@@ -638,9 +626,6 @@
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$val entryName = KoinModuleFirGenerator.moduleScanFunctionEntryHintName(sanitizedModuleId, defTypeStr, discriminator)</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$val func = createHintFunction(entryName, targetClass, definition.bindings, definition.scopeClass, funcQualifier)</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$val hintIncludesUnresolved = foldHintOnlyIncludes(hintIncludes, definitions, definitions.mapTo(mutableSetOf()) { definitionDedupeKey(it) }, visited)</ID>
-    <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$val matchesFunctionPackage = functionPackage != null &amp;&amp; matchesScanPackages(functionPackage, scanPackages)</ID>
-    <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$val name = KoinPluginConstants.unsanitizeQualifierName(qualifierParam.name.asString().removePrefix("qualifier_"))</ID>
-    <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$val raw = KoinPluginConstants.unsanitizeQualifierName(qStringParam.name.asString().removePrefix("qualifier_"))</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$val sanitizedIncludedId = KoinModuleFirGenerator.sanitizeModuleIdForHint(ClassId.topLevel(FqName(includedFqName)))</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$val scopeBlock = buildNamedScopeBlock(scopeName, scopeDefs, moduleClass, moduleReceiverParam, lambdaFunction, lambdaBuilder, parentFunction)</ID>
     <ID>MaxLineLength:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$val scopeBlock = buildScopeBlock(scopeClass, scopeDefs, moduleClass, moduleReceiverParam, lambdaFunction, lambdaBuilder, parentFunction)</ID>
@@ -796,8 +781,6 @@
     <ID>MultiLineIfElse:KoinPluginConstants.kt:KoinPluginConstants$"$FUNCTION_REQS_HINT_PREFIX${flat}__q_$qualifierDiscriminator"</ID>
     <ID>MultiLineIfElse:QualifierExtractor.kt:QualifierExtractor$continue</ID>
     <ID>NestedBlockDepth:FirKoinLookupRecorder.kt:FirKoinLookupRecorder.KoinApplicationLookupChecker$private fun extractConfigurationLabels: List&lt;String&gt;</ID>
-    <ID>NestedBlockDepth:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun discoverDefinitionsFromHints: List&lt;DefinitionClass&gt;</ID>
-    <ID>NestedBlockDepth:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun discoverFunctionDefinitionsFromHints: List&lt;Definition.ExternalFunctionDef&gt;</ID>
     <ID>NestedBlockDepth:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$private fun discoverModuleScanDefinitions: List&lt;Definition&gt;</ID>
     <ID>NestedBlockDepth:KoinArgumentGenerator.kt:KoinArgumentGenerator$fun createGetPropertyCall: IrExpression</ID>
     <ID>NestedBlockDepth:KoinDSLTransformer.kt:KoinDSLTransformer$private fun collectModuleLoadingInfo</ID>
@@ -1088,7 +1071,6 @@
     <ID>TrailingCommaOnCallSite:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$( defFunc.irFunction, moduleIrClass, defFunc.definitionType, defFunc.returnTypeClass, bindings, defFunc.scopeClass, defFunc.scopeName, defFunc.scopeArchetype, defFunc.createdAtStart )</ID>
     <ID>TrailingCommaOnCallSite:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$( definition, defTypeStr, targetClass, sanitizedModuleId, moduleClass, hintFunctions, qualifiedEntriesByDefType )</ID>
     <ID>TrailingCommaOnCallSite:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$( definition.bindings, definition.scopeClass, definition.qualifier ?: qualifierExtractor.extractFromClass(definition.irClass) )</ID>
-    <ID>TrailingCommaOnCallSite:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$( definitionType = definitionType, returnTypeClass = returnTypeClass, bindings = bindings, scopeClass = scopeClass, qualifier = qualifier )</ID>
     <ID>TrailingCommaOnCallSite:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$( irClass = defClass, definitionType = definitionType, packageFqName = FqName(defPackage), bindings = bindings.distinctBy { it.fqNameWhenAvailable }, scopeClass = scopeClass, scopeName = getScopeName(defClass), scopeArchetype = getScopeArchetype(defClass), createdAtStart = createdAtStart, qualifier = qualifier )</ID>
     <ID>TrailingCommaOnCallSite:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$( moduleId, defFunc.irFunction.name.asString() )</ID>
     <ID>TrailingCommaOnCallSite:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$( qualifier.irClass.fqNameWhenAvailable?.asString() ?: qualifier.irClass.name.asString() )</ID>
@@ -1183,7 +1165,6 @@
     <ID>TrailingCommaOnDeclarationSite:AnnotationModels.kt:Definition.DslDef$( val irClass: IrClass, override val definitionType: DefinitionType, override val bindings: List&lt;IrClass&gt;, override val scopeClass: IrClass? = null, override val scopeName: String? = null, override val scopeArchetype: ScopeArchetype? = null, override val createdAtStart: Boolean = false, val modulePropertyId: String? = null, val providerOnly: Boolean = false, val qualifier: QualifierValue? = null, // Qualifier from @Named/@Qualifier on class or create(::function) // Source file containing the DSL call (`single&lt;T&gt;()`, `factory&lt;T&gt;()`, etc.). Always a file // in the current compile unit. Used as the stable anchor for synthetic hint files so // incremental compilation invalidates stale hints correctly (see issue #32). Null when // the registration site is unknown (e.g. discovered from a cross-module hint). val registrationSourceFile: IrFile? = null )</ID>
     <ID>TrailingCommaOnDeclarationSite:AnnotationModels.kt:Definition.ExternalFunctionDef$( override val definitionType: DefinitionType, override val returnTypeClass: IrClass, override val bindings: List&lt;IrClass&gt; = emptyList(), override val scopeClass: IrClass? = null, override val scopeName: String? = null, override val scopeArchetype: ScopeArchetype? = null, override val createdAtStart: Boolean = false, val qualifier: QualifierValue? = null )</ID>
     <ID>TrailingCommaOnDeclarationSite:AnnotationModels.kt:Definition.FunctionDef$( val irFunction: IrSimpleFunction, val moduleInstance: IrClass, override val definitionType: DefinitionType, override val returnTypeClass: IrClass, override val bindings: List&lt;IrClass&gt; = emptyList(), override val scopeClass: IrClass? = null, override val scopeName: String? = null, override val scopeArchetype: ScopeArchetype? = null, override val createdAtStart: Boolean = false )</ID>
-    <ID>TrailingCommaOnDeclarationSite:AnnotationModels.kt:Definition.TopLevelFunctionDef$( val irFunction: IrSimpleFunction, override val definitionType: DefinitionType, override val returnTypeClass: IrClass, override val bindings: List&lt;IrClass&gt; = emptyList(), override val scopeClass: IrClass? = null, override val scopeName: String? = null, override val scopeArchetype: ScopeArchetype? = null, override val createdAtStart: Boolean = false )</ID>
     <ID>TrailingCommaOnDeclarationSite:AnnotationModels.kt:DefinitionClass$( val irClass: IrClass, val definitionType: DefinitionType, val packageFqName: FqName, val bindings: List&lt;IrClass&gt;, // Interfaces/superclasses to bind (auto-detected + explicit) val scopeClass: IrClass? = null, // Scope class from @Scope(MyScope::class) — typed scope val scopeName: String? = null, // Scope qualifier from @Scope(name = "session") — string-named scope val scopeArchetype: ScopeArchetype? = null, // Scope archetype (@ViewModelScope, etc.) val createdAtStart: Boolean = false, // createdAtStart parameter from @Single/@Singleton val qualifier: QualifierValue? = null // Qualifier from @Named/@Qualifier (propagated from cross-module hints) )</ID>
     <ID>TrailingCommaOnDeclarationSite:AnnotationModels.kt:DefinitionFunction$( val irFunction: IrSimpleFunction, val definitionType: DefinitionType, val returnTypeClass: IrClass, val bindings: List&lt;IrClass&gt; = emptyList(), val scopeClass: IrClass? = null, val scopeName: String? = null, val scopeArchetype: ScopeArchetype? = null, val createdAtStart: Boolean = false )</ID>
     <ID>TrailingCommaOnDeclarationSite:AnnotationModels.kt:DefinitionTopLevelFunction$( val irFunction: IrSimpleFunction, val definitionType: DefinitionType, val packageFqName: FqName, val returnTypeClass: IrClass, val bindings: List&lt;IrClass&gt; = emptyList(), val scopeClass: IrClass? = null, val scopeName: String? = null, val scopeArchetype: ScopeArchetype? = null, val createdAtStart: Boolean = false )</ID>
@@ -1310,7 +1291,6 @@
     <ID>UseOrEmpty:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$getExplicitBindings(function) ?: emptyList()</ID>
     <ID>UseOrEmpty:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$irClass.packageFqName?.asString() ?: ""</ID>
     <ID>UseOrEmpty:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$it.qualifier?.let { q -&gt; " " + qualifierDisplayForLog(q) } ?: ""</ID>
-    <ID>UseOrEmpty:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$moduleClass.irClass.packageFqName?.asString() ?: ""</ID>
     <ID>UseOrEmpty:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$moduleDefinitions[moduleClass] ?: emptyList()</ID>
     <ID>UseOrEmpty:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$moduleIrClass.packageFqName?.asString() ?: ""</ID>
     <ID>UseOrEmpty:KoinAnnotationProcessor.kt:KoinAnnotationProcessor$qualifier?.let { qualifierDiscriminator(it) } ?: ""</ID>

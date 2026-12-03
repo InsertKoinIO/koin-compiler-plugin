@@ -413,7 +413,7 @@ if callableId in HINTS_PACKAGE && matches "definition_function_<type>":
   for each DefinitionFunctionInfo with matching defType:
     createTopLevelFunction(Key, callableId, Unit) {
       valueParameter("contributed", returnClassType)
-      // metadata params: binding0..n, scope, qualifier_<name>, qualifierType, funcpkg_<pkg>
+      // metadata params: binding0..n, scope, qualifier_<name>, qualifierType, funcpkg_<pkg>, funcref_<pkg/name>
     }.markAsDeprecatedHidden()
 ```
 
@@ -768,7 +768,7 @@ Build: module { ... lambda ... }
 | `findMatchingDefinitions` | L1471 | local `@Singleton` classes by scan packages |
 | `findMatchingTopLevelFunctions` | L1509 | local `@Singleton` top-level fns by scan packages |
 | `discoverDefinitionsFromHints` | L1536 | reads `componentscan_*` from deps |
-| `discoverFunctionDefinitionsFromHints` | L1632 | reads `componentscanfunc_*` from deps |
+| `discoverScannedDependencyFunctions` | L2127 | resolves orphan `definition_function_*` hints via `funcref_`, to register |
 | `discoverModuleFunctionBindingsFromHint` | L1846 | reads bindings from `moduledef_*` hints |
 | `discoverClassDefinitionsFromHints` | L1884 | reads `definition_*` orphan hints |
 | `discoverModuleScanDefinitions` | L1907 | resolves all hints for one module class |
@@ -1577,7 +1577,8 @@ binding1: Interface2                 // Binding #1
 scope: ScopeType                     // Scope class
 qualifier_<name>: Unit               // String qualifier (name in param name)
 qualifierType: QualifierClass        // Type qualifier
-funcpkg_<pkg>: Unit                  // Function package (if differs from return type)
+funcpkg_<pkg>: Unit                  // Function package (if differs from return type), read by plugins before 1.2.4
+funcref_<pkg/name>: Unit             // The function itself, sanitized (definition_function_* hints, 1.2.4+)
 dsl_module_<id>: Unit               // Module property ID (DSL hints)
 providerOnly: Unit                   // Provider-only flag (DSL hints)
 required: TargetType                 // Call-site target (callsite hints)
@@ -1671,7 +1672,7 @@ instead.
 | Symbol | File | Reads |
 |--------|------|-------|
 | `discoverDefinitionsFromHints` | `ir/KoinAnnotationProcessor.kt:1536` | `componentscan_*` from deps |
-| `discoverFunctionDefinitionsFromHints` | `ir/KoinAnnotationProcessor.kt:1632` | `componentscanfunc_*` |
+| `discoverScannedDependencyFunctions` | `ir/KoinAnnotationProcessor.kt:2127` | `definition_function_*` orphan hints |
 | `discoverClassDefinitionsFromHints` | `ir/KoinAnnotationProcessor.kt:1884` | `definition_*` orphan hints |
 | `discoverModuleScanDefinitions` | `ir/KoinAnnotationProcessor.kt:1907` | All hints for one module class |
 | `discoverConfigurationModulesFromHints` | `ir/KoinAnnotationProcessor.kt:2213` | `configuration_<label>` |

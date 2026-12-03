@@ -1,6 +1,8 @@
 package org.koin.compiler.plugin
 
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
 /**
@@ -142,6 +144,9 @@ object KoinPluginConstants {
 
     /** Prefix for function definition hint functions (e.g., definition_function_single). */
     const val DEFINITION_FUNCTION_HINT_PREFIX = "definition_function_"
+
+    /** Parameter of a `definition_function_*` hint naming the function, so a scanning module can call it. */
+    const val FUNCTION_REF_HINT_PARAM_PREFIX = "funcref_"
 
     /** Prefix for module-scoped component scan hint functions (e.g., componentscan_comExampleCoreModule_single). */
     const val COMPONENT_SCAN_HINT_PREFIX = "componentscan_"
@@ -383,6 +388,20 @@ object KoinPluginConstants {
                 i++
             }
         }
+    }
+
+    /** The `funcref_` parameter name for [function]: `package/name`, sanitized (`/` can't be in a name). */
+    fun functionRefHintParamName(function: CallableId): Name {
+        val ref = "${function.packageName.asString()}/${function.callableName.asString()}"
+        return Name.identifier(FUNCTION_REF_HINT_PARAM_PREFIX + sanitizeQualifierName(ref))
+    }
+
+    /** The function a `definition_function_*` hint stands for; null on a hint from a plugin before 1.2.4. */
+    fun hintFunctionRef(parameterNames: List<Name>): CallableId? {
+        val marker = parameterNames.map { it.asString() }.firstOrNull { it.startsWith(FUNCTION_REF_HINT_PARAM_PREFIX) }
+            ?: return null
+        val ref = unsanitizeQualifierName(marker.removePrefix(FUNCTION_REF_HINT_PARAM_PREFIX))
+        return CallableId(FqName(ref.substringBeforeLast('/')), Name.identifier(ref.substringAfterLast('/')))
     }
 }
 

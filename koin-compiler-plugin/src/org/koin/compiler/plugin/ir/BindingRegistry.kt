@@ -701,7 +701,8 @@ class BindingRegistry {
         return when (def) {
             is Definition.ClassDef -> def.qualifier ?: qualifierExtractor.extractFromClass(def.irClass)
             is Definition.FunctionDef -> qualifierExtractor.extractFromDeclaration(def.irFunction)
-            is Definition.TopLevelFunctionDef -> qualifierExtractor.extractFromDeclaration(def.irFunction)
+            is Definition.TopLevelFunctionDef ->
+                def.qualifier ?: qualifierExtractor.extractFromDeclaration(def.irFunction)
             is Definition.DslDef -> def.qualifier ?: qualifierExtractor.extractFromClass(def.irClass)
             is Definition.ExternalFunctionDef -> def.qualifier
         }

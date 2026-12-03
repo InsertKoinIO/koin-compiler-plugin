@@ -838,6 +838,18 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("cross_module_dependency_scan_function_by_return_type_missing_d001.kt")
+    public void testCross_module_dependency_scan_function_by_return_type_missing_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dependency_scan_function_by_return_type_missing_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dependency_scan_function_hint_without_name_missing_d001.kt")
+    public void testCross_module_dependency_scan_function_hint_without_name_missing_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dependency_scan_function_hint_without_name_missing_d001.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_dsl_aggregator_relay_missing_d001.kt")
     public void testCross_module_dsl_aggregator_relay_missing_d001() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_aggregator_relay_missing_d001.kt");
@@ -1348,6 +1360,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("cross_module_scan_function_hint_without_name_missing_d001.kt")
+    public void testCross_module_scan_function_hint_without_name_missing_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scan_function_hint_without_name_missing_d001.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_scan_internal_function_provider.kt")
     public void testCross_module_scan_internal_function_provider() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scan_internal_function_provider.kt");
@@ -1357,6 +1375,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     @TestMetadata("cross_module_scan_republish_same_qualifier_no_false_d001.kt")
     public void testCross_module_scan_republish_same_qualifier_no_false_d001() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scan_republish_same_qualifier_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scan_republished_function_no_false_d001.kt")
+    public void testCross_module_scan_republished_function_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scan_republished_function_no_false_d001.kt");
     }
 
     @Test

@@ -221,6 +221,9 @@ val AppModule.module: Module get() = module {
 - Function parameters are injected via `scope.get()` (like constructor parameters)
 - No dispatch receiver needed (top-level functions are called directly)
 - All parameter annotations work: `@Named`, `@InjectedParam`, `@Property`, nullable, `Lazy<T>`, `List<T>`
+- Bindings are explicit only (`binds = [...]`): a function's return type isn't auto-bound to its supertypes
+
+**From another Gradle module** (since 1.2.4): a public top-level function that no `@ComponentScan` of its own module covers is registered by the module that scans its package, as a scanned class is. Matching uses the function's own package, and a local definition of the same type, qualifier and scope wins. Only a public function is registered: an `internal` or `private` one is neither registered nor counted, so a definition that needs it gets KOIN-D001. A library built with a plugin before 1.2.4 doesn't name its functions in its hints: rebuild it, or its functions are missing too.
 
 **With parameter annotations**:
 ```kotlin

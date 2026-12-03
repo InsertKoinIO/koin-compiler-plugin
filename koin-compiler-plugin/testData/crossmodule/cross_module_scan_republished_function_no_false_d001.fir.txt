@@ -1,0 +1,100 @@
+Module: lib
+FILE: Lib.kt
+    package lib
+
+    public final class Cfg : R|kotlin/Any| {
+        public constructor(): R|lib/Cfg| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Ext : R|kotlin/Any| {
+        public constructor(): R|lib/Ext| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Label : R|kotlin/Any| {
+        public constructor(v: R|kotlin/String|): R|lib/Label| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val v: R|kotlin/String| = R|<local>/v|
+            public get(): R|kotlin/String|
+
+    }
+    public final class Svc : R|kotlin/Any| {
+        public constructor(cfg: R|lib/Cfg?|, n: R|kotlin/Int|): R|lib/Svc| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val cfg: R|lib/Cfg?| = R|<local>/cfg|
+            public get(): R|lib/Cfg?|
+
+        public final val n: R|kotlin/Int| = R|<local>/n|
+            public get(): R|kotlin/Int|
+
+    }
+    public final class Holder : R|kotlin/Any| {
+        public constructor(all: R|kotlin/collections/List<lib/Cfg>|, ext: R|lib/Ext|): R|lib/Holder| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val all: R|kotlin/collections/List<lib/Cfg>| = R|<local>/all|
+            public get(): R|kotlin/collections/List<lib/Cfg>|
+
+        public final val ext: R|lib/Ext| = R|<local>/ext|
+            public get(): R|lib/Ext|
+
+    }
+    @R|org/koin/core/annotation/Factory|() public final fun provideLabel(@R|org/koin/core/annotation/InjectedParam|() v: R|kotlin/String|): R|lib/Label| {
+        ^provideLabel R|lib/Label.Label|(R|<local>/v|)
+    }
+    @R|org/koin/core/annotation/Singleton|() public final fun provideSvc(cfg: R|lib/Cfg?|, n: R|kotlin/Int| = Int(42)): R|lib/Svc| {
+        ^provideSvc R|lib/Svc.Svc|(R|<local>/cfg|, R|<local>/n|)
+    }
+    @R|org/koin/core/annotation/Singleton|() public final fun provideHolder(all: R|kotlin/collections/List<lib/Cfg>|, @R|org/koin/core/annotation/Provided|() ext: R|lib/Ext|): R|lib/Holder| {
+        ^provideHolder R|lib/Holder.Holder|(R|<local>/all|, R|<local>/ext|)
+    }
+FILE: org/koin/plugin/hints/lib_provideSvc_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_single(contributed: R|lib/Svc|, funcref_lib$2fprovideSvc: R|kotlin/Unit|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/lib_provideHolder_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_single(contributed: R|lib/Holder|, funcref_lib$2fprovideHolder: R|kotlin/Unit|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/lib_provideLabel_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_factory(contributed: R|lib/Label|, funcref_lib$2fprovideLabel: R|kotlin/Unit|): R|kotlin/Unit|
+Module: feature
+FILE: Feature.kt
+    package feature
+
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib))) public final class FeatureModule : R|kotlin/Any| {
+        public constructor(): R|feature/FeatureModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: feature/featureFeatureModuleModule.kt
+    package feature
+
+    public final fun R|feature/FeatureModule|.module(): R|org/koin/core/module/Module|
+Module: app
+FILE: App.kt
+    package app
+
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|feature/FeatureModule|))) public final object MyApp : R|kotlin/Any| {
+        private constructor(): R|app/MyApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/plugin/module/dsl/startKoin|<R|app/MyApp|>(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@startKoin Unit
+        }
+        )
+    }

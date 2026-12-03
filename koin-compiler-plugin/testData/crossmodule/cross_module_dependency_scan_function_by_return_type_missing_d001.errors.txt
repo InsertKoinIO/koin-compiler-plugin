@@ -1,0 +1,3 @@
+[Koin][KOIN-D001] Missing dependency: domain.Repository
+  required by: app.Consumer (parameter 'repo')
+  in module: app
