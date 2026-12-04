@@ -125,7 +125,7 @@ For A3 validation, the application name is used:
   in module: MyApp (startKoin)
 ```
 
-When a module's definitions can't be seen from the entry point's compilation, the full-graph check can't prove anything, so it is skipped. It is never skipped silently: `KOIN-W008` names the module.
+When a module's definitions can't be seen from the entry point's compilation, the full-graph check can't prove anything, so it is skipped. The skip is reported: `KOIN-W008` names the module. It is a compile-safety note, shown with `userLogs` (see [warnings a default build shows](#warnings-a-default-build-shows-124)).
 
 ```
 [Koin][KOIN-W008] Graph not verified at compile time for MyApp (startKoin): the definitions of
@@ -146,7 +146,7 @@ Every call site is judged against this compilation's graph, except two cases:
 
 Everything else is judged as before, including `get()` in a definition lambda, `koinApplication { }.koin`, a `val` initialized with `startKoin { }.koin`, `getKoin()` and `with(koin) { }`.
 
-A call site that isn't judged here and whose type nothing in this compilation defines is not an error. It is never dropped silently: one `KOIN-W009` per compilation counts them.
+A call site that isn't judged here and whose type nothing in this compilation defines is not an error. It is reported: one `KOIN-W009` per compilation counts them, as a compile-safety note shown with `userLogs`.
 
 ```
 [Koin][KOIN-W009] 3 call site(s) not validated at compile time (first: get<Clock>()): their type is
@@ -161,7 +161,7 @@ Known limit: a judged call site is checked against every graph the compilation b
 `activityViewModel<T>()` returns the instance the activity created. When `T` has `@InjectedParam` and the call passes no `parametersOf(...)`:
 
 - a call site in the same module creates `T` with `parametersOf(...)` → nothing reported;
-- none does → `KOIN-W010`. The creator may be in another module; if nothing creates `T` first, this call creates it without parameters and fails at runtime.
+- none does → `KOIN-W010` (shown with `userLogs`). The creator may be in another module; if nothing creates `T` first, this call creates it without parameters and fails at runtime.
 
 ### Module functions that choose a module at runtime
 
@@ -172,7 +172,7 @@ fun dispatchModule(local: Boolean) = if (local) loggedModule else topicModule
 startKoin { modules(dispatchModule(isLocal)) }
 ```
 
-Compile safety sees the whole tree, not the runtime choice, so every branch counts as loaded. A definition no branch provides is still `KOIN-D001`/`KOIN-D002`. The choice itself is disclosed once per function an entry point loads:
+Compile safety sees the whole tree, not the runtime choice, so every branch counts as loaded. A definition no branch provides is still `KOIN-D001`/`KOIN-D002`. The choice itself is disclosed once per function an entry point loads (shown with `userLogs`):
 
 ```
 [Koin][KOIN-W011] dispatchModule() loads one of loggedModule / topicModule at runtime (if/when).
@@ -182,11 +182,37 @@ guaranteed at runtime.
 
 Known limit: a binding only some branches provide passes. Branches that throw or return `null` (including the compiler's `else` of an exhaustive `when`) don't count. A function that returns a caller-supplied module (`overrides ?: module { }`), or has a branch the compiler can't read (a member call on an object, for example), makes the loaded set unknown: `KOIN-W003`, as for `modules(if (c) a else b)` written inline.
 
+## Warnings a default build shows (1.2.4)
+
+A default build shows the errors, and the warnings that flag a runtime risk in your code:
+
+| Code | Runtime risk |
+|---|---|
+| `KOIN-W001` | A module nothing loads: its definitions are missing at runtime |
+| `KOIN-W016` | `@Scope` alone generates no definition (Koin KSP made it `scoped`) |
+| `KOIN-W017` | `@Scoped` with no scope generates no definition |
+| `KOIN-P001` | `@Property` with no `@PropertyValue` default fails unless `properties()` sets it |
+
+The other warnings are compile-safety notes: they say what compile safety could not follow or
+verify, not what is wrong in your code. They show only with `koinCompiler { userLogs = true }`:
+`KOIN-W003`, `W006`, `W008`, `W009`, `W010`, `W011`, `W012`, `W013`, `W014`, `W015`, and "compile-safety
+validation skipped" on a module with no entry point. Without `userLogs` they are reported at INFO, which Gradle shows with `--info`.
+With it they follow `logSeverity`.
+
+When a build fails on a Koin error and notes were hidden, one line says so:
+
+```
+e: [Koin] 2 compile-safety notes hidden: they may explain the errors above. Show them with koinCompiler { userLogs = true }.
+```
+
+A hidden `KOIN-W012` is often what explains a `KOIN-D001` or `KOIN-W001` on correct code. Under
+`logSeverity = "info"`, the line also names Gradle's `--info`, since the notes then come out at INFO.
+
 ## DSL shapes compile safety understands
 
 Compile safety recovers the module graph from your DSL code. Annotations are declarations, so the
 plugin reads them completely. The DSL is executable Kotlin, so the plugin follows a fixed set of
-shapes and says so, on the line, whenever it meets one it cannot follow. Every such warning names
+shapes and says so, on the line, whenever it meets one it cannot follow (shown with `userLogs`). Every such warning names
 the shape it can follow instead, so you can choose: rewrite and get verification, or keep the shape
 and knowingly lose it.
 
@@ -211,7 +237,7 @@ and knowingly lose it.
 | A private helper called on an explicit receiver, from outside a module body, or passed as a function reference | `KOIN-W014` | Call it with no receiver inside the `module { }` that should own its definitions |
 | A `module { }` stored anywhere else: `by lazy`, a lambda, a builder returning a list | `KOIN-W015` | Store it in a top-level `val`, or in a function returning `Module` (parameters are fine), and load that; when it only includes others, pass them directly |
 
-Every warning carries `file:line:column`. One warning per block: a wrapper `module { }` that is both untracked and holds an `includes()` gets `KOIN-W015` only. In a compilation that starts no Koin, `KOIN-W012` and `KOIN-W015` are reported at INFO severity (Gradle shows them with `--info`), never failing `allWarningsAsErrors`: the consequence they describe lands in the module that starts Koin.
+Every warning carries `file:line:column`. One warning per block: a wrapper `module { }` that is both untracked and holds an `includes()` gets `KOIN-W015` only. In a compilation that starts no Koin, `KOIN-W012` and `KOIN-W015` stay at INFO severity (Gradle shows them with `--info`) even with `userLogs`, never failing `allWarningsAsErrors`: the consequence they describe lands in the module that starts Koin.
 
 What is lost in each case is stated in the message: a dropped edge makes the included modules look
 unloaded (`KOIN-W001`) and the types they provide look missing (`KOIN-D001`); a definition with no module counts
@@ -491,7 +517,8 @@ koinCompiler {
 Safety checks are gated by `KoinPluginLogger.compileSafetyEnabled`, controlled by the `compileSafety` Gradle option.
 
 `aiAssist` appends a single line (once per Kotlin compilation, not per error — a multi-module or
-multi-target build can show it more than once) when any `KOIN-…` diagnostic fires,
+multi-target build can show it more than once) when a `KOIN-…` error or warning is shown (a
+compile-safety note hidden without `userLogs` does not count),
 pointing to the [Kotzilla MCP Server](https://doc.kotzilla.io/docs/fixIssues/koinMcp), which
 classifies Koin errors and walks an AI coding assistant through the fix. Set it to `false` to
 suppress the line; it never changes which diagnostics fire.

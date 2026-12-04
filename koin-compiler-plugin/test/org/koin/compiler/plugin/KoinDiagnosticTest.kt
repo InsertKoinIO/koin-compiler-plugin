@@ -203,7 +203,7 @@ class KoinDiagnosticTest {
 
     @Test
     fun `individual diagnostic message never contains CTA`() {
-        // The CTA is emitted once at the tail by flushAiAssistCta(), never on the
+        // The CTA is emitted once at the tail by flushTrailingLines(), never on the
         // diagnostic body itself — keep error messages clean and the CTA sticky.
         val rec = Recorder()
         KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = true)
@@ -220,7 +220,7 @@ class KoinDiagnosticTest {
         KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = true)
         KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
         KoinPluginLogger.report(KoinDiagnostic.MissingBinding("U", null, "D2", "p", "M", null))
-        KoinPluginLogger.flushAiAssistCta()
+        KoinPluginLogger.flushTrailingLines()
 
         // 2 diagnostics + 1 trailing CTA, in order.
         assertEquals(3, rec.reports.size)
@@ -235,7 +235,7 @@ class KoinDiagnosticTest {
         val rec = Recorder()
         KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = true)
         KoinPluginLogger.report(KoinDiagnostic.MissingPropertyValue("k", "D", "M"))
-        KoinPluginLogger.flushAiAssistCta()
+        KoinPluginLogger.flushTrailingLines()
 
         val cta = rec.reports.last()
         assertEquals(CompilerMessageSeverity.WARNING, cta.severity)
@@ -246,7 +246,7 @@ class KoinDiagnosticTest {
     fun `flush is a no-op when no diagnostic was reported`() {
         val rec = Recorder()
         KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = true)
-        KoinPluginLogger.flushAiAssistCta()
+        KoinPluginLogger.flushTrailingLines()
 
         assertTrue(rec.reports.isEmpty(), "CTA emitted with no preceding diagnostic: ${rec.reports}")
     }
@@ -266,7 +266,7 @@ class KoinDiagnosticTest {
             KoinDiagnostic.MissingCallSite("U", "get"),
             filePath = "/src/B.kt", line = 42, column = 7,
         )
-        KoinPluginLogger.flushAiAssistCta()
+        KoinPluginLogger.flushTrailingLines()
 
         val cta = rec.reports.last()
         assertTrue("Fix with AI" in cta.message)
@@ -289,7 +289,7 @@ class KoinDiagnosticTest {
             column = 32,
         )
         KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
-        KoinPluginLogger.flushAiAssistCta()
+        KoinPluginLogger.flushTrailingLines()
 
         assertNull(rec.reports.last().location)
     }
@@ -310,7 +310,7 @@ class KoinDiagnosticTest {
             line = 31,
             column = 32,
         )
-        KoinPluginLogger.flushAiAssistCta()
+        KoinPluginLogger.flushTrailingLines()
 
         assertEquals("/src/E.kt", rec.reports.last().location?.path)
     }
@@ -342,7 +342,7 @@ class KoinDiagnosticTest {
                     line = 31,
                     column = 32,
                 )
-                KoinPluginLogger.flushAiAssistCta(recA)
+                KoinPluginLogger.flushTrailingLines(recA)
             }.get()
         } finally {
             compilationA.shutdownNow()
@@ -360,7 +360,7 @@ class KoinDiagnosticTest {
         val rec = Recorder()
         KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = true)
         KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
-        KoinPluginLogger.flushAiAssistCta()
+        KoinPluginLogger.flushTrailingLines()
 
         val cta = rec.reports.last()
         assertTrue("Fix with AI" in cta.message)
@@ -379,7 +379,7 @@ class KoinDiagnosticTest {
         // Simulate parallel compilation B taking over the singleton.
         KoinPluginLogger.init(b, userLogs = false, debugLogs = false, aiAssist = true)
         // Compilation A's flush — passes its own captured collector.
-        KoinPluginLogger.flushAiAssistCta(collector = a)
+        KoinPluginLogger.flushTrailingLines(collector = a)
 
         // CTA should land in A's recorder, not B's. (B's init resets severity to 0, so the
         // singleton state alone would silently swallow the CTA — but we want it visible to A.)
@@ -392,7 +392,7 @@ class KoinDiagnosticTest {
         val rec = Recorder()
         KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = false)
         KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
-        KoinPluginLogger.flushAiAssistCta()
+        KoinPluginLogger.flushTrailingLines()
 
         assertEquals(1, rec.reports.size, "Expected only the original diagnostic, not a CTA")
         val message = rec.reports.single().message
@@ -422,6 +422,117 @@ class KoinDiagnosticTest {
         KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
 
         assertNull(rec.reports.single().location)
+    }
+
+    // A default build shows only the warnings that flag a runtime risk.
+    @Test
+    fun `only runtime risks are warnings, the rest are disclosures`() {
+        val warnings = listOf(
+            KoinDiagnostic.UnreachableModule("m", listOf("T")),
+            KoinDiagnostic.ScopeWithoutDefinition("a.T"),
+            KoinDiagnostic.ScopedWithoutScope("a.T"),
+            KoinDiagnostic.MissingPropertyValue("k", "D", "M"),
+        )
+        val disclosures = listOf(
+            KoinDiagnostic.UnverifiableDynamicGraph("entry point startKoin", null),
+            KoinDiagnostic.CustomConfigurationLabelRelayLimited("test", "MyApp"),
+            KoinDiagnostic.UnrelayedFunctionDefinition("m", "d"),
+            KoinDiagnostic.UnresolvedBindArgument("D", "bind"),
+            KoinDiagnostic.UnverifiableModuleHints("MyApp", listOf("m")),
+            KoinDiagnostic.UntracedCallSites(1, "get<T>()"),
+            KoinDiagnostic.UnverifiedReusedInstanceParams("a.T", "activityViewModel"),
+            KoinDiagnostic.RuntimeModuleChoice("f()", listOf("a", "b")),
+            KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"),
+            KoinDiagnostic.DslGraphNotValidated("startKoin"),
+            KoinDiagnostic.UnattributedHelper("h()", "how"),
+            KoinDiagnostic.UntrackedModule(),
+        )
+        assertEquals(listOf("KOIN-W001", "KOIN-W016", "KOIN-W017", "KOIN-P001"), warnings.map { it.code })
+        warnings.forEach { assertEquals(KoinDiagnostic.Severity.WARNING, it.severity, it.code) }
+        disclosures.forEach { assertEquals(KoinDiagnostic.Severity.DISCLOSURE, it.severity, it.code) }
+        val libraryNotes = listOf(
+            KoinDiagnostic.UntrackedIncludes("w", "r", entryPointHere = false),
+            KoinDiagnostic.UntrackedModule(entryPointHere = false),
+        )
+        libraryNotes.forEach { assertEquals(KoinDiagnostic.Severity.INFO, it.severity, it.code) }
+    }
+
+    @Test
+    fun `a disclosure is INFO without userLogs and a warning with it`() {
+        val rec = Recorder()
+        KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = false)
+        KoinPluginLogger.report(KoinDiagnostic.UntracedCallSites(1, "get<T>()"))
+        KoinPluginLogger.disclose("skipped")
+        KoinPluginLogger.init(rec, userLogs = true, debugLogs = false, aiAssist = false)
+        KoinPluginLogger.report(KoinDiagnostic.UntracedCallSites(1, "get<T>()"))
+        KoinPluginLogger.disclose("skipped")
+
+        assertEquals(
+            listOf(
+                CompilerMessageSeverity.INFO,
+                CompilerMessageSeverity.INFO,
+                CompilerMessageSeverity.WARNING,
+                CompilerMessageSeverity.WARNING,
+            ),
+            rec.reports.map { it.severity },
+        )
+    }
+
+    @Test
+    fun `an error after hidden disclosures gets one line pointing at userLogs`() {
+        val rec = Recorder()
+        KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = false)
+        KoinPluginLogger.report(KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"))
+        KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null), "/abs/App.kt", 7, 3)
+        KoinPluginLogger.flushTrailingLines()
+
+        val line = rec.reports.last()
+        assertEquals(CompilerMessageSeverity.ERROR, line.severity)
+        assertEquals(
+            "[Koin] 1 compile-safety note hidden: it may explain the errors above. " +
+                "Show them with koinCompiler { userLogs = true }.",
+            line.message,
+        )
+        assertEquals(7, line.location?.line)
+    }
+
+    @Test
+    fun `the hidden-disclosures line comes before the CTA`() {
+        val rec = Recorder()
+        KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = true)
+        KoinPluginLogger.report(KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"))
+        KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
+        KoinPluginLogger.flushTrailingLines()
+
+        val (hiddenLine, cta) = rec.reports.takeLast(2)
+        assertTrue("compile-safety note hidden" in hiddenLine.message, hiddenLine.message)
+        assertTrue("Fix with AI" in cta.message, cta.message)
+    }
+
+    @Test
+    fun `no hidden-disclosures line without an error, or under userLogs`() {
+        val rec = Recorder()
+        KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = false)
+        KoinPluginLogger.report(KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"))
+        KoinPluginLogger.report(KoinDiagnostic.MissingPropertyValue("k", "D", "M"))
+        KoinPluginLogger.flushTrailingLines()
+
+        KoinPluginLogger.init(rec, userLogs = true, debugLogs = false, aiAssist = false)
+        KoinPluginLogger.report(KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"))
+        KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
+        KoinPluginLogger.flushTrailingLines()
+
+        assertTrue(rec.reports.none { "hidden" in it.message }, "unexpected line: ${rec.reports}")
+    }
+
+    @Test
+    fun `a hidden disclosure does not trigger the CTA`() {
+        val rec = Recorder()
+        KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = true)
+        KoinPluginLogger.report(KoinDiagnostic.UntracedCallSites(1, "get<T>()"))
+        KoinPluginLogger.flushTrailingLines()
+
+        assertEquals(CompilerMessageSeverity.INFO, rec.reports.single().severity)
     }
 
     @Test

@@ -243,6 +243,12 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   }
 
   @Test
+  @TestMetadata("default_logs_show_runtime_risks_only.kt")
+  public void testDefault_logs_show_runtime_risks_only() {
+    runTest("koin-compiler-plugin/testData/diagnostics/default_logs_show_runtime_risks_only.kt");
+  }
+
+  @Test
   @TestMetadata("dsl_bind_chained_and_scoped_d001.kt")
   public void testDsl_bind_chained_and_scoped_d001() {
     runTest("koin-compiler-plugin/testData/diagnostics/dsl_bind_chained_and_scoped_d001.kt");
@@ -522,6 +528,12 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   @TestMetadata("dsl_singleof_narrowed_dependency_no_false_cycle.kt")
   public void testDsl_singleof_narrowed_dependency_no_false_cycle() {
     runTest("koin-compiler-plugin/testData/diagnostics/dsl_singleof_narrowed_dependency_no_false_cycle.kt");
+  }
+
+  @Test
+  @TestMetadata("dsl_untracked_includes_default_logs.kt")
+  public void testDsl_untracked_includes_default_logs() {
+    runTest("koin-compiler-plugin/testData/diagnostics/dsl_untracked_includes_default_logs.kt");
   }
 
   @Test

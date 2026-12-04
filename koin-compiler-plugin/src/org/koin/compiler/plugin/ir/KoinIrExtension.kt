@@ -270,22 +270,20 @@ class KoinIrExtension(
 
         // Disclosure: no Koin entry point anywhere in this compilation means compile-safety
         // validation never ran on it — generation only (see CompileSafetyValidator's class doc).
-        // Silent is worse than broken, so this is disclosed even though it's not a diagnostic:
-        // `warn()` is unconditional (not gated behind userLogs) and respects the informational
-        // severity setting (default WARNING, downgradable to INFO under allWarningsAsErrors) —
-        // NOT a plain WARNING-severity KoinDiagnostic, which would fire on every library module
-        // and recreate #73. Gated on having something to disclose about (this module actually
-        // carries Koin definitions), so a module with no Koin usage at all stays silent.
+        // Every library module gets it and the entry module validates its definitions, so it shows
+        // under userLogs only, INFO otherwise. Gated on this module carrying Koin definitions.
         if (safetyValidator != null && !startKoinTransformer.hasKoinEntryPoint) {
             val hasAnyDefinitions = dslDefinitions.isNotEmpty() || annotationProcessor.getAllKnownDefinitions().isNotEmpty()
             if (hasAnyDefinitions) {
-                KoinPluginLogger.warn("compile-safety validation skipped — no Koin entry point in this compilation.")
+                KoinPluginLogger.disclose(
+                    "compile-safety validation skipped — no Koin entry point in this compilation.",
+                )
             }
         }
 
-        // Final: emit one AI-assist CTA at the tail of the log if any Koin diagnostic fired.
+        // Final: the hidden-disclosures line and the AI-assist CTA, at the tail of the log.
         // Pass our captured collector to dodge the parallel-daemon singleton race.
-        KoinPluginLogger.flushAiAssistCta(messageCollector)
+        KoinPluginLogger.flushTrailingLines(messageCollector)
 
         KoinPluginLogger.debug { "IR Phase completed" }
     }

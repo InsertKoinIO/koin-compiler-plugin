@@ -82,11 +82,18 @@ private class ExtensionRegistrarConfigurator(testServices: TestServices) : Envir
     ) {
         val rawCollector = configuration.get(CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY, MessageCollector.NONE)
         val messageCollector = CapturingMessageCollector(rawCollector)
-        // Initialize the logger for tests (enable both user and debug logs).
+        // Initialize the logger for tests: user and debug logs on, unless the test disables userLogs.
         // Disable aiAssist so golden `.errors.txt` files exercise diagnostic content only,
         // not the trailing CTA banner — the CTA has its own coverage in KoinDiagnosticTest.
         val compileSafety = KoinTestDirectives.DISABLE_COMPILE_SAFETY !in module.directives
-        KoinPluginLogger.init(messageCollector, userLogs = true, debugLogs = true, compileSafety = compileSafety, aiAssist = false)
+        val userLogs = KoinTestDirectives.DISABLE_USER_LOGS !in module.directives
+        KoinPluginLogger.init(
+            messageCollector,
+            userLogs = userLogs,
+            debugLogs = true,
+            compileSafety = compileSafety,
+            aiAssist = false,
+        )
         if (KoinTestDirectives.OMIT_SCAN_COMPLETION_MARKERS in module.directives) {
             KoinPluginLogger.simulateProducerWithoutScanCompletionMarkers()
         }

@@ -1858,7 +1858,7 @@ call-site resolution functions (19 entries), and stdlib FQNames.
 |--------|------|------|
 | `KoinPluginLogger.user { … }` | `KoinPluginComponentRegistrar.kt:81` | `userLogs=true` (component detection) |
 | `KoinPluginLogger.debug { … }` | `:96` | `debugLogs=true` (internals) |
-| `KoinPluginLogger.warn(msg)` | `:106` | Always |
+| `KoinPluginLogger.disclose(msg)` | `:106` | `userLogs=true`, INFO otherwise |
 | `KoinPluginLogger.error(msg)` | `:138` | Always (fails compile) |
 | `KoinPluginLogger.error(msg, file, line, col)` | `:146` | Same with source location |
 | `KoinPluginLogger.userFir { … }` | `:116` | FIR-phase user log |

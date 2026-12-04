@@ -112,7 +112,7 @@ koin-compiler-plugin/
 4. `DslHintGenerator` — emit/relay DSL hints for downstream modules
 5. `KoinStartTransformer` — entry points; full-graph safety via `CompileSafetyValidator`
 6. `CallSiteValidator.validateDslDefinitionGraph` — only when DSL defs exist and no typed entry point assembled a graph
-7. The `aiAssist` hint if any diagnostic fired
+7. Trailing lines: "N compile-safety notes hidden" when an error fired, then the `aiAssist` hint
 
 Cross-module data travels only through hint functions (see [docs/PLUGIN_HINTS.md](docs/PLUGIN_HINTS.md)) — custom `@Qualifier` meta-annotations are not preserved in Kotlin metadata, so anything a downstream module must see needs a hint.
 
@@ -288,7 +288,7 @@ Before opening (or approving) any PR, guards 1 and 2 must pass; guard 3 gates ev
 ```kotlin
 // build.gradle.kts
 koinCompiler {
-    userLogs = true           // Component detection logs
+    userLogs = true           // Component detection logs + compile-safety notes (KOIN-W003, W008, W012…)
     debugLogs = true          // Internal processing logs (verbose)
     unsafeDslChecks = true    // Validates create() is the only instruction in lambda (default: true)
     skipDefaultValues = true  // Skip injection for parameters with default values (default: true)
@@ -303,7 +303,7 @@ koinCompiler {
 
 ### Informational output severity (`allWarningsAsErrors` compatibility, #73)
 
-`userLogs`/`debugLogs` messages and the "compile-safety validation skipped" disclosure are emitted
+`userLogs`/`debugLogs` messages (compile-safety notes included, under `userLogs`) are emitted
 at WARNING severity by default, which fails a build compiled with Gradle's `allWarningsAsErrors` (`-Werror`)
 even though this output is purely informational. Set `logSeverity = "info"` to downgrade it —
 `INFO` is not treated as a build-failing warning under `-Werror`.
@@ -313,8 +313,18 @@ The Kotlin-version-compatibility check ("you're on an unverified Kotlin version"
 informational plugin noise shouldn't also hide a real compiler-compatibility risk. Set it to
 `"info"` only if you've already assessed that risk and it's blocking your `-Werror` build.
 
-Neither setting affects real diagnostics (`KOIN-Dxxx`/`KOIN-Wxxx`/etc.) — those always report at
-their own severity (see [docs/COMPILE_TIME_SAFETY.md](docs/COMPILE_TIME_SAFETY.md)).
+Neither setting affects errors or runtime-risk warnings (`KOIN-Dxxx`, `W001`, `W016`, `W017`, `P001`) —
+those always report at their own severity (see [docs/COMPILE_TIME_SAFETY.md](docs/COMPILE_TIME_SAFETY.md#warnings-a-default-build-shows-124)).
+
+### Compile-safety notes behind `userLogs` (1.2.4)
+
+A KOIN-W diagnostic that says what compile safety could not follow is a `Severity.DISCLOSURE`:
+WARNING (at `logSeverity`) under `userLogs`, INFO otherwise. Only a runtime risk in the user's code
+is a plain WARNING: W001 stays one, since an unloaded module's own call sites resolve in their
+compilation and W001 is the only sign. W010 is a note: with the creator in another module, correct
+code gets it on every build. A new W-code picks one of the two and adds itself to the
+lists in `KoinDiagnosticTest`'s split test (nothing enforces it). When an error fires and notes were
+hidden, `flushTrailingLines` adds one line pointing at `userLogs`.
 
 ### Strict Safety (incremental compilation bypass)
 

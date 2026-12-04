@@ -246,6 +246,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("default_logs_show_runtime_risks_only.kt")
+    public void testDefault_logs_show_runtime_risks_only() {
+      runTest("koin-compiler-plugin/testData/diagnostics/default_logs_show_runtime_risks_only.kt");
+    }
+
+    @Test
     @TestMetadata("dsl_bind_chained_and_scoped_d001.kt")
     public void testDsl_bind_chained_and_scoped_d001() {
       runTest("koin-compiler-plugin/testData/diagnostics/dsl_bind_chained_and_scoped_d001.kt");
@@ -525,6 +531,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     @TestMetadata("dsl_singleof_narrowed_dependency_no_false_cycle.kt")
     public void testDsl_singleof_narrowed_dependency_no_false_cycle() {
       runTest("koin-compiler-plugin/testData/diagnostics/dsl_singleof_narrowed_dependency_no_false_cycle.kt");
+    }
+
+    @Test
+    @TestMetadata("dsl_untracked_includes_default_logs.kt")
+    public void testDsl_untracked_includes_default_logs() {
+      runTest("koin-compiler-plugin/testData/diagnostics/dsl_untracked_includes_default_logs.kt");
     }
 
     @Test
@@ -1141,6 +1153,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     @TestMetadata("cross_module_dsl_transitive_includes_ok.kt")
     public void testCross_module_dsl_transitive_includes_ok() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_transitive_includes_ok.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_unloaded_feature_default_logs_w001.kt")
+    public void testCross_module_dsl_unloaded_feature_default_logs_w001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_unloaded_feature_default_logs_w001.kt");
     }
 
     @Test

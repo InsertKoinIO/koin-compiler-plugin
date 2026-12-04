@@ -80,7 +80,7 @@ fun main() {
 ```kotlin
 // build.gradle.kts
 koinCompiler {
-    userLogs = true           // Log component detection
+    userLogs = true           // Log component detection and compile-safety notes
     debugLogs = true          // Log internal processing (verbose)
     unsafeDslChecks = true    // Validates create() is the only instruction in lambda (default: true)
     skipDefaultValues = true  // Skip injection for parameters with default values (default: true)

@@ -1,0 +1,11 @@
+[Koin] 2 compile-safety notes hidden: they may explain the errors above. Show them with koinCompiler { userLogs = true }.
+[Koin][KOIN-D001] Missing dependency: testpkg.Cache
+  required by: dsl:testpkg.Service (parameter 'cache')
+  in module: testpkg
+[Koin][KOIN-D001] Missing dependency: testpkg.Repository
+  required by: dsl:testpkg.Service (parameter 'repo')
+  in module: testpkg
+[Koin][KOIN-W001] Module 'cacheModule' is not loaded at startKoin — 1 definitions unreachable: Cache
+  Add it to modules() or includes() to make these definitions available
+[Koin][KOIN-W001] Module 'dataModule' is not loaded at startKoin — 1 definitions unreachable: Repository
+  Add it to modules() or includes() to make these definitions available

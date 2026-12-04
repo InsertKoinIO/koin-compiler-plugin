@@ -13,6 +13,11 @@ object KoinTestDirectives : SimpleDirectivesContainer() {
         description = "Disable compile-safety hint generation/validation for this test module"
     )
 
+    /** Mirrors a default build: `koinCompiler { userLogs = false }` for the test module it's declared on. */
+    val DISABLE_USER_LOGS by directive(
+        description = "Compile this test module with userLogs off, as a default build does",
+    )
+
     /** Builds this test module like a plugin from before the empty-scan marker. */
     val OMIT_SCAN_COMPLETION_MARKERS by directive(
         description = "Emit no empty-scan completion marker, as an older plugin version would",

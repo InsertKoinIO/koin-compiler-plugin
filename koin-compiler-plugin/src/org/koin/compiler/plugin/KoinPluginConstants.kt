@@ -76,10 +76,10 @@ object KoinPluginConstants {
 
     /**
      * Option controlling the severity of the plugin's informational output — [user]/[debug]/
-     * [userFir]/[debugFir]/[warn] in [KoinPluginLogger] (issue #73: under Gradle's
-     * `allWarningsAsErrors`, WARNING-severity output fails the build even though it's purely
-     * informational). Values: `"warning"` (default, preserves prior behavior) | `"info"` (safe
-     * under `allWarningsAsErrors`). Does NOT affect real diagnostics (KOIN-Dxxx/Wxxx/etc, see
+     * [userFir]/[debugFir] in [KoinPluginLogger], and disclosures shown under `userLogs` (issue #73:
+     * under Gradle's `allWarningsAsErrors`, WARNING-severity output fails the build even though it's
+     * purely informational). Values: `"warning"` (default, preserves prior behavior) | `"info"` (safe
+     * under `allWarningsAsErrors`). Does NOT affect errors or runtime-risk warnings (KOIN-Dxxx, see
      * [OPTION_VERSION_CHECK_SEVERITY] for the separate Kotlin-version-gate setting).
      */
     const val OPTION_LOG_SEVERITY = "logSeverity"

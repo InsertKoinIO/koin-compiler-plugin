@@ -1,0 +1,107 @@
+FILE: stub.kt
+    package org.koin.androidx.viewmodel.ext.android
+
+    public final inline fun <reified T : R|kotlin/Any|> activityViewModel(noinline parameters: R|(() -> org/koin/core/parameter/ParametersHolder)?| = Null(null)): R|kotlin/Lazy<T>| {
+        ^activityViewModel R|kotlin/lazy|<R|kotlin/Nothing|>(<L> = lazy@fun <anonymous>(): R|kotlin/Nothing| <inline=NoInline>  {
+            R|kotlin/TODO|()
+        }
+        )
+    }
+FILE: test.kt
+    package testpkg
+
+    public final class SessionScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Repository : R|kotlin/Any| {
+        public constructor(): R|testpkg/Repository| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class LocalClock : R|kotlin/Any| {
+        public constructor(): R|testpkg/LocalClock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class RemoteClock : R|kotlin/Any| {
+        public constructor(): R|testpkg/RemoteClock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(testpkg))) public final class TestModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/TestModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Factory|() public final class MyViewModel : R|kotlin/Any| {
+        public constructor(@R|org/koin/core/annotation/InjectedParam|() url: R|kotlin/String|): R|testpkg/MyViewModel| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val url: R|kotlin/String| = R|<local>/url|
+            public get(): R|kotlin/String|
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final class SessionCache : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionCache| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scoped|() public final class OrphanCache : R|kotlin/Any| {
+        public constructor(): R|testpkg/OrphanCache| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final val lazyModule: R|org/koin/core/module/Module|by R|kotlin/lazy|<R|org/koin/core/module/Module|>(<L> = lazy@fun <anonymous>(): R|org/koin/core/module/Module| <inline=NoInline>  {
+        ^ R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|testpkg/Repository|>()
+        }
+        )
+    }
+    )
+        public get(): R|org/koin/core/module/Module| {
+            ^ D|testpkg/lazyModule|.R|kotlin/getValue|<R|org/koin/core/module/Module|>(Null(null), ::R|testpkg/lazyModule|)
+        }
+    public final val localModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|testpkg/LocalClock|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final val remoteModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|testpkg/RemoteClock|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final fun clockModule(local: R|kotlin/Boolean|): R|org/koin/core/module/Module| {
+        ^clockModule when () {
+            R|<local>/local| ->  {
+                R|testpkg/localModule|
+            }
+            else ->  {
+                R|testpkg/remoteModule|
+            }
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/core/context/startKoin|(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(vararg(R|testpkg/TestModule.TestModule|().R|testpkg/module|(), R|testpkg/lazyModule|, R|testpkg/clockModule|(Boolean(true))))
+        }
+        )
+    }
+    public final fun fragment(): R|kotlin/Unit| {
+        lval viewModel: R|kotlin/Lazy<testpkg/MyViewModel>| = R|org/koin/androidx/viewmodel/ext/android/activityViewModel|<R|testpkg/MyViewModel|>()
+    }
+FILE: testpkg/testpkgTestModuleModule.kt
+    package testpkg
+
+    public final fun R|testpkg/TestModule|.module(): R|org/koin/core/module/Module|

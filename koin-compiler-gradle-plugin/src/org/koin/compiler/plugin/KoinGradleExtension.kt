@@ -20,6 +20,8 @@ open class KoinGradleExtension(objectFactory: ObjectFactory) {
      * Traces what components are detected and intercepted:
      * - DSL interceptions (single<T>(), factory<T>(), etc.)
      * - Processed annotations (@Singleton, @Factory, @Module, etc.)
+     * - Compile-safety notes: what compile safety could not follow or verify (KOIN-W003, W008,
+     *   W012…). Without userLogs they are reported at INFO, shown by Gradle's `--info`.
      */
     val userLogs: Property<Boolean> = objectFactory.property(Boolean::class.java).convention(false)
 
@@ -101,13 +103,14 @@ open class KoinGradleExtension(objectFactory: ObjectFactory) {
     val aiAssist: Property<Boolean> = objectFactory.property(Boolean::class.java).convention(true)
 
     /**
-     * Severity of the plugin's informational output — `userLogs`/`debugLogs` messages and the
-     * "compile-safety validation skipped" disclosure (default: `"warning"`, preserving today's behavior).
+     * Severity of the plugin's informational output — `userLogs`/`debugLogs` messages, compile-safety
+     * notes included (default: `"warning"`, preserving today's behavior).
      *
      * Set to `"info"` if your build uses `allWarningsAsErrors` / `-Werror`: WARNING-severity
      * output fails such a build even though this is purely informational (issue #73). Does NOT
-     * affect real diagnostics (KOIN-Dxxx/Wxxx/etc.) — those stay at their own severity regardless
-     * of this setting. See [versionCheckSeverity] for the separate Kotlin-version-gate control.
+     * affect errors or runtime-risk warnings (KOIN-Dxxx, W001, W016, W017, P001) — those stay
+     * at their own severity regardless of this setting. See [versionCheckSeverity] for the separate
+     * Kotlin-version-gate control.
      */
     val logSeverity: Property<String> = objectFactory.property(String::class.java).convention("warning")
 
