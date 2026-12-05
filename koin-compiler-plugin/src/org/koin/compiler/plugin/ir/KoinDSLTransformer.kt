@@ -925,6 +925,8 @@ class KoinDSLTransformer(
      * `named(...)` options only exist on [transformedCall] once children have been visited.
      */
     private fun collectPostDescentSafetyData(functionName: Name, callee: IrSimpleFunction, transformedCall: IrCall) {
+        if (insidePluginGeneratedCode()) return
+
         // Detect Koin's .bind(Interface::class) — add the bound type to the last collected DslDef.
         // Match by full FqName so we don't trip on unrelated `bind` functions from other libraries
         // (e.g., Arrow `Raise.bind()`, ktor `resourceScope { bind() }`) — those crashed the IR

@@ -1,0 +1,7 @@
+[Koin][KOIN-D001] Missing dependency: lib.PaymentGateway
+  required by: dsl:app.CheckoutService (parameter 'gateway')
+  in module: app.appModule
+[Koin][KOIN-D002] Missing definition: lib.PaymentGateway
+  resolved by: get<PaymentGateway>()
+  No matching definition found in any loaded module.
+  Check your declaration with Annotation or DSL.

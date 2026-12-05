@@ -1252,6 +1252,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("cross_module_generated_module_bind_leak_d001.kt")
+    public void testCross_module_generated_module_bind_leak_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_generated_module_bind_leak_d001.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_helper_built_koin_no_false_d002.kt")
     public void testCross_module_helper_built_koin_no_false_d002() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_helper_built_koin_no_false_d002.kt");
