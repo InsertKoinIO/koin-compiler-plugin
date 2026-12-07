@@ -32,6 +32,4 @@ plugins {
 
 Your feedback is welcome 🙏
 
-Cheers ✌️
-
 **Full changelog:** https://github.com/InsertKoinIO/koin-compiler-plugin/compare/1.2.3...1.2.4
