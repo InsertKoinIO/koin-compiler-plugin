@@ -300,6 +300,7 @@ loading** — see [Runtime Module Loading (`loadKoinModules`)](#runtime-module-l
 Parameters of type `org.koin.core.scope.Scope` are injected with the scope receiver itself (not resolved via `scope.get<Scope>()`). Validation is automatically skipped.
 
 ```kotlin
+@Scope(SessionScope::class)
 @Scoped
 class ScopedService(val scope: Scope) {
     fun dynamicLookup() = scope.get<SomeDep>()  // Not validated at compile time

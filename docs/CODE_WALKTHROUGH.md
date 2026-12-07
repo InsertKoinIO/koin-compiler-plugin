@@ -1607,7 +1607,7 @@ q_<sanitized>: Unit                  // Roster entry (one per qualifier on roste
 
 **Error severity**:
 - A2/A3/A4 missing dependency → `KoinPluginLogger.error()` → **compilation fails**
-- @Property missing → `KoinDiagnostic.MissingPropertyValue` (`KOIN-P001`) via `KoinPluginLogger.report()` → **warning only** (not `warn()` — that's reserved for the "compile-safety validation skipped" disclosure)
+- @Property missing → `KoinDiagnostic.MissingPropertyValue` (`KOIN-P001`) via `KoinPluginLogger.report()` → **warning only** (not `disclose()` — that's reserved for the "compile-safety validation skipped" note)
 - Unreachable modules → `KoinPluginLogger.error()` → **compilation fails**
 
 ---

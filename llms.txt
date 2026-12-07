@@ -47,7 +47,7 @@ Never add KSP for Koin: no `com.google.devtools.ksp`, no `koin-ksp-compiler`, no
 
 ```kotlin
 koinCompiler {
-    userLogs = true            // Log discovered components (default: false)
+    userLogs = true            // Log discovered components and compile-safety notes (default: false)
     debugLogs = false          // Verbose internal processing logs
     unsafeDslChecks = true     // Validate create(::T) is the only call in scope { ... } lambdas
     skipDefaultValues = true   // Skip injection for params with Kotlin default values (non-null, unannotated)

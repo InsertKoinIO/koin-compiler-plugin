@@ -205,6 +205,7 @@ Compile safety validation automatically skips `Scope` parameters (can't statical
 - [x] Add tests (`scope_param_ok` box test)
 
 ```kotlin
+@Scope(SessionScope::class)
 @Scoped
 class ScopedService(val scope: Scope) {
     fun dynamicLookup() = scope.get<SomeDep>()  // Not validated at compile time

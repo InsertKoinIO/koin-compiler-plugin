@@ -422,14 +422,17 @@ buildFactory(ProfileService::class, null) { scope, params ->
 
 **Input**:
 ```kotlin
+@Scope(SessionScope::class)
 @Scoped
 class ScopedService(val scope: Scope)
 ```
 
 **Output**:
 ```kotlin
-buildScoped(ScopedService::class, null) { scope, params ->
-    ScopedService(scope)  // passes the scope receiver directly
+scope<SessionScope> {
+    buildScoped(ScopedService::class, null) { scope, params ->
+        ScopedService(scope)  // passes the scope receiver directly
+    }
 }
 ```
 
