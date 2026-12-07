@@ -4,7 +4,7 @@
 
 ## Key Facts
 
-- **Version**: 1.2.1
+- **Version**: 1.2.4
 - **Language**: Kotlin, K2 compiler required — Kotlin 2.3.20 minimum; verified 2.3.20, 2.4.0, 2.4.10, 2.4.20 (`supported-kotlin-versions.txt`)
 - **Koin compatibility**: Koin 4.2.0+ — use the latest Koin BOM (4.2.2)
 - **Replaces**: the Koin KSP processor (`koin-ksp-compiler`), now deprecated
@@ -30,7 +30,7 @@
 
 // build.gradle.kts (per-module, in any module that defines or starts Koin)
 plugins {
-    id("io.insert-koin.compiler.plugin") version "1.2.1"
+    id("io.insert-koin.compiler.plugin") version "1.2.4"
 }
 
 dependencies {
