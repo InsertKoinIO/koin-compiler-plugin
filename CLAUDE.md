@@ -269,7 +269,7 @@ Before opening (or approving) any PR, guards 1 and 2 must pass; guard 3 gates ev
 - Run the full numbered checklist (scenarios 0–4: baseline, removed definition, transitive-includes edge, module dropped from root's list, fully-emptied module) against **both** `playground-apps/app-annotations` and `app-dsl`. Full procedure, exact file:line targets, and expected diagnostics: [`playground-apps/README.md`](playground-apps/README.md#compile-safety-stress-test-run-for-every-plugin-version).
 - Open incremental-build gaps — a plain build can false-green, so follow the README's command for each:
   - **Scenario 1 on `app-annotations`**: needs `--rerun-tasks` (`:app` validates against a stale `@ComponentScan` hint). `app-dsl` must fail on a plain build.
-  - **Scenario 4 (module emptied entirely) on `app-dsl`**: only a full `clean` + `--no-build-cache` catches it. Currently caught incrementally on `app-annotations`, but unexplained — re-verify on both apps each release.
+  - **Scenario 4 (module emptied entirely) on `app-dsl`**: only a full `clean` + `--no-build-cache` catches it on Kotlin 2.4.10; on Kotlin 2.5.0 the incremental build caught it (2026-12-07, 1.3.0-Beta1, cause not investigated). Currently caught incrementally on `app-annotations`, but unexplained — re-verify on both apps each release, and note the Kotlin version.
 
 ## Release
 
