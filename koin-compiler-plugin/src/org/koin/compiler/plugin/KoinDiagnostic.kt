@@ -15,10 +15,14 @@ sealed class KoinDiagnostic(
 ) {
     /**
      * WARNING: a runtime risk in the user's code, always shown.
-     * DISCLOSURE: what compile safety could not follow, nothing to fix; shown under `userLogs`, INFO otherwise.
+     * DISCLOSURE: what compile safety could not follow, nothing to fix; shown under `userLogs`, INFO otherwise,
+     *   and at STRONG_WARNING when a Koin error fired in the compilation (it may explain the error).
      * INFO: a disclosure whose consequence cannot happen in this compilation; never fails `allWarningsAsErrors`.
      */
     enum class Severity { ERROR, WARNING, DISCLOSURE, INFO }
+
+    /** A hidden compile-safety note can be why this warning fired, so a build showing it points at `userLogs`. */
+    open val notesMayExplain: Boolean get() = false
 
     /** KOIN-D001 — A definition parameter has no provider in the visible scope. */
     class MissingBinding(
@@ -285,7 +289,10 @@ sealed class KoinDiagnostic(
         message = "Module '$module' is not loaded at startKoin — ${types.size} definitions unreachable: " +
             types.joinToString(", ") +
             "\n  Add it to modules() or includes() to make these definitions available",
-    )
+    ) {
+        // An includes() or a modules() list compile safety could not read (KOIN-W012, W003) also looks unloaded.
+        override val notesMayExplain: Boolean get() = true
+    }
 
     /**
      * KOIN-W003 — An entry point (`startKoin` / `koinApplication` / `koinConfiguration`) loads a

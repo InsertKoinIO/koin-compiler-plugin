@@ -45,8 +45,9 @@ object CapturedErrors {
  *
  * Captures:
  *  - All ERROR-severity messages (catches Koin diagnostics + Kotlin compiler errors)
- *  - WARNING-severity messages that carry a typed `[Koin][KOIN-...]` prefix (catches
- *    Koin's warning-class diagnostics: KOIN-W*** / KOIN-M*** / KOIN-P***). Non-typed
+ *  - WARNING and STRONG_WARNING messages that carry a typed `[Koin][KOIN-...]` prefix (catches
+ *    Koin's warning-class diagnostics: KOIN-W*** / KOIN-M*** / KOIN-P***, and the notes a failing
+ *    build reports at STRONG_WARNING). Non-typed
  *    `[Koin]` user/debug logs are intentionally excluded so golden files stay focused
  *    on the diagnostic catalog.
  */
@@ -57,7 +58,7 @@ class CapturingMessageCollector(private val delegate: MessageCollector) : Messag
     override fun report(severity: CompilerMessageSeverity, message: String, location: CompilerMessageSourceLocation?) {
         val isTypedKoinDiagnostic = message.startsWith("[Koin][KOIN-")
         if (severity == CompilerMessageSeverity.ERROR ||
-            (severity == CompilerMessageSeverity.WARNING && isTypedKoinDiagnostic)
+            (severity.isWarning && isTypedKoinDiagnostic)
         ) {
             CapturedErrors.errors.add(message)
         }

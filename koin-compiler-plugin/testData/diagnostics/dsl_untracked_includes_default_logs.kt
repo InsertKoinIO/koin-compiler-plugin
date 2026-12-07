@@ -1,11 +1,11 @@
 // DISABLE_USER_LOGS
 // RUN_PIPELINE_TILL: BACKEND
 // FILE: test.kt
-// dsl_untracked_includes_w012 in a default build (userLogs off). Both KOIN-W012 are hidden, yet the
-// false KOIN-W001/D001 they cause still show: one trailing line must point at the hidden notes.
+// dsl_untracked_includes_w012 in a default build (userLogs off). The KOIN-W012 notes explain the false
+// KOIN-W001/D001, and a failing build drops warnings: the notes come out at STRONG_WARNING.
 //
-// EXPECTED: both KOIN-D001 and KOIN-W001, no KOIN-W012 (INFO, see .locations.txt), one "2 notes
-// hidden" line naming userLogs.
+// EXPECTED: same output as dsl_untracked_includes_w012: both KOIN-D001, both KOIN-W001 and both
+// KOIN-W012. No "notes hidden" line.
 package testpkg
 
 import org.koin.core.context.startKoin

@@ -112,7 +112,7 @@ koin-compiler-plugin/
 4. `DslHintGenerator` — emit/relay DSL hints for downstream modules
 5. `KoinStartTransformer` — entry points; full-graph safety via `CompileSafetyValidator`
 6. `CallSiteValidator.validateDslDefinitionGraph` — only when DSL defs exist and no typed entry point assembled a graph
-7. Trailing lines: "N compile-safety notes hidden" when an error fired, then the `aiAssist` hint
+7. `flushTrailingLines`: the held notes (STRONG_WARNING when an error fired), "N compile-safety notes hidden" when only warnings fired and one is a W001, then the `aiAssist` hint
 
 Cross-module data travels only through hint functions (see [docs/PLUGIN_HINTS.md](docs/PLUGIN_HINTS.md)) — custom `@Qualifier` meta-annotations are not preserved in Kotlin metadata, so anything a downstream module must see needs a hint.
 
@@ -323,8 +323,10 @@ WARNING (at `logSeverity`) under `userLogs`, INFO otherwise. Only a runtime risk
 is a plain WARNING: W001 stays one, since an unloaded module's own call sites resolve in their
 compilation and W001 is the only sign. W010 is a note: with the creator in another module, correct
 code gets it on every build. A new W-code picks one of the two and adds itself to the
-lists in `KoinDiagnosticTest`'s split test (nothing enforces it). When an error fires and notes were
-hidden, `flushTrailingLines` adds one line pointing at `userLogs`.
+lists in `KoinDiagnosticTest`'s split test (nothing enforces it). Notes are held until
+`flushTrailingLines`: once an error fired, the compiler's `GroupingMessageCollector` keeps only
+errors and STRONG_WARNING, so notes go out at STRONG_WARNING then (any `userLogs`). When only warnings
+fired, a W001 among them (`notesMayExplain`), and notes were hidden, one line points at `userLogs`.
 
 ### Strict Safety (incremental compilation bypass)
 

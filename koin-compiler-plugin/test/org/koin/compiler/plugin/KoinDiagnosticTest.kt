@@ -2,6 +2,7 @@ package org.koin.compiler.plugin
 
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
+import org.jetbrains.kotlin.cli.common.messages.GroupingMessageCollector
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -471,9 +472,11 @@ class KoinDiagnosticTest {
         KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = false)
         KoinPluginLogger.report(KoinDiagnostic.UntracedCallSites(1, "get<T>()"))
         KoinPluginLogger.disclose("skipped")
+        KoinPluginLogger.flushTrailingLines()
         KoinPluginLogger.init(rec, userLogs = true, debugLogs = false, aiAssist = false)
         KoinPluginLogger.report(KoinDiagnostic.UntracedCallSites(1, "get<T>()"))
         KoinPluginLogger.disclose("skipped")
+        KoinPluginLogger.flushTrailingLines()
 
         assertEquals(
             listOf(
@@ -486,48 +489,96 @@ class KoinDiagnosticTest {
         )
     }
 
+    private val untrackedInlineIncludes = KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite")
+
+    // The compiler's GroupingMessageCollector keeps only errors and STRONG_WARNING once an error fired.
     @Test
-    fun `an error after hidden disclosures gets one line pointing at userLogs`() {
+    fun `a failing build still shows its notes, with or without userLogs`() {
+        for (userLogs in listOf(false, true)) {
+            val rec = Recorder()
+            val grouping = GroupingMessageCollector(rec, false, false)
+            KoinPluginLogger.init(grouping, userLogs = userLogs, debugLogs = false, aiAssist = false)
+            KoinPluginLogger.report(untrackedInlineIncludes, "/abs/App.kt", 5, 1)
+            KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null), "/abs/App.kt", 7, 3)
+            KoinPluginLogger.flushTrailingLines(grouping)
+            grouping.flush()
+
+            val note = rec.reports.single { "KOIN-W012" in it.message }
+            assertEquals(5, note.location?.line, "userLogs=$userLogs")
+            assertTrue(rec.reports.any { "KOIN-D001" in it.message }, "userLogs=$userLogs")
+        }
+    }
+
+    @Test
+    fun `a note on a failing build is reported once, at STRONG_WARNING, with no pointer line`() {
         val rec = Recorder()
         KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = false)
-        KoinPluginLogger.report(KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"))
+        KoinPluginLogger.report(untrackedInlineIncludes, "/abs/App.kt", 5, 1)
         KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null), "/abs/App.kt", 7, 3)
         KoinPluginLogger.flushTrailingLines()
 
-        val line = rec.reports.last()
-        assertEquals(CompilerMessageSeverity.ERROR, line.severity)
         assertEquals(
-            "[Koin] 1 compile-safety note hidden: it may explain the errors above. " +
+            listOf(CompilerMessageSeverity.ERROR, CompilerMessageSeverity.STRONG_WARNING),
+            rec.reports.map { it.severity },
+        )
+        assertEquals(5, rec.reports.last().location?.line)
+        assertTrue(rec.reports.none { "hidden" in it.message }, "unexpected line: ${rec.reports}")
+    }
+
+    @Test
+    fun `warnings with hidden notes get one line pointing at userLogs`() {
+        val rec = Recorder()
+        KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = false)
+        KoinPluginLogger.report(KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"))
+        KoinPluginLogger.report(KoinDiagnostic.UnreachableModule("m", listOf("T")), "/abs/App.kt", 7, 3)
+        KoinPluginLogger.flushTrailingLines()
+
+        val line = rec.reports.last()
+        assertEquals(CompilerMessageSeverity.WARNING, line.severity)
+        assertEquals(
+            "[Koin] 1 compile-safety note hidden: it may explain the KOIN-W001 above. " +
                 "Show them with koinCompiler { userLogs = true }.",
             line.message,
         )
         assertEquals(7, line.location?.line)
+        assertEquals(CompilerMessageSeverity.INFO, rec.reports.single { "KOIN-W012" in it.message }.severity)
     }
 
     @Test
-    fun `the hidden-disclosures line comes before the CTA`() {
+    fun `the pointer line comes before the CTA`() {
         val rec = Recorder()
         KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = true)
         KoinPluginLogger.report(KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"))
-        KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
+        KoinPluginLogger.report(KoinDiagnostic.UnreachableModule("m", listOf("T")))
         KoinPluginLogger.flushTrailingLines()
 
-        val (hiddenLine, cta) = rec.reports.takeLast(2)
-        assertTrue("compile-safety note hidden" in hiddenLine.message, hiddenLine.message)
+        val (pointer, cta) = rec.reports.takeLast(2)
+        assertTrue("compile-safety note hidden" in pointer.message, pointer.message)
         assertTrue("Fix with AI" in cta.message, cta.message)
     }
 
     @Test
-    fun `no hidden-disclosures line without an error, or under userLogs`() {
+    fun `no pointer line without a shown warning, or under userLogs`() {
         val rec = Recorder()
         KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = false)
         KoinPluginLogger.report(KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"))
-        KoinPluginLogger.report(KoinDiagnostic.MissingPropertyValue("k", "D", "M"))
         KoinPluginLogger.flushTrailingLines()
 
         KoinPluginLogger.init(rec, userLogs = true, debugLogs = false, aiAssist = false)
         KoinPluginLogger.report(KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"))
-        KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
+        KoinPluginLogger.report(KoinDiagnostic.UnreachableModule("m", listOf("T")))
+        KoinPluginLogger.flushTrailingLines()
+
+        assertTrue(rec.reports.none { "hidden" in it.message }, "unexpected line: ${rec.reports}")
+    }
+
+    @Test
+    fun `no pointer line when no note can explain the shown warnings`() {
+        val rec = Recorder()
+        KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = false)
+        KoinPluginLogger.report(KoinDiagnostic.UntrackedIncludes("an inline module { }", "rewrite"))
+        KoinPluginLogger.report(KoinDiagnostic.UntracedMonitor("app.Service", 0))
+        KoinPluginLogger.report(KoinDiagnostic.ScopedWithoutScope("app.Session"))
         KoinPluginLogger.flushTrailingLines()
 
         assertTrue(rec.reports.none { "hidden" in it.message }, "unexpected line: ${rec.reports}")

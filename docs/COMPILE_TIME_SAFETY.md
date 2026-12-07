@@ -200,14 +200,17 @@ verify, not what is wrong in your code. They show only with `koinCompiler { user
 validation skipped" on a module with no entry point. Without `userLogs` they are reported at INFO, which Gradle shows with `--info`.
 With it they follow `logSeverity`.
 
-When a build fails on a Koin error and notes were hidden, one line says so:
+When a build fails on a Koin error, the notes are shown anyway, with or without `userLogs`: a
+`KOIN-W012` is often what explains a `KOIN-D001` on correct code. A failing build drops ordinary
+warnings, so they come out as strong warnings.
+
+When the build shows a `KOIN-W001` and notes were hidden, one line says so (a module loaded through an `includes()` or a `modules()` list compile safety could not read also looks unloaded):
 
 ```
-e: [Koin] 2 compile-safety notes hidden: they may explain the errors above. Show them with koinCompiler { userLogs = true }.
+w: [Koin] 2 compile-safety notes hidden: they may explain the KOIN-W001 above. Show them with koinCompiler { userLogs = true }.
 ```
 
-A hidden `KOIN-W012` is often what explains a `KOIN-D001` or `KOIN-W001` on correct code. Under
-`logSeverity = "info"`, the line also names Gradle's `--info`, since the notes then come out at INFO.
+Under `logSeverity = "info"`, the line also names Gradle's `--info`, since the notes then come out at INFO.
 
 ## DSL shapes compile safety understands
 

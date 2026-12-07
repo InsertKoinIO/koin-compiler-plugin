@@ -101,14 +101,15 @@ object KoinPluginLogger {
 
     /**
      * Highest diagnostic severity of one compilation, and the anchor of its trailing lines: the last
-     * located diagnostic at that severity, so a warning never anchors an error's line. Also counts the
-     * disclosures hidden for lack of `userLogs`. Held in [Flags] so it is rebound with them on the IR
+     * located diagnostic at that severity, so a warning never anchors an error's line. Also holds the
+     * notes until [flushTrailingLines]. Held in [Flags] so it is rebound with them on the IR
      * thread and a parallel compilation's [init] cannot reset it.
      */
     private class DiagnosticTally {
         private var highestRank = 0
         private var anchor: CompilerMessageLocation? = null
-        private var hiddenDisclosures = 0
+        private val notes = mutableListOf<Note>()
+        private var noteMayExplainWarning = false
 
         @Synchronized
         fun record(rank: Int, location: CompilerMessageLocation?) {
@@ -122,19 +123,34 @@ object KoinPluginLogger {
         }
 
         @Synchronized
-        fun recordHiddenDisclosure() {
-            hiddenDisclosures++
+        fun recordNote(note: Note) {
+            notes += note
         }
 
         @Synchronized
-        fun drain(): Drained = Drained(highestRank, anchor, hiddenDisclosures).also {
+        fun recordWarningNotesMayExplain() {
+            noteMayExplainWarning = true
+        }
+
+        @Synchronized
+        fun drain(): Drained = Drained(highestRank, anchor, notes.toList(), noteMayExplainWarning).also {
             highestRank = 0
             anchor = null
-            hiddenDisclosures = 0
+            notes.clear()
+            noteMayExplainWarning = false
         }
     }
 
-    private data class Drained(val rank: Int, val anchor: CompilerMessageLocation?, val hiddenDisclosures: Int)
+    private data class Note(val message: String, val location: CompilerMessageLocation?)
+
+    private data class Drained(
+        val rank: Int,
+        val anchor: CompilerMessageLocation?,
+        val notes: List<Note>,
+        val noteMayExplainWarning: Boolean,
+    ) {
+        val notesMayExplainShownWarnings: Boolean get() = rank == 1 && noteMayExplainWarning && notes.isNotEmpty()
+    }
 
     private val threadFlags: InheritableThreadLocal<Flags?> = InheritableThreadLocal()
 
@@ -352,22 +368,30 @@ object KoinPluginLogger {
             CompilerMessageSeverity.WARNING -> 1
             else -> 0
         }
-        if (diagnostic.severity == KoinDiagnostic.Severity.DISCLOSURE && !userLogsEnabled) {
-            effectiveFlags.diagnostics.recordHiddenDisclosure()
-        }
         // A known line always goes out with a column >= 1: Gradle's renderer drops the whole position otherwise.
         val location = if (filePath != null && line >= 0) {
             CompilerMessageLocation.create(filePath, line, column.coerceAtLeast(if (line >= 1) 1 else 0), null)
         } else null
         if (severityRank > 0) effectiveFlags.diagnostics.record(severityRank, location)
+        if (diagnostic.notesMayExplain) effectiveFlags.diagnostics.recordWarningNotesMayExplain()
+        if (diagnostic.severity == KoinDiagnostic.Severity.DISCLOSURE) {
+            // Its severity depends on whether the build fails, known only in flushTrailingLines.
+            effectiveFlags.diagnostics.recordNote(Note(body, location))
+            return
+        }
         effectiveCollector.report(severity, body, location)
     }
 
     /**
-     * Emit the compilation's trailing lines, each at the highest severity seen so it sorts with the
-     * other Koin messages in the build log:
-     * - when an error fired and disclosures were hidden for lack of `userLogs`, one line saying so:
-     *   a hidden KOIN-W012 is often what explains a false KOIN-D001;
+     * Emit the compilation's held notes ([KoinDiagnostic.Severity.DISCLOSURE]), then its trailing lines.
+     *
+     * Once an error fired, the compiler's GroupingMessageCollector keeps only errors and
+     * STRONG_WARNING, so the notes go out at STRONG_WARNING: a KOIN-W012 is often what explains a false
+     * KOIN-D001. Otherwise they go out at [effectiveDisclosureCompilerSeverity].
+     *
+     * Trailing lines, each at the highest severity seen so it sorts with the other Koin messages:
+     * - when only warnings fired, one a note may explain (KOIN-W001), and notes were hidden for lack of
+     *   `userLogs`, one line saying so;
      * - when [aiAssistEnabled] and a diagnostic fired, the CTA pointing to the Kotzilla MCP Server.
      *
      * Caller passes its own captured [collector] to avoid a daemon-parallel race where
@@ -380,11 +404,15 @@ object KoinPluginLogger {
      * the tail of IR processing.
      */
     fun flushTrailingLines(collector: MessageCollector = effectiveCollector) {
-        val (rank, anchor, hiddenDisclosures) = effectiveFlags.diagnostics.drain()
+        val drained = effectiveFlags.diagnostics.drain()
+        val (rank, anchor, notes) = drained
+        val noteSeverity =
+            if (rank >= 2) CompilerMessageSeverity.STRONG_WARNING else effectiveDisclosureCompilerSeverity
+        notes.forEach { collector.report(noteSeverity, it.message, it.location) }
         if (rank == 0) return
         val severity = if (rank >= 2) CompilerMessageSeverity.ERROR else CompilerMessageSeverity.WARNING
-        if (rank >= 2 && hiddenDisclosures > 0) {
-            collector.report(severity, hiddenDisclosuresLine(hiddenDisclosures), anchor)
+        if (drained.notesMayExplainShownWarnings && !userLogsEnabled) {
+            collector.report(severity, hiddenNotesLine(notes.size), anchor)
         }
         if (!aiAssistEnabled) return
         collector.report(
@@ -394,11 +422,11 @@ object KoinPluginLogger {
         )
     }
 
-    private fun hiddenDisclosuresLine(count: Int): String {
+    private fun hiddenNotesLine(count: Int): String {
         val notes = if (count == 1) "1 compile-safety note hidden: it" else "$count compile-safety notes hidden: they"
         // Under logSeverity = "info", userLogs output is INFO too: Gradle prints it only with --info.
         val andInfo = if (effectiveLogCompilerSeverity == CompilerMessageSeverity.INFO) " and Gradle's --info" else ""
-        return "[Koin] $notes may explain the errors above. Show them with koinCompiler { userLogs = true }$andInfo."
+        return "[Koin] $notes may explain the KOIN-W001 above. Show them with koinCompiler { userLogs = true }$andInfo."
     }
 }
 

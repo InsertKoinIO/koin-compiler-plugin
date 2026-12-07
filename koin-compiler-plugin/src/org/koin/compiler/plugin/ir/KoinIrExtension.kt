@@ -285,7 +285,7 @@ class KoinIrExtension(
 
         if (!kotzillaTracesMonitor) reportUntracedMonitor(moduleFragment)
 
-        // Final: the hidden-disclosures line and the AI-assist CTA, at the tail of the log.
+        // Final: the held notes, the hidden-notes line and the AI-assist CTA, at the tail of the log.
         // Pass our captured collector to dodge the parallel-daemon singleton race.
         KoinPluginLogger.flushTrailingLines(messageCollector)
 

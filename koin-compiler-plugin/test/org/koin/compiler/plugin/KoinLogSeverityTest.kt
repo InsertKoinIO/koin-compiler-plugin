@@ -139,12 +139,13 @@ class KoinLogSeverityTest {
         )
 
         KoinPluginLogger.report(KoinDiagnostic.UntracedCallSites(1, "get<T>()"))
+        KoinPluginLogger.flushTrailingLines()
 
         assertEquals(CompilerMessageSeverity.INFO, rec.reports.single().severity)
     }
 
     @Test
-    fun `the hidden-disclosures line adds --info when logSeverity is info`() {
+    fun `the pointer line adds --info when logSeverity is info`() {
         val rec = Recorder()
         KoinPluginLogger.init(
             rec,
@@ -154,7 +155,7 @@ class KoinLogSeverityTest {
             logSeverity = KoinLogSeverity.INFO,
         )
         KoinPluginLogger.report(KoinDiagnostic.UntracedCallSites(1, "get<T>()"))
-        KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
+        KoinPluginLogger.report(KoinDiagnostic.UnreachableModule("m", listOf("T")))
         KoinPluginLogger.flushTrailingLines()
 
         val line = rec.reports.last().message
