@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
 import org.jetbrains.kotlin.ir.declarations.IrFile
+import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrPackageFragment
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
@@ -77,7 +78,7 @@ internal fun IrSimpleFunction.eraseTypesThisModuleCannotName(context: IrPluginCo
  * Resolves the classes hint parameters name, including erased ones. One per compilation: its stubs
  * hold that compilation's IR, so they must not outlive it.
  */
-class HintClassResolver(private val context: IrPluginContext) {
+class HintClassResolver(private val context: IrPluginContext, private val compiledModule: IrModuleFragment) {
     private val notFoundClassStubs = mutableMapOf<ClassId, IrClass>()
 
     /** The class a hint parameter names: its own type, or the one its `erased<position>_` marker carries. */
@@ -97,7 +98,7 @@ class HintClassResolver(private val context: IrPluginContext) {
      */
     private fun notFoundClassStub(classId: ClassId): IrClass = notFoundClassStubs.getOrPut(classId) {
         val parent: IrDeclarationParent = classId.outerClassId?.let { notFoundClassStub(it) }
-            ?: KotlinAdapterLoader.current.createExternalPackageFragment(classId.packageFqName)
+            ?: KotlinAdapterLoader.current.createExternalPackageFragment(classId.packageFqName, compiledModule)
         context.irFactory.createClass(
             startOffset = UNDEFINED_OFFSET,
             endOffset = UNDEFINED_OFFSET,

@@ -111,7 +111,7 @@ class KoinStartTransformer(
     private val dslDefinitions: List<Definition> = emptyList(),
     private val dependencyDslProviders: List<Definition> = emptyList(),
 ) : IrElementTransformerVoid() {
-    private val hintClasses = annotationProcessor?.hintClasses ?: HintClassResolver(context)
+    private val hintClasses = annotationProcessor?.hintClasses ?: HintClassResolver(context, moduleFragment)
 
     private var currentFile: IrFile? = null
 
@@ -917,7 +917,10 @@ class KoinStartTransformer(
                 return
             }
             if (node is IrFunctionExpression) { visit(node.function.body); return }
-            if (node is IrFunctionReference) { visit((node.symbol.owner as? IrSimpleFunction)?.body); return }
+            if (node is IrFunctionReference || node is IrRichFunctionReference) {
+                visit((node.referencedFunctionOrNull() as? IrSimpleFunction)?.body)
+                return
+            }
             if (node is IrBlockBody) { node.statements.forEach { visit(it) }; return }
             if (node is IrContainerExpression) { node.statements.forEach { visit(it) }; return }
             if (node is IrReturn) { visit(node.value); return }

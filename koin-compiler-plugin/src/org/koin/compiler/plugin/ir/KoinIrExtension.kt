@@ -73,7 +73,13 @@ class KoinIrExtension(
         // Phase 1: Process @Module/@ComponentScan/@Singleton/@Factory annotations
         // Generates: fun MyModule.module() = module { single<A>(); factory<B>() }
         KoinPluginLogger.debug { "Phase 1: Processing annotations" }
-        val annotationProcessor = KoinAnnotationProcessor(pluginContext, qualifierExtractor, lookupTracker, expectActualTracker)
+        val annotationProcessor = KoinAnnotationProcessor(
+            pluginContext,
+            qualifierExtractor,
+            HintClassResolver(pluginContext, moduleFragment),
+            lookupTracker,
+            expectActualTracker,
+        )
         annotationProcessor.collectAnnotations(moduleFragment)
         annotationProcessor.generateModuleExtensions(moduleFragment)
 

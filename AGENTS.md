@@ -29,7 +29,7 @@ llms.txt) may target `main`. Update this line when the release ships.
 ```
 koin-compiler-plugin/            # Compiler plugin (FIR + IR phases), tests in testData/
 koin-compiler-gradle-plugin/     # Gradle plugin, koinCompiler { } extension
-koin-compiler-version-adapter/   # Per-Kotlin-line adapters (kotlin-2.3.20, kotlin-2.4.0)
+koin-compiler-version-adapter/   # Per-Kotlin-line adapters (kotlin-2.3.20, kotlin-2.4.0, kotlin-2.5.0)
 test-apps/                       # Separate Gradle build: KMP sample + multi-module test
 playground-apps/                 # Compile-safety stress-test apps (app-annotations, app-dsl…)
 docs/                            # Design and user docs

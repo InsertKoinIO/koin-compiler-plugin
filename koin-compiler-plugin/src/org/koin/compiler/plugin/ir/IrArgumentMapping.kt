@@ -1,11 +1,14 @@
 package org.koin.compiler.plugin.ir
 
+import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionAccessExpression
+import org.jetbrains.kotlin.ir.expressions.IrFunctionReference
 import org.jetbrains.kotlin.ir.expressions.IrMemberAccessExpression
+import org.jetbrains.kotlin.ir.expressions.IrRichFunctionReference
 import org.jetbrains.kotlin.name.Name
 
 /**
@@ -81,3 +84,13 @@ internal fun IrMemberAccessExpression<*>.putTypeArgumentCompat(index: Int, type:
 /** Reads the [index]-th type argument — the old `getTypeArgument`. */
 internal fun IrMemberAccessExpression<*>.getTypeArgumentCompat(index: Int): org.jetbrains.kotlin.ir.types.IrType? =
     typeArguments.getOrNull(index)
+
+/**
+ * The function or constructor a `::name` reference names, null for anything else (a lambda included).
+ * Kotlin 2.5 builds an [IrRichFunctionReference] where earlier versions build an [IrFunctionReference].
+ */
+internal fun IrElement.referencedFunctionOrNull(): IrFunction? = when (this) {
+    is IrFunctionReference -> symbol.owner
+    is IrRichFunctionReference -> reflectionTargetSymbol?.owner
+    else -> null
+}

@@ -57,11 +57,11 @@ import org.koin.compiler.plugin.fir.KoinModuleFirGenerator
 class KoinAnnotationProcessor(
     private val context: IrPluginContext,
     private val qualifierExtractor: QualifierExtractor,
-    private val lookupTracker: LookupTracker? = null,
-    private val expectActualTracker: ExpectActualTracker? = null
-) {
     /** Shared with the other phases of this compilation, so one off-classpath class has one stand-in. */
-    val hintClasses = HintClassResolver(context)
+    val hintClasses: HintClassResolver,
+    private val lookupTracker: LookupTracker? = null,
+    private val expectActualTracker: ExpectActualTracker? = null,
+) {
 
     // Parameter analyzer — used to attach requirements to definitions at collection time (A3
     // durable model, PR1). Same config (shared qualifierExtractor) as the validation-time analyzer,
@@ -3146,7 +3146,7 @@ class KoinAnnotationProcessor(
 
             moduleDslFunction.regularParameters.forEachIndexed { index, param ->
                 if (index != moduleDeclarationIndex && getRegularArgument(index) == null) {
-                    if (param.hasDefaultValue()) {
+                    if (param.defaultValue != null) {
                         // Skip - will use default
                     } else if (param.type.isMarkedNullable()) {
                         putRegularArgument(index, builder.irNull())

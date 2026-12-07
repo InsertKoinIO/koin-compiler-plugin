@@ -853,12 +853,26 @@ class KoinDSLTransformer(
     }
 
     override fun visitFunctionReference(expression: IrFunctionReference): IrExpression {
-        val target = expression.symbol.owner as? IrSimpleFunction
-        if (compileSafetyEnabled && target != null && isPrivateModuleHelper(target)) {
-            privateHelpers.recordCall(privateHelpers.placeholderFor(target), caller = null)
-            reportUnattributedHelper(expression, target, "it is passed as a function reference")
-        }
+        recordPrivateHelperReference(expression, expression.symbol.owner)
         return super.visitFunctionReference(expression)
+    }
+
+    override fun visitRichFunctionReference(expression: IrRichFunctionReference): IrExpression {
+        val target = expression.reflectionTargetSymbol?.owner ?: return super.visitRichFunctionReference(expression)
+        recordPrivateHelperReference(expression, target)
+        // invokeFunction only forwards to the target: visiting it would read the reference as a call
+        for (index in expression.boundValues.indices) {
+            expression.boundValues[index] = expression.boundValues[index].transform(this, null)
+        }
+        return expression
+    }
+
+    private fun recordPrivateHelperReference(reference: IrExpression, referenced: IrFunction) {
+        val target = referenced as? IrSimpleFunction ?: return
+        if (compileSafetyEnabled && isPrivateModuleHelper(target)) {
+            privateHelpers.recordCall(privateHelpers.placeholderFor(target), caller = null)
+            reportUnattributedHelper(reference, target, "it is passed as a function reference")
+        }
     }
 
     /**
@@ -1052,8 +1066,9 @@ class KoinDSLTransformer(
         // create(::Constructor) or create(::function) for Scope.create. Works with both extension
         // receiver (scope.create) and dispatch receiver (this.create in lambda).
         if (functionName == createName && receiverClassifier.name.asString() == "Scope") {
-            val functionRef = transformedCall.getRegularArgument(0) as? IrFunctionReference ?: return transformedCall
-            return handleScopeCreate(transformedCall, functionRef.symbol.owner, receiver)
+            val referencedFunction = transformedCall.getRegularArgument(0)?.referencedFunctionOrNull()
+                ?: return transformedCall
+            return handleScopeCreate(transformedCall, referencedFunction, receiver)
         }
 
         return null
@@ -1081,8 +1096,8 @@ class KoinDSLTransformer(
         if (functionName == newName && koinReceiver.receiverClassifier.name.asString() == "Scope" &&
             callee.fqNameWhenAvailable?.asString() == "org.koin.core.module.dsl.new"
         ) {
-            val functionRef = transformedCall.getRegularArgument(0) as? IrFunctionReference ?: return
-            collectScopeNewDef(functionRef.symbol.owner, transformedCall)
+            val referencedFunction = transformedCall.getRegularArgument(0)?.referencedFunctionOrNull() ?: return
+            collectScopeNewDef(referencedFunction, transformedCall)
             return
         }
 
@@ -1278,8 +1293,8 @@ class KoinDSLTransformer(
         if (node is IrFunctionExpression) {
             return findParametersOfCall(node.function.body, visited)
         }
-        if (node is IrFunctionReference) {
-            return findParametersOfCall((node.symbol.owner as? IrSimpleFunction)?.body, visited)
+        if (node is IrFunctionReference || node is IrRichFunctionReference) {
+            return findParametersOfCall((node.referencedFunctionOrNull() as? IrSimpleFunction)?.body, visited)
         }
         if (node is IrBlockBody) {
             for (stmt in node.statements) findParametersOfCall(stmt, visited)?.let { return it }
@@ -1839,8 +1854,7 @@ class KoinDSLTransformer(
      * it. The call itself is left untransformed (it already works at runtime).
      */
     private fun collectConstructorShorthandDef(expression: IrCall, defType: DefinitionType) {
-        val functionRef = expression.getRegularArgument(0) as? IrFunctionReference ?: return
-        val referencedFunction = functionRef.symbol.owner
+        val referencedFunction = expression.getRegularArgument(0)?.referencedFunctionOrNull() ?: return
         val targetClass = when (referencedFunction) {
             is IrConstructor -> referencedFunction.parent as? IrClass
             is IrSimpleFunction -> referencedFunction.returnType.classifierOrNull?.owner as? IrClass

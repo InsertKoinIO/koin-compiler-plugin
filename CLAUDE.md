@@ -22,7 +22,7 @@ Cross-agent essentials (build/test, change rules, Koin terminology) are in [AGEN
 koin-compiler-plugin/
 ├── koin-compiler-plugin/           # Compiler plugin (FIR + IR phases)
 ├── koin-compiler-gradle-plugin/    # Gradle plugin for easy integration
-├── koin-compiler-version-adapter/  # Per-Kotlin-line adapters (kotlin-2.3.20/, kotlin-2.4.0/), see Compatibility
+├── koin-compiler-version-adapter/  # Per-Kotlin-line adapters (kotlin-2.3.20/, kotlin-2.4.0/, kotlin-2.5.0/), see Compatibility
 ├── test-apps/                      # Separate Gradle project for testing
 │   ├── sample-app/                 # KMP sample application
 │   └── sample-feature-module/      # Multi-module test
@@ -263,7 +263,7 @@ Before opening (or approving) any PR, guards 1 and 2 must pass; guard 3 gates ev
 ### 2. New tests for every new case or fixed use-case
 - **Bug fix** → a test that reproduces the issue and fails before the fix: a box test in `testData/box/<area>/` (returns "OK" after), or a `diagnostics/`/`crossmodule/` test for a wrong or missing diagnostic (see Test Structure).
 - **New transformation/case** → box test(s) + golden files (`./test.sh -Pupdate.testdata=true`) covering the new shape, including qualifier/nullable/default-value variants where relevant.
-- **Codegen changes: JVM-green is not done.** Duplicate-signature and KLIB errors are invisible on JVM — compile `test-apps` for at least `iosArm64` (or another native target) and `wasmJs` before declaring a codegen change complete: `./install.sh && cd test-apps && ./gradlew :sample-app:compileKotlinIosArm64 :sample-app:compileKotlinWasmJs :sample-app:compileKotlinJs :sample-app:jvmTest`. `test-apps` uses the repo's own `pluginVersion` (override with `-PkoinPluginVersion=…`) and Kotlin 2.4.20 — JS/wasm with `@ComponentScan` can't compile on 2.3.20 (KT-82395).
+- **Codegen changes: JVM-green is not done.** Duplicate-signature and KLIB errors are invisible on JVM — compile `test-apps` for at least `iosArm64` (or another native target) and `wasmJs` before declaring a codegen change complete: `./install.sh && cd test-apps && ./gradlew :sample-app:compileKotlinIosArm64 :sample-app:compileKotlinWasmJs :sample-app:compileKotlinJs :sample-app:jvmTest`. `test-apps` uses the repo's own `pluginVersion` (override with `-PkoinPluginVersion=…`) and Kotlin 2.5.0, the newest verified version — JS/wasm with `@ComponentScan` can't compile on 2.3.20 (KT-82395).
 
 ### 3. Compile-safety stress test — run for EVERY published version
 - Run the full numbered checklist (scenarios 0–4: baseline, removed definition, transitive-includes edge, module dropped from root's list, fully-emptied module) against **both** `playground-apps/app-annotations` and `app-dsl`. Full procedure, exact file:line targets, and expected diagnostics: [`playground-apps/README.md`](playground-apps/README.md#compile-safety-stress-test-run-for-every-plugin-version).
@@ -385,13 +385,15 @@ Set `skipDefaultValues = false` to always inject all parameters from the DI cont
 ## Compatibility — verified range + version gate
 
 - **Koin**: 4.2.0+
-- **Kotlin**: K2 compiler required. One artifact spans **Kotlin 2.3.20 → 2.4.20** via `koin-compiler-version-adapter` (per-line adapter classes, selected at plugin load — see `KotlinAdapterLoader`). Verified versions live in `supported-kotlin-versions.txt` and the adapter registry, which are the same list.
+- **Kotlin**: K2 compiler required. One artifact spans **Kotlin 2.3.20 → 2.5.0** via `koin-compiler-version-adapter` (per-line adapter classes, selected at plugin load — see `KotlinAdapterLoader`). Verified versions live in `supported-kotlin-versions.txt` and the adapter registry, which are the same list.
 
 **Version-gate policy** (the plugin binds to unstable compiler internals — every Kotlin minor is a potential break):
 
 - **Known-broken Kotlin version** (below the registered floor) → fail fast with a clear diagnostic naming the version, the supported range, and the tracking issue — never let a raw `ClassCastException`/`NoSuchMethodError` surface as the error.
-- **Any version that is not a verified entry** (a future minor line like 2.5.0, or an unverified patch inside a registered line) → WARN + proceed with the highest adapter at or below it, never hard-block.
+- **Any version that is not a verified entry** (a future minor line like 2.6.0, or an unverified patch inside a registered line) → WARN + proceed with the highest adapter at or below it, never hard-block.
 - **A new patch within an already-registered minor line is NOT trusted** (changed in 1.2.1). Trust is per exact `major.minor.patch`: a version reuses an adapter *class* by line, but only counts as verified when it has its own registry entry, earned by a green `tools/abi-check/check-kotlin-abi.sh <version>`. Anything else warns.
   **Why**: 1.2.0 relaxed this to `major.minor` on the strength of 2.4.10, and Kotlin 2.4.20 falsified it three weeks later — 4 removed/re-signed compiler APIs, a raw `NoSuchMethodError` from `DslHintGenerator`, and the relax had silenced the only warning that would have hinted at it (GH #89, #99). Kotlin ships **feature releases in the `.20` patch slot**; this plugin's own floor, 2.3.20, is an x.y.20. `major.minor` is not a safe trust unit.
   A new version needing no adapter change just points at the existing class (2.4.10 and 2.4.20 both map to `Kotlin240Adapter`) — a registry line, not a new module. `check-kotlin-abi.sh` verifies the core **and** the adapter class that version selects.
 - Keep `supported-kotlin-versions.txt`, the adapter registry, and the README in sync on every release.
+- **A green abi-check is not enough for a new minor line: the IR the plugin reads can change shape.** Kotlin 2.5.0 builds `::f` as `IrRichFunctionReference` where 2.3.20–2.4.20 build `IrFunctionReference`. Unhandled, `create(::f)` stayed untransformed and `singleOf(::T)` was not seen as a definition, with no crash and no missing API (GH #148). Read a reference through `referencedFunctionOrNull()` (`IrArgumentMapping.kt`), never `as? IrFunctionReference`.
+- **The test harness cannot cover this**: it runs Kotlin 2.3.20, and does not compile against 2.5.0 (`AbstractFirBlackBoxCodegenTestBase` is gone from the test framework; two core call sites need a new opt-in). `test-apps` on the newest verified Kotlin is the only guard: its `jvmTest` fails on 2.5.0 with plugin 1.2.4.

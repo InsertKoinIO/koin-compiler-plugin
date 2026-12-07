@@ -30,7 +30,7 @@ class DslHintGenerator(
     // don't need requirement carrying can still construct the generator; when null, cross-module
     // DslDefs keep empty requirements (pre-fix behavior).
     private val parameterAnalyzer: ParameterAnalyzer? = null,
-    private val hintClasses: HintClassResolver = HintClassResolver(context),
+    private val hintClasses: HintClassResolver,
 ) {
 
     // Requirement hint param names — see [buildRequirementParams].
