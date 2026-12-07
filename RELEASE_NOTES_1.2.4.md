@@ -28,7 +28,7 @@ plugins {
 
 ## Thanks
 
-@dakatso (#62) for the report and the multi-module reproducer.
+@dakatso (#62) for the report and the multi-module reproducer, and @flaringapp for the first fix proposal (#63).
 
 Your feedback is welcome 🙏
 
