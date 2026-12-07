@@ -192,6 +192,7 @@ A default build shows the errors, and the warnings that flag a runtime risk in y
 | `KOIN-W016` | `@Scope` alone generates no definition (Koin KSP made it `scoped`) |
 | `KOIN-W017` | `@Scoped` with no scope generates no definition |
 | `KOIN-P001` | `@Property` with no `@PropertyValue` default fails unless `properties()` sets it |
+| `KOIN-M002` | `@Monitor` code is no longer traced: apply the Kotzilla Gradle plugin 3.1+, `monitorInstrumentation` on, to keep tracing it |
 
 The other warnings are compile-safety notes: they say what compile safety could not follow or
 verify, not what is wrong in your code. They show only with `koinCompiler { userLogs = true }`:

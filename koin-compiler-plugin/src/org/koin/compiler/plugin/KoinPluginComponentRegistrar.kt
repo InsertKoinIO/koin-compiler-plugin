@@ -458,7 +458,13 @@ class KoinPluginComponentRegistrar: CompilerPluginRegistrar() {
         adapter.registerCompilerExtensions(
             this,
             KoinPluginRegistrar(),
-            KoinIrExtension(lookupTracker, expectActualTracker, messageCollector, KoinPluginLogger.captureFlags()),
+            KoinIrExtension(
+                lookupTracker,
+                expectActualTracker,
+                messageCollector,
+                KoinPluginLogger.captureFlags(),
+                kotzillaTracesMonitor = configuration.get(KoinConfigurationKeys.KOTZILLA_MONITOR, false),
+            ),
         )
     }
 }

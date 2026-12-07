@@ -1,0 +1,2 @@
+[Koin][KOIN-M002] @Monitor is no longer processed by the Koin compiler plugin (since 1.2.4), so this module's @Monitor code is not traced: testpkg.MonitoredService, and 3 more.
+  To keep tracing it, apply the Kotzilla Gradle plugin 3.1+ (id "io.kotzilla.kotzilla-plugin") to this module, with monitorInstrumentation left on.

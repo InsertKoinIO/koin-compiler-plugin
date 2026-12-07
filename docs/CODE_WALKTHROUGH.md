@@ -1221,6 +1221,9 @@ for each hintFunction:
 ## 12. IR Phase 4 — @Monitor (removed)
 
 Since 1.2.4 the plugin no longer processes `@Monitor`: Kotzilla SDK 3.1+ and its Gradle plugin do.
+`reportUntracedMonitor` (`UntracedMonitor.kt`) warns once per compilation (KOIN-M002) when a module
+uses `@Monitor` without the Kotzilla Gradle plugin 3.1+ tracing it. The Gradle plugin reads the `kotzilla`
+extension (`monitorInstrumentation` and `enabled` both true) and passes the internal `kotzillaMonitor` option.
 
 ---
 

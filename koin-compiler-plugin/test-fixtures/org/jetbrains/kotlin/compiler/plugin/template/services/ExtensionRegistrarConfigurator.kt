@@ -98,6 +98,14 @@ private class ExtensionRegistrarConfigurator(testServices: TestServices) : Envir
             KoinPluginLogger.simulateProducerWithoutScanCompletionMarkers()
         }
         FirExtensionRegistrarAdapter.registerExtension(KoinPluginRegistrar())
-        IrGenerationExtension.registerExtension(KoinIrExtension(lookupTracker = null, expectActualTracker = org.jetbrains.kotlin.incremental.components.ExpectActualTracker.DoNothing, messageCollector = messageCollector, flagsHandle = KoinPluginLogger.captureFlags()))
+        IrGenerationExtension.registerExtension(
+            KoinIrExtension(
+                lookupTracker = null,
+                expectActualTracker = org.jetbrains.kotlin.incremental.components.ExpectActualTracker.DoNothing,
+                messageCollector = messageCollector,
+                flagsHandle = KoinPluginLogger.captureFlags(),
+                kotzillaTracesMonitor = KoinTestDirectives.KOTZILLA_MONITOR in module.directives,
+            ),
+        )
     }
 }

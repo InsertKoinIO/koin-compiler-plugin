@@ -23,6 +23,8 @@ class KoinIrExtension(
     // compileSafety / skipDefaultValues fell through to the shared global on pool workers
     // (parallel-daemon flakiness).
     private val flagsHandle: Any,
+    // The Kotzilla Gradle plugin 3.1+ traces @Monitor in this module: no KOIN-M002.
+    private val kotzillaTracesMonitor: Boolean = false,
 ) : IrGenerationExtension {
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
         // Re-anchor the per-thread collector AND config flags on this compilation's captured
@@ -280,6 +282,8 @@ class KoinIrExtension(
                 )
             }
         }
+
+        if (!kotzillaTracesMonitor) reportUntracedMonitor(moduleFragment)
 
         // Final: the hidden-disclosures line and the AI-assist CTA, at the tail of the log.
         // Pass our captured collector to dodge the parallel-daemon singleton race.

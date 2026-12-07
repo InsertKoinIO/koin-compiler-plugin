@@ -51,6 +51,12 @@ class KoinDiagnosticTest {
     }
 
     @Test
+    fun `untraced monitor names the first declaration and counts the rest`() {
+        assertTrue(KoinDiagnostic.UntracedMonitor("a.T", 0).message.contains("is not traced: a.T.\n"))
+        assertTrue(KoinDiagnostic.UntracedMonitor("a.T", 2).message.contains("is not traced: a.T, and 2 more.\n"))
+    }
+
+    @Test
     fun `codes are stable`() {
         assertEquals("KOIN-D001", KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null).code)
         assertEquals("KOIN-D002", KoinDiagnostic.MissingCallSite("T", "get").code)
@@ -80,6 +86,7 @@ class KoinDiagnosticTest {
         assertEquals("KOIN-S001", KoinDiagnostic.UnsafeDsl("T").code)
         assertEquals("KOIN-P001", KoinDiagnostic.MissingPropertyValue("k", "D", "M").code)
         assertEquals("KOIN-D008", KoinDiagnostic.DuplicateModuleHintIdentity("p.q_r.mod", "p.q.r_mod", "p_q_r_mod").code)
+        assertEquals("KOIN-M002", KoinDiagnostic.UntracedMonitor("a.T", 0).code)
     }
 
     @Test
@@ -432,6 +439,7 @@ class KoinDiagnosticTest {
             KoinDiagnostic.ScopeWithoutDefinition("a.T"),
             KoinDiagnostic.ScopedWithoutScope("a.T"),
             KoinDiagnostic.MissingPropertyValue("k", "D", "M"),
+            KoinDiagnostic.UntracedMonitor("a.T", 0),
         )
         val disclosures = listOf(
             KoinDiagnostic.UnverifiableDynamicGraph("entry point startKoin", null),
@@ -447,7 +455,7 @@ class KoinDiagnosticTest {
             KoinDiagnostic.UnattributedHelper("h()", "how"),
             KoinDiagnostic.UntrackedModule(),
         )
-        assertEquals(listOf("KOIN-W001", "KOIN-W016", "KOIN-W017", "KOIN-P001"), warnings.map { it.code })
+        assertEquals(listOf("KOIN-W001", "KOIN-W016", "KOIN-W017", "KOIN-P001", "KOIN-M002"), warnings.map { it.code })
         warnings.forEach { assertEquals(KoinDiagnostic.Severity.WARNING, it.severity, it.code) }
         disclosures.forEach { assertEquals(KoinDiagnostic.Severity.DISCLOSURE, it.severity, it.code) }
         val libraryNotes = listOf(

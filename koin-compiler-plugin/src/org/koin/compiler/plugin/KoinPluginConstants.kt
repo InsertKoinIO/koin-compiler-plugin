@@ -93,6 +93,12 @@ object KoinPluginConstants {
     const val OPTION_VERSION_CHECK_SEVERITY = "versionCheckSeverity"
 
     /**
+     * Internal option set by the Gradle plugin, not a `koinCompiler { }` setting: `"true"` when the
+     * Kotzilla Gradle plugin 3.1+ is applied to the module, so it traces `@Monitor` (no KOIN-M002).
+     */
+    const val OPTION_KOTZILLA_MONITOR = "kotzillaMonitor"
+
+    /**
      * URL printed in the AI-assist CTA.
      *
      * Short redirect to the canonical doc page at https://doc.kotzilla.io/docs/fixIssues/koinMcp.

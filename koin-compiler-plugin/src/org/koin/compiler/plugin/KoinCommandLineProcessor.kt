@@ -20,6 +20,7 @@ object KoinConfigurationKeys {
     val MODULE_ID: CompilerConfigurationKey<String> = CompilerConfigurationKey.create("koin.moduleId")
     val LOG_SEVERITY: CompilerConfigurationKey<String> = CompilerConfigurationKey.create("koin.logSeverity")
     val VERSION_CHECK_SEVERITY: CompilerConfigurationKey<String> = CompilerConfigurationKey.create("koin.versionCheckSeverity")
+    val KOTZILLA_MONITOR: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create("koin.kotzillaMonitor")
 }
 
 @Suppress("unused") // Used via reflection.
@@ -95,6 +96,12 @@ class KoinCommandLineProcessor : CommandLineProcessor {
             description = "Severity of the Kotlin-version-compatibility warning, independent of logSeverity. 'info' is safe under allWarningsAsErrors.",
             required = false,
         ),
+        CliOption(
+            optionName = KoinPluginConstants.OPTION_KOTZILLA_MONITOR,
+            valueDescription = "<true|false>",
+            description = "Set by the Gradle plugin: the Kotzilla Gradle plugin 3.1+ traces @Monitor in this module",
+            required = false,
+        ),
     )
 
     override fun processOption(option: AbstractCliOption, value: String, configuration: CompilerConfiguration) {
@@ -108,6 +115,8 @@ class KoinCommandLineProcessor : CommandLineProcessor {
             OPTION_MODULE_ID -> configuration.put(KoinConfigurationKeys.MODULE_ID, value)
             OPTION_LOG_SEVERITY -> configuration.put(KoinConfigurationKeys.LOG_SEVERITY, value)
             OPTION_VERSION_CHECK_SEVERITY -> configuration.put(KoinConfigurationKeys.VERSION_CHECK_SEVERITY, value)
+            KoinPluginConstants.OPTION_KOTZILLA_MONITOR ->
+                configuration.put(KoinConfigurationKeys.KOTZILLA_MONITOR, value.toBoolean())
             else -> error("Unexpected config option: '${option.optionName}'")
         }
     }

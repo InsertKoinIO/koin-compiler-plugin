@@ -132,6 +132,8 @@ Detect missing dependencies at compile time instead of runtime crashes.
 ### 2.4 `@Monitor` Annotation Support → moved to Kotzilla SDK 3.1+
 Up to 1.2.3 the plugin wrapped `@Monitor` bodies with Kotzilla trace calls. Since 1.2.4 Kotzilla
 SDK 3.1+ and its Gradle plugin process `@Monitor`; the Koin compiler plugin leaves it untouched.
+A module that uses `@Monitor` without the Kotzilla Gradle plugin 3.1+ gets `KOIN-M002`, since its code
+is no longer traced (to remove in 1.3.0).
 
 ```kotlin
 @Monitor

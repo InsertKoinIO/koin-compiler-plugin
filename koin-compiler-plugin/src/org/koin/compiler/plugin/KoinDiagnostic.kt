@@ -658,4 +658,20 @@ sealed class KoinDiagnostic(
 
     // KOIN-M001 (MonitorNoSdk) retired in 1.2.4: the plugin no longer processes `@Monitor`, Kotzilla
     // SDK 3.1+ does. The code is not reused.
+
+    /**
+     * KOIN-M002 — `@Monitor` in a module the Kotzilla Gradle plugin 3.1+ doesn't instrument. Until 1.2.3
+     * this plugin traced it; since 1.2.4 nothing does, silently. Once per compilation. To remove in 1.3.0.
+     */
+    class UntracedMonitor(
+        firstDeclaration: String,
+        others: Int,
+    ) : KoinDiagnostic(
+        code = "KOIN-M002",
+        severity = Severity.WARNING,
+        message = "@Monitor is no longer processed by the Koin compiler plugin (since 1.2.4), so this module's " +
+            "@Monitor code is not traced: $firstDeclaration${if (others > 0) ", and $others more" else ""}.\n" +
+            "  To keep tracing it, apply the Kotzilla Gradle plugin 3.1+ (id \"io.kotzilla.kotzilla-plugin\") " +
+            "to this module, with monitorInstrumentation left on.",
+    )
 }

@@ -708,6 +708,18 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("monitor_with_kotzilla_plugin_no_m002.kt")
+    public void testMonitor_with_kotzilla_plugin_no_m002() {
+      runTest("koin-compiler-plugin/testData/diagnostics/monitor_with_kotzilla_plugin_no_m002.kt");
+    }
+
+    @Test
+    @TestMetadata("monitor_without_kotzilla_plugin_m002.kt")
+    public void testMonitor_without_kotzilla_plugin_m002() {
+      runTest("koin-compiler-plugin/testData/diagnostics/monitor_without_kotzilla_plugin_m002.kt");
+    }
+
+    @Test
     @TestMetadata("provided_missing.kt")
     public void testProvided_missing() {
       runTest("koin-compiler-plugin/testData/diagnostics/provided_missing.kt");

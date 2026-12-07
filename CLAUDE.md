@@ -313,7 +313,7 @@ The Kotlin-version-compatibility check ("you're on an unverified Kotlin version"
 informational plugin noise shouldn't also hide a real compiler-compatibility risk. Set it to
 `"info"` only if you've already assessed that risk and it's blocking your `-Werror` build.
 
-Neither setting affects errors or runtime-risk warnings (`KOIN-Dxxx`, `W001`, `W016`, `W017`, `P001`) —
+Neither setting affects errors or runtime-risk warnings (`KOIN-Dxxx`, `W001`, `W016`, `W017`, `P001`, `M002`) —
 those always report at their own severity (see [docs/COMPILE_TIME_SAFETY.md](docs/COMPILE_TIME_SAFETY.md#warnings-a-default-build-shows-124)).
 
 ### Compile-safety notes behind `userLogs` (1.2.4)
