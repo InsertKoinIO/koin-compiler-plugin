@@ -2,7 +2,7 @@ Patch release: a quieter default build, top-level functions from another Gradle 
 
 ## 🐛 Fixed
 
-- **A top-level function found by a `@ComponentScan` in another Gradle module was never registered.** The build was green, then the app failed with `NoDefinitionFoundException`. The scanning module now registers public `@Singleton` / `@Factory` top-level functions, as it does for classes. A type the module already provides, a binding included, stays its own. Rebuild the library with 1.2.4; a manual registration added as a workaround can go.
+- **A top-level function found by a `@ComponentScan` in another Gradle module was never registered.** The build was green, then the app failed with `NoDefinitionFoundException`. The scanning module now registers public `@Singleton` / `@Factory` top-level functions, as it does for classes. A type the module already provides, a binding included, stays its own. Rebuild the library with 1.2.4; a manual registration added as a workaround can go (#62).
 - **`@Scope` without a definition annotation, and `@Scoped` without a scope, produced no definition and no message.** They now report `KOIN-W016` and `KOIN-W017` on the declaration, with the annotation to add. Generated code is unchanged. In 1.3.0, `@Scope` alone will declare a scoped definition, as in Koin Annotations (KSP).
 
 ## 🔧 Changed
@@ -25,6 +25,10 @@ plugins {
     id("io.insert-koin.compiler.plugin") version "1.2.4"
 }
 ```
+
+## Thanks
+
+@dakatso (#62) for the report and the multi-module reproducer.
 
 Your feedback is welcome 🙏
 
