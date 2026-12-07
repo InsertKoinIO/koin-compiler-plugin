@@ -2098,17 +2098,20 @@ class KoinAnnotationProcessor(
     }
 
     /**
-     * [discoverScannedDependencyFunctions] for [moduleClass], minus the ones a local definition
-     * provides with the same type, qualifier and scope: the local one wins.
+     * [discoverScannedDependencyFunctions] for [moduleClass], minus what [localDefinitions] already
+     * provide, a binding included (same type, qualifier and scope): a function whose own type is taken
+     * is dropped, one whose binding is taken loses that binding. No type then has two providers here,
+     * so neither Koin nor compile safety depends on registration order.
      */
     private fun scannedDependencyFunctionDefs(
         moduleClass: ModuleClass,
         localDefinitions: List<Definition>,
     ): List<Definition.TopLevelFunctionDef> {
-        val localKeys = localDefinitions.mapTo(mutableSetOf()) { scopedDedupeKey(it) }
+        val localKeys = localDefinitions.flatMapTo(mutableSetOf()) { providedScopedKeys(it) }
         val crossModuleFunctionDefs =
             discoverScannedDependencyFunctions(moduleClass.effectiveScanPackages(), moduleClass.irClass.fileOrNull)
                 .filterNot { scopedDedupeKey(it) in localKeys }
+                .map { def -> def.withoutBindingsIn(localKeys) }
         if (crossModuleFunctionDefs.isNotEmpty() && KoinPluginLogger.userLogsEnabled) {
             val moduleName = moduleClass.irClass.name.asString()
             KoinPluginLogger.user { "  $moduleName: Cross-module scan found ${crossModuleFunctionDefs.size} function definitions:" }
@@ -2881,17 +2884,29 @@ class KoinAnnotationProcessor(
      * qualifier annotations in different packages.
      */
     // Scope-aware: a scoped local provider must not hide a root one (or another scope's).
-    private fun scopedDedupeKey(definition: Definition): String {
+    private fun scopedDedupeKey(definition: Definition): String = scopedKey(definition, definition.returnTypeClass)
+
+    private fun providedScopedKeys(definition: Definition): List<String> =
+        listOf(scopedDedupeKey(definition)) + definition.bindings.map { scopedKey(definition, it) }
+
+    private fun scopedKey(definition: Definition, providedType: IrClass): String {
         val scope = definition.scopeClass?.fqNameWhenAvailable?.asString()
             ?: definition.scopeName?.let { "name:$it" }
             ?: definition.scopeArchetype?.name
-        return "${definitionDedupeKey(definition)}@${scope ?: "root"}"
+        return "${dedupeKey(definition, providedType)}@${scope ?: "root"}"
     }
 
-    private fun definitionDedupeKey(definition: Definition): String {
-        val returnFq = definition.returnTypeClass.fqNameWhenAvailable?.asString() ?: "?"
+    private fun Definition.TopLevelFunctionDef.withoutBindingsIn(takenKeys: Set<String>): Definition.TopLevelFunctionDef {
+        val freeBindings = bindings.filterNot { scopedKey(this, it) in takenKeys }
+        return if (freeBindings.size == bindings.size) this else copy(bindings = freeBindings).retainA3Metadata(this)
+    }
+
+    private fun definitionDedupeKey(definition: Definition): String = dedupeKey(definition, definition.returnTypeClass)
+
+    private fun dedupeKey(definition: Definition, providedType: IrClass): String {
+        val typeFq = providedType.fqNameWhenAvailable?.asString() ?: "?"
         val qualifier = resolvedQualifierFor(definition)
-        return "$returnFq#${qualifier?.let { qualifierDiscriminator(it) } ?: ""}"
+        return "$typeFq#${qualifier?.let { qualifierDiscriminator(it) } ?: ""}"
     }
 
     /**

@@ -1474,6 +1474,24 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("cross_module_scanned_function_overridden_binding_cycle_d004.kt")
+    public void testCross_module_scanned_function_overridden_binding_cycle_d004() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scanned_function_overridden_binding_cycle_d004.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scanned_function_skipped_aggregator_cycle_d004.kt")
+    public void testCross_module_scanned_function_skipped_aggregator_cycle_d004() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scanned_function_skipped_aggregator_cycle_d004.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scanned_function_skipped_aggregator_no_false_d004.kt")
+    public void testCross_module_scanned_function_skipped_aggregator_no_false_d004() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scanned_function_skipped_aggregator_no_false_d004.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_scope_satisfied_ok.kt")
     public void testCross_module_scope_satisfied_ok() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_satisfied_ok.kt");
