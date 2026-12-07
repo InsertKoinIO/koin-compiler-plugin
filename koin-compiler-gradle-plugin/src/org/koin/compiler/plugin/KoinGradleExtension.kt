@@ -20,7 +20,7 @@ open class KoinGradleExtension(objectFactory: ObjectFactory) {
      * Traces what components are detected and intercepted:
      * - DSL interceptions (single<T>(), factory<T>(), etc.)
      * - Processed annotations (@Singleton, @Factory, @Module, etc.)
-     * - Compile-safety notes: what compile safety could not follow or verify (KOIN-W003, W008,
+     * - Compile-safety notes: what compile safety could not follow or verify (KOIN-W003,
      *   W012…). Without userLogs they are reported at INFO, shown by Gradle's `--info`.
      */
     val userLogs: Property<Boolean> = objectFactory.property(Boolean::class.java).convention(false)
@@ -108,7 +108,7 @@ open class KoinGradleExtension(objectFactory: ObjectFactory) {
      *
      * Set to `"info"` if your build uses `allWarningsAsErrors` / `-Werror`: WARNING-severity
      * output fails such a build even though this is purely informational (issue #73). Does NOT
-     * affect errors or runtime-risk warnings (KOIN-Dxxx, W001, W016, W017, P001) — those stay
+     * affect errors or runtime-risk warnings (KOIN-Dxxx, W001, W008, W016, W017, P001, M002) — those stay
      * at their own severity regardless of this setting. See [versionCheckSeverity] for the separate
      * Kotlin-version-gate control.
      */

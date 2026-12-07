@@ -432,11 +432,12 @@ class KoinDiagnosticTest {
         assertNull(rec.reports.single().location)
     }
 
-    // A default build shows only the warnings that flag a runtime risk.
+    // A default build shows only the warnings that flag a runtime risk, or a graph left unchecked.
     @Test
-    fun `only runtime risks are warnings, the rest are disclosures`() {
+    fun `only runtime risks and unchecked graphs are warnings, the rest are disclosures`() {
         val warnings = listOf(
             KoinDiagnostic.UnreachableModule("m", listOf("T")),
+            KoinDiagnostic.UnverifiableModuleHints("MyApp", listOf("m")),
             KoinDiagnostic.ScopeWithoutDefinition("a.T"),
             KoinDiagnostic.ScopedWithoutScope("a.T"),
             KoinDiagnostic.MissingPropertyValue("k", "D", "M"),
@@ -447,7 +448,6 @@ class KoinDiagnosticTest {
             KoinDiagnostic.CustomConfigurationLabelRelayLimited("test", "MyApp"),
             KoinDiagnostic.UnrelayedFunctionDefinition("m", "d"),
             KoinDiagnostic.UnresolvedBindArgument("D", "bind"),
-            KoinDiagnostic.UnverifiableModuleHints("MyApp", listOf("m")),
             KoinDiagnostic.UntracedCallSites(1, "get<T>()"),
             KoinDiagnostic.UnverifiedReusedInstanceParams("a.T", "activityViewModel"),
             KoinDiagnostic.RuntimeModuleChoice("f()", listOf("a", "b")),
@@ -456,7 +456,8 @@ class KoinDiagnosticTest {
             KoinDiagnostic.UnattributedHelper("h()", "how"),
             KoinDiagnostic.UntrackedModule(),
         )
-        assertEquals(listOf("KOIN-W001", "KOIN-W016", "KOIN-W017", "KOIN-P001", "KOIN-M002"), warnings.map { it.code })
+        val shownByDefault = listOf("KOIN-W001", "KOIN-W008", "KOIN-W016", "KOIN-W017", "KOIN-P001", "KOIN-M002")
+        assertEquals(shownByDefault, warnings.map { it.code })
         warnings.forEach { assertEquals(KoinDiagnostic.Severity.WARNING, it.severity, it.code) }
         disclosures.forEach { assertEquals(KoinDiagnostic.Severity.DISCLOSURE, it.severity, it.code) }
         val libraryNotes = listOf(

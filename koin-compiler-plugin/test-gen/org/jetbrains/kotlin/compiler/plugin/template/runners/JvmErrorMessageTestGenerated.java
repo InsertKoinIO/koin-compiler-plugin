@@ -1504,6 +1504,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("cross_module_unverifiable_module_default_logs_w008.kt")
+    public void testCross_module_unverifiable_module_default_logs_w008() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_unverifiable_module_default_logs_w008.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_withconfiguration_isolated_receiver_ok.kt")
     public void testCross_module_withconfiguration_isolated_receiver_ok() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_withconfiguration_isolated_receiver_ok.kt");

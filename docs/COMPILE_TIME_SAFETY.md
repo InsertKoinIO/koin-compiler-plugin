@@ -125,7 +125,7 @@ For A3 validation, the application name is used:
   in module: MyApp (startKoin)
 ```
 
-When a module's definitions can't be seen from the entry point's compilation, the full-graph check can't prove anything, so it is skipped. The skip is reported: `KOIN-W008` names the module. It is a compile-safety note, shown with `userLogs` (see [warnings a default build shows](#warnings-a-default-build-shows-124)).
+When a module's definitions can't be seen from the entry point's compilation, the full-graph check can't prove anything, so it is skipped. The skip is reported: `KOIN-W008` names the module. Every build shows it, `userLogs` or not: nothing in that graph was checked, and the fix is on your side (see [warnings a default build shows](#warnings-a-default-build-shows-124)).
 
 ```
 [Koin][KOIN-W008] Graph not verified at compile time for MyApp (startKoin): the definitions of
@@ -184,11 +184,12 @@ Known limit: a binding only some branches provide passes. Branches that throw or
 
 ## Warnings a default build shows (1.2.4)
 
-A default build shows the errors, and the warnings that flag a runtime risk in your code:
+A default build shows the errors, the warnings that flag a runtime risk in your code, and a graph left unchecked:
 
 | Code | Runtime risk |
 |---|---|
 | `KOIN-W001` | A module nothing loads: its definitions are missing at runtime |
+| `KOIN-W008` | The graph of an entry point is not verified at all: rebuild the named module with this plugin version, or depend on it directly |
 | `KOIN-W016` | `@Scope` alone generates no definition (Koin KSP made it `scoped`) |
 | `KOIN-W017` | `@Scoped` with no scope generates no definition |
 | `KOIN-P001` | `@Property` with no `@PropertyValue` default fails unless `properties()` sets it |
@@ -196,7 +197,7 @@ A default build shows the errors, and the warnings that flag a runtime risk in y
 
 The other warnings are compile-safety notes: they say what compile safety could not follow or
 verify, not what is wrong in your code. They show only with `koinCompiler { userLogs = true }`:
-`KOIN-W003`, `W006`, `W008`, `W009`, `W010`, `W011`, `W012`, `W013`, `W014`, `W015`, and "compile-safety
+`KOIN-W003`, `W006`, `W009`, `W010`, `W011`, `W012`, `W013`, `W014`, `W015`, and "compile-safety
 validation skipped" on a module with no entry point. Without `userLogs` they are reported at INFO, which Gradle shows with `--info`.
 With it they follow `logSeverity`.
 

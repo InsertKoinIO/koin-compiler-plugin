@@ -290,7 +290,7 @@ Before opening (or approving) any PR, guards 1 and 2 must pass; guard 3 gates ev
 ```kotlin
 // build.gradle.kts
 koinCompiler {
-    userLogs = true           // Component detection logs + compile-safety notes (KOIN-W003, W008, W012…)
+    userLogs = true           // Component detection logs + compile-safety notes (KOIN-W003, W012…)
     debugLogs = true          // Internal processing logs (verbose)
     unsafeDslChecks = true    // Validates create() is the only instruction in lambda (default: true)
     skipDefaultValues = true  // Skip injection for parameters with default values (default: true)
@@ -315,7 +315,7 @@ The Kotlin-version-compatibility check ("you're on an unverified Kotlin version"
 informational plugin noise shouldn't also hide a real compiler-compatibility risk. Set it to
 `"info"` only if you've already assessed that risk and it's blocking your `-Werror` build.
 
-Neither setting affects errors or runtime-risk warnings (`KOIN-Dxxx`, `W001`, `W016`, `W017`, `P001`, `M002`) —
+Neither setting affects errors or runtime-risk warnings (`KOIN-Dxxx`, `W001`, `W008`, `W016`, `W017`, `P001`, `M002`) —
 those always report at their own severity (see [docs/COMPILE_TIME_SAFETY.md](docs/COMPILE_TIME_SAFETY.md#warnings-a-default-build-shows-124)).
 
 ### Compile-safety notes behind `userLogs` (1.2.4)
@@ -323,7 +323,7 @@ those always report at their own severity (see [docs/COMPILE_TIME_SAFETY.md](doc
 A KOIN-W diagnostic that says what compile safety could not follow is a `Severity.DISCLOSURE`:
 WARNING (at `logSeverity`) under `userLogs`, INFO otherwise. Only a runtime risk in the user's code
 is a plain WARNING: W001 stays one, since an unloaded module's own call sites resolve in their
-compilation and W001 is the only sign. W010 is a note: with the creator in another module, correct
+compilation and W001 is the only sign. W008 is one too: the whole graph went unchecked, and the user can fix it (rebuild the module, or depend on it directly). W010 is a note: with the creator in another module, correct
 code gets it on every build. A new W-code picks one of the two and adds itself to the
 lists in `KoinDiagnosticTest`'s split test (nothing enforces it). Notes are held until
 `flushTrailingLines`: once an error fired, the compiler's `GroupingMessageCollector` keeps only

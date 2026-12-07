@@ -14,7 +14,7 @@ sealed class KoinDiagnostic(
     val message: String,
 ) {
     /**
-     * WARNING: a runtime risk in the user's code, always shown.
+     * WARNING: a runtime risk in the user's code, or a graph left unchecked (KOIN-W008), always shown.
      * DISCLOSURE: what compile safety could not follow, nothing to fix; shown under `userLogs`, INFO otherwise,
      *   and at STRONG_WARNING when a Koin error fired in the compilation (it may explain the error).
      * INFO: a disclosure whose consequence cannot happen in this compilation; never fails `allWarningsAsErrors`.
@@ -430,14 +430,15 @@ sealed class KoinDiagnostic(
      * not visible on this classpath. Its hints are missing (built by an older plugin, or KLIB hints
      * dropped on Kotlin 2.4.20 before 1.2.2), or its class is not on the classpath; these look the
      * same from here. An empty `@ComponentScan` counts as missing hints only when built before 1.2.2,
-     * which had no way to say "scanned, found nothing". Skipping must never be silent.
+     * which had no way to say "scanned, found nothing". Skipping must never be silent, so it is a
+     * warning without `userLogs`: the whole graph went unchecked, and the user can fix it.
      */
     class UnverifiableModuleHints(
         entry: String,
         modules: List<String>,
     ) : KoinDiagnostic(
         code = "KOIN-W008",
-        severity = Severity.DISCLOSURE,
+        severity = Severity.WARNING,
         message = "Graph not verified at compile time for $entry: the definitions of " +
             "${modules.joinToString()} are not visible on this classpath (missing hints, or a module " +
             "class off the classpath). Compile-time dependency checks are " +

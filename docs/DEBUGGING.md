@@ -435,7 +435,7 @@ Enable logging via the `koinCompiler` extension in your `build.gradle.kts`:
 
 ```kotlin
 koinCompiler {
-    userLogs = true           // Component detection logs and compile-safety notes (KOIN-W003, W008…)
+    userLogs = true           // Component detection logs and compile-safety notes (KOIN-W003, W012…)
     debugLogs = true          // Internal processing logs (verbose)
     unsafeDslChecks = true    // Validates create() is the only instruction in lambda (default: true)
     skipDefaultValues = true  // Skip injection for parameters with default values (default: true)
