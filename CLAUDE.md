@@ -247,6 +247,8 @@ Test classes are generated: `generateTests` (runs before `compileTestKotlin` whe
 
 **Proving RED for a diagnostic test**: the error-message runner passes when nothing fires and no `.errors.txt` exists, and writes whatever fires into a missing golden. So for a *missing*-diagnostic bug, hand-write the expected `.errors.txt` first; for a *false-positive* bug, commit an empty `.errors.txt` first. Otherwise the test is green on unfixed code, or bakes the bug into the golden.
 
+**Give annotated top-level functions in `testData/` an explicit return type.** `@Single fun provideX() = X()` crashes the harness in FIR ("Unexpected returnTypeRef ... FirImplicitTypeRef", `KoinModuleFirGenerator` reading `resolvedReturnTypeRef` before implicit types resolve). Seen in a multi-module box test on the harness's Kotlin 2.3.20; real builds on 2.4.0 and 2.4.20 compile it.
+
 **Box tests ignore Koin diagnostics.** `AbstractJvmBoxTest` never reads the captured `[Koin][KOIN-…]` messages, so a box test compiles and runs even when the plugin reports KOIN-D001. A box test proves runtime behavior only; prove a compile-safety outcome with a `diagnostics/` or `crossmodule/` test.
 
 ## PR Guards — check on EVERY pull request
