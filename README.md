@@ -17,6 +17,21 @@ dependencies {
 }
 ```
 
+## Koin Skills — for AI Coding Agents
+
+The official [Koin skills](https://github.com/InsertKoinIO/koin-skills) teach your coding agent to use the Compiler Plugin: Compiler Plugin DSL or annotations, compile-time checks, and migration from Koin KSP or another DI framework.
+
+```
+# Claude Code
+/plugin marketplace add InsertKoinIO/koin-skills
+/plugin install koin@koin-skills
+
+# Cursor, Codex, Copilot and other agents
+npx skills add InsertKoinIO/koin-skills
+```
+
+Both commands install from the [koin-skills repository](https://github.com/InsertKoinIO/koin-skills) on GitHub (`npx skills` needs Node.js 22+). See [AI Agents and Koin Skills](https://insert-koin.io/docs/tooling/ai-agents).
+
 ## Usage
 
 ### DSL Syntax
@@ -97,21 +112,6 @@ koinCompiler {
   Annotation-based (`@Module` / `@ComponentScan`) **WASM/JS** requires **Kotlin 2.4.0**
   ([KT-82395](https://youtrack.jetbrains.com/issue/KT-82395)); JVM/Android, iOS/Native, and
   DSL-based WASM/JS work across the range.
-
-## AI Coding Agents
-
-The official [Koin skills](https://github.com/InsertKoinIO/koin-skills) teach your coding agent to use the Compiler Plugin: Compiler Plugin DSL or annotations, compile-time checks, and migration from Koin KSP or another DI framework.
-
-```
-# Claude Code
-/plugin marketplace add InsertKoinIO/koin-skills
-/plugin install koin@koin-skills
-
-# Cursor, Codex, Copilot and other agents
-npx skills add InsertKoinIO/koin-skills
-```
-
-Both commands install from the [koin-skills repository](https://github.com/InsertKoinIO/koin-skills) on GitHub (`npx skills` needs Node.js 22+). See [AI Agents and Koin Skills](https://insert-koin.io/docs/tooling/ai-agents).
 
 ## Documentation
 
