@@ -832,6 +832,16 @@ class KoinDSLTransformer(
         )
     }
 
+    private fun reportCreateWithoutReference(createCall: IrCall) {
+        val origin = originOf(createCall)
+        KoinPluginLogger.report(
+            KoinDiagnostic.CreateWithoutReference(),
+            origin.filePath,
+            origin.line ?: -1,
+            origin.column ?: -1,
+        )
+    }
+
     private fun collectKoinBuilderLambdas(expression: IrCall, callee: IrSimpleFunction) {
         val calleeFqName = callee.fqNameWhenAvailable?.asString() ?: return
         if (!calleeFqName.startsWith("org.koin.")) return
@@ -1067,7 +1077,10 @@ class KoinDSLTransformer(
         // receiver (scope.create) and dispatch receiver (this.create in lambda).
         if (functionName == createName && receiverClassifier.name.asString() == "Scope") {
             val referencedFunction = transformedCall.getRegularArgument(0)?.referencedFunctionOrNull()
-                ?: return transformedCall
+            if (referencedFunction == null) {
+                reportCreateWithoutReference(transformedCall)
+                return transformedCall
+            }
             return handleScopeCreate(transformedCall, referencedFunction, receiver)
         }
 

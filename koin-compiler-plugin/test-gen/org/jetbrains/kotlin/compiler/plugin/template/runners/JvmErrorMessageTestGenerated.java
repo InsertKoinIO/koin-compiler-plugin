@@ -222,6 +222,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("create_without_reference_s002.kt")
+    public void testCreate_without_reference_s002() {
+      runTest("koin-compiler-plugin/testData/diagnostics/create_without_reference_s002.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_genuine_missing_d001.kt")
     public void testCross_module_genuine_missing_d001() {
       runTest("koin-compiler-plugin/testData/diagnostics/cross_module_genuine_missing_d001.kt");
