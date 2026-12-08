@@ -222,6 +222,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("create_without_reference_s002.kt")
+    public void testCreate_without_reference_s002() {
+      runTest("koin-compiler-plugin/testData/diagnostics/create_without_reference_s002.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_genuine_missing_d001.kt")
     public void testCross_module_genuine_missing_d001() {
       runTest("koin-compiler-plugin/testData/diagnostics/cross_module_genuine_missing_d001.kt");
@@ -753,6 +759,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     @TestMetadata("startkoin_missing.kt")
     public void testStartkoin_missing() {
       runTest("koin-compiler-plugin/testData/diagnostics/startkoin_missing.kt");
+    }
+
+    @Test
+    @TestMetadata("user_scope_create_no_false_s002.kt")
+    public void testUser_scope_create_no_false_s002() {
+      runTest("koin-compiler-plugin/testData/diagnostics/user_scope_create_no_false_s002.kt");
     }
   }
 

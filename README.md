@@ -105,8 +105,9 @@ koinCompiler {
 ## Compatibility
 
 - **Koin**: 4.2.0+
-- **Kotlin**: K2 compiler required. One artifact spans **Kotlin 2.3.20 → 2.4.20**.
-  Verified versions: `2.3.20`, `2.4.0`, `2.4.10`, `2.4.20`. Another patch in one of
+- **Kotlin**: K2 compiler required. One artifact spans **Kotlin 2.3.20 → 2.5.0**.
+  Verified versions: `2.3.20`, `2.4.0`, `2.4.10`, `2.4.20`, `2.4.21`, `2.5.0`. Kotlin 2.5.0 needs
+  plugin `1.3.0-Beta1` or later: 1.2.4 and earlier do not compile on it. Another patch in one of
   those lines is not assumed compatible — Kotlin ships feature releases in the `.20`
   patch slot — so an unverified version compiles with a warning naming the verified list.
   Annotation-based (`@Module` / `@ComponentScan`) **WASM/JS** requires **Kotlin 2.4.0**

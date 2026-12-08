@@ -111,7 +111,7 @@ class KoinStartTransformer(
     private val dslDefinitions: List<Definition> = emptyList(),
     private val dependencyDslProviders: List<Definition> = emptyList(),
 ) : IrElementTransformerVoid() {
-    private val hintClasses = annotationProcessor?.hintClasses ?: HintClassResolver(context)
+    private val hintClasses = annotationProcessor?.hintClasses ?: HintClassResolver(context, moduleFragment)
 
     private var currentFile: IrFile? = null
 
@@ -343,6 +343,13 @@ class KoinStartTransformer(
                 origin?.column ?: -1,
             )
         }
+    }
+
+    override fun visitRichFunctionReference(expression: IrRichFunctionReference): IrExpression {
+        if (!expression.isPlainReference()) return super.visitRichFunctionReference(expression)
+        // Visiting the forwarding body would read `::startKoin` as an entry point
+        expression.transformBoundValues(this)
+        return expression
     }
 
     override fun visitCall(expression: IrCall): IrExpression {
@@ -917,7 +924,10 @@ class KoinStartTransformer(
                 return
             }
             if (node is IrFunctionExpression) { visit(node.function.body); return }
-            if (node is IrFunctionReference) { visit((node.symbol.owner as? IrSimpleFunction)?.body); return }
+            if (node is IrFunctionReference || node is IrRichFunctionReference) {
+                visit((node.referencedFunctionOrNull() as? IrSimpleFunction)?.body)
+                return
+            }
             if (node is IrBlockBody) { node.statements.forEach { visit(it) }; return }
             if (node is IrContainerExpression) { node.statements.forEach { visit(it) }; return }
             if (node is IrReturn) { visit(node.value); return }

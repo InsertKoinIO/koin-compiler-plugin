@@ -652,6 +652,16 @@ sealed class KoinDiagnostic(
             "To disable this check, set koinCompiler { unsafeDslChecks = false } in your build.gradle.kts",
     )
 
+    /** KOIN-S002 — `create(...)` without a `::constructor` / `::function` reference: the stub throws at runtime. */
+    class CreateWithoutReference : KoinDiagnostic(
+        code = "KOIN-S002",
+        severity = Severity.ERROR,
+        message = "create() needs a constructor or function reference, such as create(::MyService). " +
+            "This call cannot be generated and throws at runtime. " +
+            "If the argument is already a reference, this Kotlin version builds it in a form " +
+            "the plugin does not read: check for a koin-compiler-plugin update.",
+    )
+
     /** KOIN-P001 — `@Property` has no matching `@PropertyValue` default in the same module. */
     class MissingPropertyValue(
         key: String,

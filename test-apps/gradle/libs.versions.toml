@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.20" # JS/wasm need 2.4.0+ (KT-82395)
+kotlin = "2.5.0" # JS/wasm need 2.4.0+ (KT-82395)
 koin = "4.2.1"
 
 [libraries]

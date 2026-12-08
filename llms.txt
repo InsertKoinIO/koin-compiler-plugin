@@ -5,7 +5,7 @@
 ## Key Facts
 
 - **Version**: 1.2.4
-- **Language**: Kotlin, K2 compiler required — Kotlin 2.3.20 minimum; verified 2.3.20, 2.4.0, 2.4.10, 2.4.20 (`supported-kotlin-versions.txt`)
+- **Language**: Kotlin, K2 compiler required — Kotlin 2.3.20 minimum; verified 2.3.20, 2.4.0, 2.4.10, 2.4.20, 2.4.21, 2.5.0 (`supported-kotlin-versions.txt`). Kotlin 2.5.0 needs plugin 1.3.0-Beta1 or later
 - **Koin compatibility**: Koin 4.2.0+ — use the latest Koin BOM (4.2.2)
 - **Replaces**: the Koin KSP processor (`koin-ksp-compiler`), now deprecated
 - **License**: Apache 2.0

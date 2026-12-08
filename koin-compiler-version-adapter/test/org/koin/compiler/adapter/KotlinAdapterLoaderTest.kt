@@ -14,13 +14,15 @@ class KotlinAdapterLoaderTest {
         v("2.4.0") to "adapter.k240",
         v("2.4.10") to "adapter.k240",
         v("2.4.20") to "adapter.k240",
+        v("2.4.21") to "adapter.k240",
+        v("2.5.0") to "adapter.k250",
     )
 
     @Test
     fun verifiedVersionIsSilent() {
         // Silence is earned per exact version by a green abi-check run, not inferred
         // from the line. 2.4.10 and 2.4.20 are separate registry entries.
-        for (version in listOf("2.3.20", "2.4.0", "2.4.10", "2.4.20")) {
+        for (version in listOf("2.3.20", "2.4.0", "2.4.10", "2.4.20", "2.4.21", "2.5.0")) {
             assertEquals(emptyList(), KotlinAdapterLoader.decide(registry, version).warnings, version)
         }
     }
@@ -38,7 +40,7 @@ class KotlinAdapterLoaderTest {
         assertTrue(warnings.single().contains("not among the verified versions"), warnings.single())
 
         // Above every entry it is still reported, with the "newer than" wording.
-        val newer = KotlinAdapterLoader.decide(registry, "2.4.99").warnings
+        val newer = KotlinAdapterLoader.decide(registry, "2.5.99").warnings
         assertEquals(1, newer.size)
         assertTrue(newer.single().contains("newer than the newest verified version"), newer.single())
     }
@@ -47,6 +49,7 @@ class KotlinAdapterLoaderTest {
     fun verifiedVersionSelectsItsAdapter() {
         assertEquals("adapter.k240", KotlinAdapterLoader.decide(registry, "2.4.10").entry?.second)
         assertEquals("adapter.k240", KotlinAdapterLoader.decide(registry, "2.4.20").entry?.second)
+        assertEquals("adapter.k250", KotlinAdapterLoader.decide(registry, "2.5.0").entry?.second)
     }
 
     @Test
@@ -58,14 +61,14 @@ class KotlinAdapterLoaderTest {
 
     @Test
     fun newMinorLineWarns() {
-        val warnings = KotlinAdapterLoader.decide(registry, "2.5.0").warnings
+        val warnings = KotlinAdapterLoader.decide(registry, "2.6.0").warnings
         assertEquals(1, warnings.size)
         assertTrue(warnings.single().contains("newer than the newest verified version"))
     }
 
     @Test
     fun newMinorLineStillFallsBackToNewestAdapter() {
-        assertEquals("adapter.k240", KotlinAdapterLoader.decide(registry, "2.5.0").entry?.second)
+        assertEquals("adapter.k250", KotlinAdapterLoader.decide(registry, "2.6.0").entry?.second)
     }
 
     @Test
@@ -78,7 +81,7 @@ class KotlinAdapterLoaderTest {
     @Test
     fun unrecognizedVersionFallsBackToNewestWithWarning() {
         val decision = KotlinAdapterLoader.decide(registry, "not-a-version")
-        assertEquals("adapter.k240", decision.entry?.second)
+        assertEquals("adapter.k250", decision.entry?.second)
         assertTrue(decision.warnings.single().contains("unrecognized Kotlin version"))
     }
 
@@ -113,7 +116,7 @@ class KotlinAdapterLoaderTest {
      */
     @Test
     fun anyUnverifiedVersionIsReported() {
-        for (version in listOf("2.4.99", "2.5.0", "2.3.30", "3.0.0")) {
+        for (version in listOf("2.4.99", "2.5.10", "2.6.0", "2.3.30", "3.0.0")) {
             val decision = KotlinAdapterLoader.decide(registry, version)
             assertTrue(
                 decision.warnings.isNotEmpty() || decision.error != null,

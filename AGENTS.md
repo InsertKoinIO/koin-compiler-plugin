@@ -19,7 +19,7 @@ replaces the deprecated Koin KSP processor (`koin-ksp-compiler`).
 
 ## Active branch
 
-Work for the next patch goes to branch **`1.2.4`**: branch from it and target
+Work for the next release goes to branch **`1.3.0-Beta`**: branch from it and target
 PRs at it, not `main`. That includes contributor docs (CLAUDE.md, AGENTS.md,
 docs/). Only fixes to user-facing docs for the published version (README,
 llms.txt) may target `main`. Update this line when the release ships.
@@ -29,7 +29,7 @@ llms.txt) may target `main`. Update this line when the release ships.
 ```
 koin-compiler-plugin/            # Compiler plugin (FIR + IR phases), tests in testData/
 koin-compiler-gradle-plugin/     # Gradle plugin, koinCompiler { } extension
-koin-compiler-version-adapter/   # Per-Kotlin-line adapters (kotlin-2.3.20, kotlin-2.4.0)
+koin-compiler-version-adapter/   # Per-Kotlin-line adapters (kotlin-2.3.20, kotlin-2.4.0, kotlin-2.5.0)
 test-apps/                       # Separate Gradle build: KMP sample + multi-module test
 playground-apps/                 # Compile-safety stress-test apps (app-annotations, app-dsl…)
 docs/                            # Design and user docs

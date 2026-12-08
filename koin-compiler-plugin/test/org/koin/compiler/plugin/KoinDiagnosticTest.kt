@@ -85,6 +85,7 @@ class KoinDiagnosticTest {
         assertEquals("KOIN-A002", KoinDiagnostic.MissingWorkerArtifact("D").code)
         assertEquals("KOIN-A003", KoinDiagnostic.MissingCoreArtifact("M").code)
         assertEquals("KOIN-S001", KoinDiagnostic.UnsafeDsl("T").code)
+        assertEquals("KOIN-S002", KoinDiagnostic.CreateWithoutReference().code)
         assertEquals("KOIN-P001", KoinDiagnostic.MissingPropertyValue("k", "D", "M").code)
         assertEquals("KOIN-D008", KoinDiagnostic.DuplicateModuleHintIdentity("p.q_r.mod", "p.q.r_mod", "p_q_r_mod").code)
         assertEquals("KOIN-M002", KoinDiagnostic.UntracedMonitor("a.T", 0).code)
@@ -95,6 +96,7 @@ class KoinDiagnosticTest {
         assertEquals(KoinDiagnostic.Severity.ERROR, KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null).severity)
         assertEquals(KoinDiagnostic.Severity.ERROR, KoinDiagnostic.MissingCoreArtifact("M").severity)
         assertEquals(KoinDiagnostic.Severity.ERROR, KoinDiagnostic.UnsafeDsl("T").severity)
+        assertEquals(KoinDiagnostic.Severity.ERROR, KoinDiagnostic.CreateWithoutReference().severity)
         assertEquals(KoinDiagnostic.Severity.ERROR, KoinDiagnostic.CircularDependency(listOf("A", "B", "A")).severity)
         assertEquals(
             KoinDiagnostic.Severity.ERROR,
