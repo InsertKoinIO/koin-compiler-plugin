@@ -1,6 +1,6 @@
 // RUN_PIPELINE_TILL: BACKEND
 // FILE: test.kt
-// A project's own `create` extension on a Koin Scope is not the plugin stub: it runs as written.
+// A project's own `create` extension on a Koin Scope, called with a value, is not the plugin stub.
 //
 // EXPECTED: no KOIN-S002.
 package testpkg

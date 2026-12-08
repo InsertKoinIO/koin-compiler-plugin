@@ -1,6 +1,7 @@
 package org.koin.compiler.plugin.ir
 
 import org.jetbrains.kotlin.ir.IrElement
+import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
@@ -9,6 +10,7 @@ import org.jetbrains.kotlin.ir.expressions.IrFunctionAccessExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionReference
 import org.jetbrains.kotlin.ir.expressions.IrMemberAccessExpression
 import org.jetbrains.kotlin.ir.expressions.IrRichFunctionReference
+import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.name.Name
 
 /**
@@ -93,4 +95,18 @@ internal fun IrElement.referencedFunctionOrNull(): IrFunction? = when (this) {
     is IrFunctionReference -> symbol.owner
     is IrRichFunctionReference -> reflectionTargetSymbol?.owner
     else -> null
+}
+
+/**
+ * True when `invokeFunction` only forwards to the referenced function: earlier Kotlin gave such a
+ * reference no body. An adapted one (vararg, default, Unit or suspend conversion) was a local function.
+ */
+internal fun IrRichFunctionReference.isPlainReference(): Boolean =
+    reflectionTargetSymbol != null && invokeFunction.origin != IrDeclarationOrigin.ADAPTER_FOR_CALLABLE_REFERENCE
+
+/** Visits a plain reference as earlier Kotlin exposed it: its bound receiver, not the forwarding body. */
+internal fun IrRichFunctionReference.transformBoundValues(transformer: IrElementTransformerVoid) {
+    for (index in boundValues.indices) {
+        boundValues[index] = boundValues[index].transform(transformer, null)
+    }
 }

@@ -63,7 +63,7 @@ val instance = MyService(koin.scope.get(), koin.scope.get())
 `create()` only works with a `::constructor` or `::function` reference. Any other argument (a value
 of function type, an anonymous function) fails the build with `KOIN-S002`: the call cannot be
 generated, and the stub it would leave in place throws at runtime. A project's own `create`
-extension on `Scope` is not concerned.
+extension on `Scope`, called with such an argument, does not get this error.
 
 This is the only place where constructor reference syntax is **rewritten into codegen**. Koin's own
 `singleOf(::T)`/`factoryOf(::T)`/`scopedOf(::T)`/`viewModelOf(::T)` and `Scope.new(::T)` also use

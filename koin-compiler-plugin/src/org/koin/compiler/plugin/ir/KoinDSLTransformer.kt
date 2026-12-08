@@ -832,7 +832,7 @@ class KoinDSLTransformer(
         )
     }
 
-    /** A project's own `Scope.create(...)` runs as written: only the plugin stub throws. */
+    /** Only the plugin stub throws: a project's own `Scope.create(value)` is valid code. */
     private fun IrSimpleFunction.isPluginCreateStub(): Boolean =
         fqNameWhenAvailable?.parent() == KoinAnnotationFqNames.PLUGIN_MODULE_DSL
 
@@ -872,19 +872,12 @@ class KoinDSLTransformer(
     }
 
     override fun visitRichFunctionReference(expression: IrRichFunctionReference): IrExpression {
-        val target = expression.reflectionTargetSymbol?.owner
-        // Earlier Kotlin built an adapted reference as a local function, and its body was visited
-        if (target == null || expression.isAdapted()) return super.visitRichFunctionReference(expression)
-        recordPrivateHelperReference(expression, target)
-        // invokeFunction only forwards to the target: visiting it would read the reference as a call
-        for (index in expression.boundValues.indices) {
-            expression.boundValues[index] = expression.boundValues[index].transform(this, null)
-        }
+        if (!expression.isPlainReference()) return super.visitRichFunctionReference(expression)
+        expression.reflectionTargetSymbol?.owner?.let { recordPrivateHelperReference(expression, it) }
+        // Visiting the forwarding body would read the reference as a call
+        expression.transformBoundValues(this)
         return expression
     }
-
-    private fun IrRichFunctionReference.isAdapted(): Boolean =
-        hasUnitConversion || hasVarargConversion || hasSuspendConversion
 
     private fun recordPrivateHelperReference(reference: IrExpression, referenced: IrFunction) {
         val target = referenced as? IrSimpleFunction ?: return

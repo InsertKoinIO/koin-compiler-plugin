@@ -345,6 +345,13 @@ class KoinStartTransformer(
         }
     }
 
+    override fun visitRichFunctionReference(expression: IrRichFunctionReference): IrExpression {
+        if (!expression.isPlainReference()) return super.visitRichFunctionReference(expression)
+        // Visiting the forwarding body would read `::startKoin` as an entry point
+        expression.transformBoundValues(this)
+        return expression
+    }
+
     override fun visitCall(expression: IrCall): IrExpression {
         val callee = expression.symbol.owner
         val calleeFqName = callee.fqNameWhenAvailable
