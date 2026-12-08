@@ -832,6 +832,10 @@ class KoinDSLTransformer(
         )
     }
 
+    /** A project's own `Scope.create(...)` runs as written: only the plugin stub throws. */
+    private fun IrSimpleFunction.isPluginCreateStub(): Boolean =
+        fqNameWhenAvailable?.parent() == KoinAnnotationFqNames.PLUGIN_MODULE_DSL
+
     private fun reportCreateWithoutReference(createCall: IrCall) {
         val origin = originOf(createCall)
         KoinPluginLogger.report(
@@ -868,7 +872,9 @@ class KoinDSLTransformer(
     }
 
     override fun visitRichFunctionReference(expression: IrRichFunctionReference): IrExpression {
-        val target = expression.reflectionTargetSymbol?.owner ?: return super.visitRichFunctionReference(expression)
+        val target = expression.reflectionTargetSymbol?.owner
+        // Earlier Kotlin built an adapted reference as a local function, and its body was visited
+        if (target == null || expression.isAdapted()) return super.visitRichFunctionReference(expression)
         recordPrivateHelperReference(expression, target)
         // invokeFunction only forwards to the target: visiting it would read the reference as a call
         for (index in expression.boundValues.indices) {
@@ -876,6 +882,9 @@ class KoinDSLTransformer(
         }
         return expression
     }
+
+    private fun IrRichFunctionReference.isAdapted(): Boolean =
+        hasUnitConversion || hasVarargConversion || hasSuspendConversion
 
     private fun recordPrivateHelperReference(reference: IrExpression, referenced: IrFunction) {
         val target = referenced as? IrSimpleFunction ?: return
@@ -1078,7 +1087,7 @@ class KoinDSLTransformer(
         if (functionName == createName && receiverClassifier.name.asString() == "Scope") {
             val referencedFunction = transformedCall.getRegularArgument(0)?.referencedFunctionOrNull()
             if (referencedFunction == null) {
-                reportCreateWithoutReference(transformedCall)
+                if (transformedCall.symbol.owner.isPluginCreateStub()) reportCreateWithoutReference(transformedCall)
                 return transformedCall
             }
             return handleScopeCreate(transformedCall, referencedFunction, receiver)

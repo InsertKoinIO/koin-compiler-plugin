@@ -757,4 +757,10 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   public void testStartkoin_missing() {
     runTest("koin-compiler-plugin/testData/diagnostics/startkoin_missing.kt");
   }
+
+  @Test
+  @TestMetadata("user_scope_create_no_false_s002.kt")
+  public void testUser_scope_create_no_false_s002() {
+    runTest("koin-compiler-plugin/testData/diagnostics/user_scope_create_no_false_s002.kt");
+  }
 }
