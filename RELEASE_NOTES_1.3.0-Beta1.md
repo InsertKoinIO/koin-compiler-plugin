@@ -7,11 +7,11 @@ First beta of 1.3.0. It opens Kotlin 2.5.0 and verifies Kotlin 2.4.21.
   - On Kotlin 2.5.0, with 1.2.4 and earlier:
     - a module with a `@Module` class crashed the compiler with `NoSuchMethodError: IrUtilsKt.hasDefaultValue` (#152)
     - `single { create(::provideService) }` compiled, then threw "Koin Compiler plugin is missing" at runtime (#148)
-    - `singleOf(::T)`, `factoryOf(::T)` and `scopedOf(::T)` definitions were not seen by compile safety, which gave false `KOIN-D001` / `KOIN-D002`
+    - `singleOf(::T)`, `factoryOf(::T)`, `scopedOf(::T)` and `viewModelOf(::T)` definitions were not seen by compile safety, which gave false `KOIN-D001` / `KOIN-D002`
 
 ## 🔧 Changed
 
-- **`create()` without a function reference now fails the build** (`KOIN-S002`). `create(someFunctionValue)` or `create(fun(): T = ...)` compiled, then threw when the definition was resolved. Pass a reference: `create(::MyService)`. Your own `create` extension on `Scope` is not affected.
+- **`create()` without a function reference now fails the build** (`KOIN-S002`). `create(someFunctionValue)` or `create(fun(): T = ...)` compiled, then threw when the definition was resolved. Pass a reference: `create(::MyService)`. Your own `create` extension on `Scope` does not get this error.
 
 ## ✅ Compatibility
 
