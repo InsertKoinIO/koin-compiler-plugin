@@ -19,7 +19,7 @@ replaces the deprecated Koin KSP processor (`koin-ksp-compiler`).
 
 ## Active branch
 
-Work for the next patch goes to branch **`1.2.4`**: branch from it and target
+Work for the next release goes to branch **`1.3.0-Beta`**: branch from it and target
 PRs at it, not `main`. That includes contributor docs (CLAUDE.md, AGENTS.md,
 docs/). Only fixes to user-facing docs for the published version (README,
 llms.txt) may target `main`. Update this line when the release ships.

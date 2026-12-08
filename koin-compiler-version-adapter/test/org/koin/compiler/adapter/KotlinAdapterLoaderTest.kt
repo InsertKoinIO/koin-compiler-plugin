@@ -14,6 +14,7 @@ class KotlinAdapterLoaderTest {
         v("2.4.0") to "adapter.k240",
         v("2.4.10") to "adapter.k240",
         v("2.4.20") to "adapter.k240",
+        v("2.4.21") to "adapter.k240",
         v("2.5.0") to "adapter.k250",
     )
 
@@ -21,7 +22,7 @@ class KotlinAdapterLoaderTest {
     fun verifiedVersionIsSilent() {
         // Silence is earned per exact version by a green abi-check run, not inferred
         // from the line. 2.4.10 and 2.4.20 are separate registry entries.
-        for (version in listOf("2.3.20", "2.4.0", "2.4.10", "2.4.20", "2.5.0")) {
+        for (version in listOf("2.3.20", "2.4.0", "2.4.10", "2.4.20", "2.4.21", "2.5.0")) {
             assertEquals(emptyList(), KotlinAdapterLoader.decide(registry, version).warnings, version)
         }
     }
