@@ -216,7 +216,14 @@ The compiler plugin replaces the deprecated KSP processor (`koin-ksp-compiler`).
 ## AI agents
 
 - **Koin skills** (official, for Claude Code and other agents): set up Koin, write Koin code, migrate from Hilt, Dagger, Toothpick, Kodein, Koin KSP or Koin 3.x, diagnose Koin apps — https://github.com/InsertKoinIO/koin-skills. Install guide: https://insert-koin.io/docs/tooling/ai-agents. Claude Code: `/plugin marketplace add InsertKoinIO/koin-skills`, then `/plugin install koin@koin-skills`. Other agents (Cursor, Codex, Copilot, Windsurf, Gemini…): `npx skills add InsertKoinIO/koin-skills` (Node.js 22+)
+- **Skills**: `koin-setup` (add Koin to a project), `koin` (write Koin code), `di-migration` (move from Hilt, Dagger, Toothpick, Kodein, Metro, Koin KSP or Koin 3.x, module by module), `koin-diagnose` (fix Koin errors and crashes).
 - **Kotzilla MCP** — `https://mcp.kotzilla.io/mcp`: diagnose `[KOIN-…]` compile-safety errors and Koin runtime exceptions; with the Kotzilla SDK, debug app behavior, performance and memory. The plugin checks the graph is complete; Kotzilla checks how it behaves. Claude Code: `claude mcp add kotzilla --transport http https://mcp.kotzilla.io/mcp`
+
+## Common questions
+
+- How do I move from Koin KSP to the Compiler Plugin? [Migrating from KSP to the Compiler Plugin](https://insert-koin.io/docs/migration/from-ksp-to-compiler-plugin). With a coding agent: the `di-migration` skill.
+- How do I fix a `[KOIN-…]` build error? [Compile-Time Safety](https://insert-koin.io/docs/reference/koin-compiler/compile-safety) lists every check and error code. With a coding agent: `koin-diagnose`.
+- How do I fix NoDefinitionFoundException? [Troubleshooting](https://insert-koin.io/docs/reference/koin-core/troubleshooting). With a coding agent: `koin-diagnose`.
 
 ## Documentation
 
