@@ -1,0 +1,140 @@
+FILE: test.kt
+    public final enum class AppQualifier : R|kotlin/Enum<AppQualifier>| {
+        private constructor(): R|AppQualifier| {
+            super<R|kotlin/Enum<AppQualifier>|>()
+        }
+
+        public final static enum entry FavoriteShelf: R|AppQualifier|
+        public final static enum entry RecentShelf: R|AppQualifier|
+        public final static fun values(): R|kotlin/Array<AppQualifier>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|AppQualifier| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<AppQualifier>|
+            public get(): R|kotlin/enums/EnumEntries<AppQualifier>|
+
+    }
+    public final enum class Labeled : R|kotlin/Enum<Labeled>| {
+        private constructor(): R|Labeled| {
+            super<R|kotlin/Enum<Labeled>|>()
+        }
+
+        public final static enum entry Main: R|Labeled|
+        public open override fun toString(): R|kotlin/String| {
+            ^toString String(main-label)
+        }
+
+        public final static fun values(): R|kotlin/Array<Labeled>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|Labeled| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<Labeled>|
+            public get(): R|kotlin/enums/EnumEntries<Labeled>|
+
+    }
+    public final enum class EntryLabeled : R|kotlin/Enum<EntryLabeled>| {
+        private constructor(): R|EntryLabeled| {
+            super<R|kotlin/Enum<EntryLabeled>|>()
+        }
+
+        public final static enum entry Plain: R|EntryLabeled|
+        public final static enum entry Custom: R|EntryLabeled| = object : R|EntryLabeled| {
+            private constructor(): R|<anonymous>| {
+                super<R|EntryLabeled|>()
+            }
+
+            public open override fun toString(): R|kotlin/String| {
+                ^toString String(custom-label)
+            }
+
+        }
+
+        public final static fun values(): R|kotlin/Array<EntryLabeled>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|EntryLabeled| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<EntryLabeled>|
+            public get(): R|kotlin/enums/EnumEntries<EntryLabeled>|
+
+    }
+    public final class FilterManager : R|kotlin/Any| {
+        public constructor(): R|FilterManager| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Repository : R|kotlin/Any| {
+        public constructor(): R|Repository| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    private final fun filterManager(): R|FilterManager| {
+        ^filterManager R|/FilterManager.FilterManager|()
+    }
+    public final fun box(): R|kotlin/String| {
+        lval runtimeEntry: R|AppQualifier| = Q|AppQualifier|.R|/AppQualifier.RecentShelf|
+        lval m: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|FilterManager|>(R|org/koin/core/qualifier/named|<R|AppQualifier|>(Q|AppQualifier|.R|/AppQualifier.FavoriteShelf|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|FilterManager| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|FilterManager|>(::R|/filterManager|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|FilterManager|>(R|org/koin/core/qualifier/named|<R|AppQualifier|>(R|<local>/runtimeEntry|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|FilterManager| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|FilterManager|>(::R|/filterManager|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|Repository|>(R|org/koin/core/qualifier/named|<R|AppQualifier|>(Q|AppQualifier|.R|/AppQualifier.FavoriteShelf|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Repository| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|Repository|>(::R|/Repository.Repository|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|Repository|>(R|org/koin/core/qualifier/named|<R|Labeled|>(Q|Labeled|.R|/Labeled.Main|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Repository| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|Repository|>(::R|/Repository.Repository|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|Repository|>(R|org/koin/core/qualifier/named|<R|EntryLabeled|>(Q|EntryLabeled|.R|/EntryLabeled.Plain|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Repository| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|Repository|>(::R|/Repository.Repository|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|Repository|>(R|org/koin/core/qualifier/named|<R|EntryLabeled|>(Q|EntryLabeled|.R|/EntryLabeled.Custom|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Repository| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|Repository|>(::R|/Repository.Repository|)
+            }
+            )
+        }
+        )
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|<local>/m|)
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval favorite: R|FilterManager| = R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|FilterManager|>(R|org/koin/core/qualifier/named|<R|AppQualifier|>(Q|AppQualifier|.R|/AppQualifier.FavoriteShelf|)) ?: ^box String(FAIL: no FilterManager for named(AppQualifier.FavoriteShelf))
+        lval recent: R|FilterManager| = R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|FilterManager|>(R|org/koin/core/qualifier/named|<R|AppQualifier|>(Q|AppQualifier|.R|/AppQualifier.RecentShelf|)) ?: ^box String(FAIL: no FilterManager for named(runtimeEntry))
+        when () {
+            ===(R|<local>/favorite|, R|<local>/recent|) ->  {
+                ^box String(FAIL: two enum entries share one definition)
+            }
+        }
+
+        when () {
+            !==(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|FilterManager|>(R|org/koin/core/qualifier/named|(String(favoriteshelf))), R|<local>/favorite|) ->  {
+                ^box String(FAIL: key is not "favoriteshelf")
+            }
+        }
+
+        lval keys: R|kotlin/collections/List<org/koin/core/qualifier/Qualifier>| = R|kotlin/collections/listOf|<R|org/koin/core/qualifier/Qualifier|>(vararg(R|org/koin/core/qualifier/named|<R|AppQualifier|>(Q|AppQualifier|.R|/AppQualifier.FavoriteShelf|), R|org/koin/core/qualifier/named|<R|Labeled|>(Q|Labeled|.R|/Labeled.Main|), R|org/koin/core/qualifier/named|<R|EntryLabeled|>(Q|EntryLabeled|.R|/EntryLabeled.Plain|), R|org/koin/core/qualifier/named|<R|EntryLabeled|>(Q|EntryLabeled|.R|/EntryLabeled.Custom|)))
+        lval repos: R|kotlin/collections/List<Repository>| = R|<local>/keys|.R|kotlin/collections/map|<R|org/koin/core/qualifier/Qualifier|, R|Repository|>(<L> = map@fun <anonymous>(it: R|org/koin/core/qualifier/Qualifier|): R|Repository| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|Repository|>(R|<local>/it|) ?: ^box <strcat>(String(FAIL: no Repository for ), R|<local>/it|)
+        }
+        )
+        when () {
+            !=(R|<local>/repos|.R|kotlin/collections/toSet|<R|Repository|>().R|SubstitutionOverride<kotlin/collections/Set.size: R|kotlin/Int|>|, R|<local>/keys|.R|SubstitutionOverride<kotlin/collections/List.size: R|kotlin/Int|>|) ->  {
+                ^box String(FAIL: Repository definitions collapsed)
+            }
+        }
+
+        ^box String(OK)
+    }
