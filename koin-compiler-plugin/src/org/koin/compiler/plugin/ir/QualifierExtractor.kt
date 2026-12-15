@@ -254,6 +254,13 @@ class QualifierExtractor(private val context: IrPluginContext) {
         return null
     }
 
+    /** True when a qualifier is passed but can't be read here, like `named<T>()` inside a generic helper. */
+    fun isUnreadable(expression: IrExpression?): Boolean {
+        val unwrapped = unwrapExpression(expression)
+        val isNull = unwrapped == null || (unwrapped is IrConst && unwrapped.value == null)
+        return !isNull && extractFromExpression(unwrapped) == null
+    }
+
     /**
      * IR arguments may be wrapped in type-operator nodes such as implicit casts.
      * Strip those wrappers so we can inspect the underlying call, constant, or class reference.

@@ -161,6 +161,8 @@ sealed class Definition {
         val modulePropertyId: String? = null,
         val providerOnly: Boolean = false,
         val qualifier: QualifierValue? = null, // Qualifier from @Named/@Qualifier on class or create(::function)
+        // True when a qualifier was passed but can't be read at compile time (KOIN-W018).
+        val qualifierUnknown: Boolean = false,
         // True when declared outside any ScopeDSL block (`scope { }`, `activityScope { }`, a wrapper):
         // the definition lives in the root scope. Null when unknown (a hint that does not say).
         val declaredAtRoot: Boolean? = null,
