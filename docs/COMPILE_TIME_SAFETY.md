@@ -197,7 +197,7 @@ A default build shows the errors, the warnings that flag a runtime risk in your 
 
 The other warnings are compile-safety notes: they say what compile safety could not follow or
 verify, not what is wrong in your code. They show only with `koinCompiler { userLogs = true }`:
-`KOIN-W003`, `W006`, `W009`, `W010`, `W011`, `W012`, `W013`, `W014`, `W015`, and "compile-safety
+`KOIN-W003`, `W006`, `W009`, `W010`, `W011`, `W012`, `W013`, `W014`, `W015`, `W018`, and "compile-safety
 validation skipped" on a module with no entry point. Without `userLogs` they are reported at INFO, which Gradle shows with `--info`.
 With it they follow `logSeverity`.
 
@@ -241,6 +241,7 @@ and knowingly lose it.
 | An entry point in a module with no DSL definition of its own | `KOIN-W013` | None in 1.2.x: the DSL graph check only runs from a module that declares one (a later release runs it from any entry point) |
 | A private helper called on an explicit receiver, from outside a module body, or passed as a function reference | `KOIN-W014` | Call it with no receiver inside the `module { }` that should own its definitions |
 | A `module { }` stored anywhere else: `by lazy`, a lambda, a builder returning a list | `KOIN-W015` | Store it in a top-level `val`, or in a function returning `Module` (parameters are fine), and load that; when it only includes others, pass them directly |
+| A definition qualifier the plugin cannot read: `named<T>()` with a type parameter (a generic helper), a qualifier held in a variable | `KOIN-W018`: a qualified request for that type is not checked | Use a fixed qualifier, like `named<User>()` or `named("users")` |
 
 Every warning carries `file:line:column`. One warning per block: a wrapper `module { }` that is both untracked and holds an `includes()` gets `KOIN-W015` only. In a compilation that starts no Koin, `KOIN-W012` and `KOIN-W015` stay at INFO severity (Gradle shows them with `--info`) even with `userLogs`, never failing `allWarningsAsErrors`: the consequence they describe lands in the module that starts Koin.
 

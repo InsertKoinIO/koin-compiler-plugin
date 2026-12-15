@@ -516,6 +516,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("dsl_reified_helper_qualifier_no_false_d001.kt")
+    public void testDsl_reified_helper_qualifier_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/diagnostics/dsl_reified_helper_qualifier_no_false_d001.kt");
+    }
+
+    @Test
     @TestMetadata("dsl_singleof_function_qualifier_ok.kt")
     public void testDsl_singleof_function_qualifier_ok() {
       runTest("koin-compiler-plugin/testData/diagnostics/dsl_singleof_function_qualifier_ok.kt");

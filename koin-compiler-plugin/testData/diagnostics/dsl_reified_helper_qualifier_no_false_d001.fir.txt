@@ -1,0 +1,44 @@
+FILE: test.kt
+    package testpkg
+
+    public abstract interface Cache<T : R|kotlin/Any|> : R|kotlin/Any| {
+    }
+    public final class InMemoryCache<T : R|kotlin/Any|> : R|testpkg/Cache<T>| {
+        public constructor<T : R|kotlin/Any|>(): R|testpkg/InMemoryCache<T>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class User : R|kotlin/Any| {
+        public constructor(): R|testpkg/User| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final inline fun <reified T : R|kotlin/Any|> R|org/koin/core/module/Module|.cache(): R|org/koin/core/definition/KoinDefinition<testpkg/Cache<T>>| {
+        ^cache this@R|testpkg/cache|.R|org/koin/core/module/Module.single|<R|testpkg/Cache<T>|>(R|org/koin/core/qualifier/named|<R|T|>(), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|testpkg/Cache<T>| <inline=NoInline>  {
+            ^ R|testpkg/InMemoryCache.InMemoryCache|<R|T|>()
+        }
+        )
+    }
+    public final class UserRepository : R|kotlin/Any| {
+        public constructor(@R|org/koin/core/annotation/Qualifier|(value = <getClass>(Q|testpkg/User|)) cache: R|testpkg/Cache<testpkg/User>|): R|testpkg/UserRepository| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val cache: R|testpkg/Cache<testpkg/User>| = R|<local>/cache|
+            public get(): R|testpkg/Cache<testpkg/User>|
+
+    }
+    public final val appModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|testpkg/cache|<R|testpkg/User|>()
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|testpkg/UserRepository|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final fun startApp(): R|org/koin/core/KoinApplication| {
+        ^startApp R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|testpkg/appModule|)
+        }
+        )
+    }

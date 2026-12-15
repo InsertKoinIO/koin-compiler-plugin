@@ -457,6 +457,7 @@ class KoinDiagnosticTest {
             KoinDiagnostic.DslGraphNotValidated("startKoin"),
             KoinDiagnostic.UnattributedHelper("h()", "how"),
             KoinDiagnostic.UntrackedModule(),
+            KoinDiagnostic.UnreadableQualifier("single<T>"),
         )
         val shownByDefault = listOf("KOIN-W001", "KOIN-W008", "KOIN-W016", "KOIN-W017", "KOIN-P001", "KOIN-M002")
         assertEquals(shownByDefault, warnings.map { it.code })

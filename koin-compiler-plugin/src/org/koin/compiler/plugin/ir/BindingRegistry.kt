@@ -352,6 +352,12 @@ class BindingRegistry {
             }
         }
 
+        // Types with a qualifier we can't read (KOIN-W018 already reported):
+        // a qualified request for them is not checked.
+        val unknownQualifierTypes = definitions
+            .filter { it is Definition.DslDef && it.qualifierUnknown }
+            .map { typeKeyFromDefinition(it) }
+
         // Only validate requirements from the specified subset (or all if not specified)
         val toValidate = definitionsToValidate ?: definitions
 
@@ -420,11 +426,17 @@ class BindingRegistry {
 
                 // Look for a matching provider
                 val found = findProvider(req, providedTypes, defScopeClass)
+                val qualifierUnknown = req.qualifier != null &&
+                    unknownQualifierTypes.any { typeKeysMatch(req.typeKey, it) }
                 if (found) {
                     KoinPluginLogger.debug { "      OK '${req.paramName}': ${req.typeKey.render()}" }
                 } else if (topologyUnknown) {
                     // Incomplete provider set — not found here doesn't mean not provided anywhere.
                     KoinPluginLogger.debug { "      WITHHELD '${req.paramName}': ${req.typeKey.render()} — topology unknown, not reported as KOIN-D001" }
+                } else if (qualifierUnknown) {
+                    KoinPluginLogger.debug {
+                        "      WITHHELD '${req.paramName}': ${req.typeKey.render()} — unreadable qualifier, KOIN-W018"
+                    }
                 } else {
                     KoinPluginLogger.debug { "      MISSING '${req.paramName}': ${req.typeKey.render()}  [culprit ${def.origin?.let { "${it.filePath?.substringAfterLast('/') ?: it.moduleFqName ?: "?"}:${it.line ?: "?"}" } ?: definitionDisplayName(def)}]" }
                     // Attribute to the definition's OWN owner, not the generic moduleName — otherwise
