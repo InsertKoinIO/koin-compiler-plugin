@@ -2016,6 +2016,21 @@ class KoinAnnotationProcessor(
             UNDEFINED_OFFSET,
             listOf(builder.irReturn(moduleCall))
         )
+        function.fileOrNull?.let(::giveLinesToGeneratedFile)
+    }
+
+    /**
+     * The compiler gives a FIR-generated file (e.g. `…Module.kt`) a file entry with no lines.
+     * Once the body inlines `Scope.get<T>()`, the JVM backend writes the SMAP line entry `1#1,0:1`
+     * (0 lines) for it, and R8 9.5.28 fails on it (#153). Give such a file one line.
+     */
+    private fun giveLinesToGeneratedFile(file: IrFile) {
+        if (file.fileEntry.maxOffset >= 0) return
+        file.fileEntry = NaiveSourceBasedFileEntryImpl(
+            file.fileEntry.name,
+            lineStartOffsets = intArrayOf(0),
+            maxOffset = 0,
+        )
     }
 
     /**
