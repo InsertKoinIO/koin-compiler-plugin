@@ -235,7 +235,8 @@ koin-compiler-plugin/
 │   │   └── monitor/       # @Monitor left untouched (Kotzilla SDK 3.1+ processes it)
 │   ├── diagnostics/       # Single-module KOIN-Dxxx/Wxxx tests: *.errors.txt + *.fir.txt, both asserted
 │   ├── crossmodule/       # Multi-module diagnostics (`// MODULE:` blocks): only *.errors.txt is asserted
-│   └── registry/          # Input for KoinIrExtensionRegistryReleaseTest / KoinCompilationRetentionTest (not generated)
+│   ├── registry/          # Input for KoinIrExtensionRegistryReleaseTest / KoinCompilationRetentionTest (not generated)
+│   └── smap/              # Input for GeneratedFileSmapTest: SMAP of generated module classes (not generated)
 ├── test/                  # Plain JUnit tests (registries, constants, retention/leak guards)
 ├── test-fixtures/         # Runners, GenerateTests.kt (testData dir → runner), services/KoinTestDirectives.kt
 └── test-gen/              # Generated test classes, committed — don't edit by hand
