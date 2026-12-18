@@ -1,0 +1,27 @@
+FILE: Lib.kt
+    public final class Host : R|kotlin/Any| {
+        public constructor(): R|Host| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(scanpkg))) public final class Net : R|kotlin/Any| {
+            public constructor(): R|Host.Net| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+FILE: Scanned.kt
+    package scanpkg
+
+    @R|org/koin/core/annotation/Singleton|() public final class Scanned : R|kotlin/Any| {
+        public constructor(): R|scanpkg/Scanned| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: org/koin/plugin/hints/scanpkgScannedDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_single(contributed: R|scanpkg/Scanned|): R|kotlin/Unit|

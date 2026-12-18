@@ -1,0 +1,119 @@
+FILE: overrideWinner.kt
+    public final class Label : R|kotlin/Any| {
+        public constructor(from: R|kotlin/String|): R|Label| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val from: R|kotlin/String| = R|<local>/from|
+            public get(): R|kotlin/String|
+
+    }
+    public final class Pair : R|kotlin/Any| {
+        public constructor(from: R|kotlin/String|): R|Pair| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val from: R|kotlin/String| = R|<local>/from|
+            public get(): R|kotlin/String|
+
+    }
+    public final class Tail : R|kotlin/Any| {
+        public constructor(from: R|kotlin/String|): R|Tail| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val from: R|kotlin/String| = R|<local>/from|
+            public get(): R|kotlin/String|
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class Shared : R|kotlin/Any| {
+        public constructor(): R|Shared| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun label(): R|Label| {
+            ^label R|/Label.Label|(String(shared))
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Shared|))) public final class Deep : R|kotlin/Any| {
+        public constructor(): R|Deep| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun label(): R|Label| {
+            ^label R|/Label.Label|(String(deep))
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun tail(): R|Tail| {
+            ^tail R|/Tail.Tail|(String(deep))
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Shared|))) public final class Left : R|kotlin/Any| {
+        public constructor(): R|Left| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun label(): R|Label| {
+            ^label R|/Label.Label|(String(left))
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun pair(): R|Pair| {
+            ^pair R|/Pair.Pair|(String(left))
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Deep|))) public final class Right : R|kotlin/Any| {
+        public constructor(): R|Right| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun label(): R|Label| {
+            ^label R|/Label.Label|(String(right))
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun pair(): R|Pair| {
+            ^pair R|/Pair.Pair|(String(right))
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Left|), <getClass>(Q|Right|))) public final class Root : R|kotlin/Any| {
+        public constructor(): R|Root| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun tail(): R|Tail| {
+            ^tail R|/Tail.Tail|(String(root))
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|Root|))) public final class App : R|kotlin/Any| {
+        public constructor(): R|App| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/plugin/module/dsl/koinApplication|<R|App|>().R|org/koin/core/KoinApplication.koin|
+        lval winners: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(R|<local>/koin|.R|org/koin/core/Koin.get|<R|Label|>().R|/Label.from|, R|<local>/koin|.R|org/koin/core/Koin.get|<R|Pair|>().R|/Pair.from|, R|<local>/koin|.R|org/koin/core/Koin.get|<R|Tail|>().R|/Tail.from|))
+        ^box when () {
+            ==(R|<local>/winners|, R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(shared), String(right), String(deep)))) ->  {
+                String(OK)
+            }
+            else ->  {
+                <strcat>(String(FAIL ), R|<local>/winners|)
+            }
+        }
+
+    }
+FILE: /sharedModule.kt
+    public final fun R|Shared|.module(): R|org/koin/core/module/Module|
+FILE: /deepModule.kt
+    public final fun R|Deep|.module(): R|org/koin/core/module/Module|
+FILE: /leftModule.kt
+    public final fun R|Left|.module(): R|org/koin/core/module/Module|
+FILE: /rightModule.kt
+    public final fun R|Right|.module(): R|org/koin/core/module/Module|
+FILE: /rootModule.kt
+    public final fun R|Root|.module(): R|org/koin/core/module/Module|

@@ -6,15 +6,16 @@ import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
-import org.koin.compiler.plugin.KoinPluginLogger
-import org.koin.compiler.plugin.KoinPluginRegistrar
-import org.koin.compiler.plugin.ir.KoinIrExtension
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrarAdapter
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.EnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.TestServices
+import org.koin.compiler.plugin.KoinPluginLogger
+import org.koin.compiler.plugin.KoinPluginRegistrar
+import org.koin.compiler.plugin.ir.KoinIrExtension
+import org.koin.compiler.plugin.ir.ModuleCodegenOptions
 
 /**
  * Thread-local holder for captured compiler error messages during tests.
@@ -98,9 +99,12 @@ private class ExtensionRegistrarConfigurator(testServices: TestServices) : Envir
         if (KoinTestDirectives.OMIT_SCAN_COMPLETION_MARKERS in module.directives) {
             KoinPluginLogger.simulateProducerWithoutScanCompletionMarkers()
         }
-        FirExtensionRegistrarAdapter.registerExtension(KoinPluginRegistrar())
+        val flattenModules = KoinTestDirectives.DISABLE_FLATTEN_MODULES !in module.directives
+        val options = ModuleCodegenOptions(flattenModules)
+        FirExtensionRegistrarAdapter.registerExtension(KoinPluginRegistrar(options.flattenModules))
         IrGenerationExtension.registerExtension(
             KoinIrExtension(
+                moduleOptions = options,
                 lookupTracker = null,
                 expectActualTracker = org.jetbrains.kotlin.incremental.components.ExpectActualTracker.DoNothing,
                 messageCollector = messageCollector,

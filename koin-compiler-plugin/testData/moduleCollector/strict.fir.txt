@@ -1,0 +1,58 @@
+FILE: strict.kt
+    public final class Service : R|kotlin/Any| {
+        public constructor(): R|Service| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class Leaf : R|kotlin/Any| {
+        public constructor(): R|Leaf| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun service(): R|Service| {
+            ^service R|/Service.Service|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Leaf|))) public final class Left : R|kotlin/Any| {
+        public constructor(): R|Left| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Leaf|))) public final class Right : R|kotlin/Any| {
+        public constructor(): R|Right| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|Left|), <getClass>(Q|Right|))) public final class App : R|kotlin/Any| {
+        public constructor(): R|App| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval app: R|org/koin/core/KoinApplication| = Q|org/koin/dsl|.R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.allowOverride|(Boolean(false))
+        }
+        )
+        ^box try {
+            R|<local>/app|.R|org/koin/plugin/module/dsl/withConfiguration|<R|App|>()
+            String(FAIL missing override error)
+        }
+        catch (expected: R|org/koin/core/error/DefinitionOverrideException|) {
+            String(OK)
+        }
+        finally {
+            R|<local>/app|.R|org/koin/core/KoinApplication.close|()
+        }
+
+    }
+FILE: /leafModule.kt
+    public final fun R|Leaf|.module(): R|org/koin/core/module/Module|
+FILE: /leftModule.kt
+    public final fun R|Left|.module(): R|org/koin/core/module/Module|
+FILE: /rightModule.kt
+    public final fun R|Right|.module(): R|org/koin/core/module/Module|

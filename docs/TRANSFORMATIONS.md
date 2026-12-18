@@ -591,6 +591,97 @@ val koin = koinApplicationWith(listOf(MyModule().module)) {
 }.koin
 ```
 
+#### JVM module deduplication
+
+On JVM, `startKoin<App>()` and `koinApplication<App>()` construct each `@Module` class once
+per start (default since 1.3). To construct a module at each include, as before, turn it off:
+
+```kotlin
+koinCompiler {
+    flattenModules = false
+}
+```
+
+Without the Gradle plugin, pass `-P plugin:io.insert-koin.compiler.plugin:flattenModules=false`.
+Deduplication across Gradle modules needs the application and its libraries compiled with
+the option on.
+
+This optimization does not change what compiles, with one exception: a method close
+to the JVM size limit, described below. A program that does not compile without the
+option does not compile with it, and a program that compiles without it gives the same
+result with it, apart from the deduplication described below. One known issue of the
+standard path goes the other way: a `private` provider function in a module that has
+includes fails at runtime with `NoSuchMethodError` without the option, and works with it.
+Declare
+each `@Module` as a top-level type. On JVM, a nested module, including an annotated
+companion object, fails without the option (`Function has no body`). With the option,
+the compiler reports `KOIN-D009` at the module's declaration instead. Move the
+annotation and its providers to a top-level class or object and update the module
+references. On other targets the option has no effect.
+
+With the option enabled, a repeated module class is constructed once per start, at its
+last position in registration order. For example, if both `Left` and `Right` include
+`Shared`, the order becomes `Left, Right, Shared`. The definition that wins an override
+does not change: it is still the one from the last module to define the type. Collection
+walks the graph backwards,
+so constructor side effects can run in a different order. Repeated initializers and
+eager registrations can run fewer times. Kotlin objects retain their usual lifetime.
+If a provider reads instance state, even the winning definition can return a
+different value. For example, a module that numbers each new instance can supply
+`id = 2` after two registrations by default and `id = 1` after deduplication.
+This is intentional. Turn the option off if that state matters.
+
+A dependency without a collector loads through its standard `module()` function.
+Deduplication stops at that subtree. The other roots and includes can still use
+collectors. To retain every registration, turn the option off.
+`withConfiguration<App>()` and `koinConfiguration<App>()` always keep the standard
+path so an application that disallows overrides can reject duplicate definitions.
+
+**Keep the includes graph acyclic.** If X includes Y and Y includes X, one root can
+appear to work with deduplication enabled while starting from the other root can
+throw `StackOverflowError`. During generation one edge can fall back to the standard
+recursive `module()` call before the other collector exists. With the option off,
+both roots recurse. Remove the cycle, for example by moving the shared
+definitions to a third module.
+
+The JVM limits each method's code to 65,535 bytes. The plugin estimates what each
+collected root or include costs: about 70 bytes, plus 2 per constructor argument its
+receiver passes, defaults included. For calls that need collection, it emits the
+collection inline while the estimate for a source file stays within 64 roots without
+arguments (about 4.5 KiB). A call crossing that budget and subsequent collected calls
+each get a separate local function. This keeps several large starts from expanding
+into one method. Each invocation gets fresh collections.
+
+A start inside an inline function always keeps the standard list. Its code is copied into
+every caller, possibly in another module: collected code there would call collector
+members, or a local function through a public synthetic accessor, that a library
+recompiled without the option no longer has.
+
+A typed start, or a module's direct includes, estimated above 768 roots without
+arguments (about 53 KiB) keeps the standard path: the standard list for a start, the
+standard `module()` for a module's whole subtree. Duplicates count.
+
+Inline collection costs the calling method about 70 bytes per root, against about 15
+with the standard list. A method within a few KiB of the limit can therefore compile
+without the option and fail with it: move the start to its own function. The standard
+path itself can still exceed the limit: split very large methods or group roots into
+smaller modules if needed.
+
+**Published libraries.** With the option on, JVM module classes and objects get public
+synthetic methods. Binary compatibility tools can list `__koinCollectModules`
+and, for modules with includes, `__koinOwnModule` in the library's API dump.
+Non-final owners have a class-specific suffix. Interfaces keep the standard path.
+Review these additions before publishing, or turn the option off to keep the API dump
+unchanged. A consumer can use the generated standard extension even when only the
+library has the option on.
+
+Libraries and applications compiled by different plugin versions, with or without the
+option, always start. A caller that finds no collector of the expected shape, when it
+compiles or when it runs, loads that module through its standard `module()`. Across
+them, deduplication is best effort: a module can be constructed more than once. The
+definition that wins an override does not depend on the mix: only earlier occurrences of
+a module are skipped, and registration order is kept.
+
 ### 4.3 koinConfiguration<T>()
 
 **Input**:

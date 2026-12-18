@@ -1,0 +1,70 @@
+FILE: diamond.kt
+    public final class Service : R|kotlin/Any| {
+        public constructor(): R|Service| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class Leaf : R|kotlin/Any| {
+        public constructor(): R|Leaf| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun service(): R|Service| {
+            ^service R|/Service.Service|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Leaf|))) public final class Left : R|kotlin/Any| {
+        public constructor(): R|Left| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Leaf|))) public final class Right : R|kotlin/Any| {
+        public constructor(): R|Right| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|Left|), <getClass>(Q|Right|))) public final class App : R|kotlin/Any| {
+        public constructor(): R|App| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Owner : R|kotlin/Any| {
+        public constructor(): R|Owner| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val application: R|org/koin/core/KoinApplication| = R|org/koin/plugin/module/dsl/koinApplication|<R|App|>()
+            public get(): R|org/koin/core/KoinApplication|
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval first: R|org/koin/core/KoinApplication| = R|/Owner.Owner|().R|/Owner.application|
+        lval second: R|org/koin/core/KoinApplication| = R|org/koin/plugin/module/dsl/koinApplication|<R|App|>()
+        lval value: R|Service| = R|<local>/first|.R|org/koin/core/KoinApplication.koin|.R|org/koin/core/Koin.get|<R|Service|>()
+        when () {
+            !==(R|<local>/value|, R|<local>/first|.R|org/koin/core/KoinApplication.koin|.R|org/koin/core/Koin.get|<R|Service|>()) ->  {
+                ^box String(FAIL singleton)
+            }
+        }
+
+        R|<local>/first|.R|org/koin/core/KoinApplication.close|()
+        when () {
+            ===(R|<local>/value|, R|<local>/second|.R|org/koin/core/KoinApplication.koin|.R|org/koin/core/Koin.get|<R|Service|>()) ->  {
+                ^box String(FAIL shared state)
+            }
+        }
+
+        R|<local>/second|.R|org/koin/core/KoinApplication.close|()
+        ^box String(OK)
+    }
+FILE: /leafModule.kt
+    public final fun R|Leaf|.module(): R|org/koin/core/module/Module|
+FILE: /leftModule.kt
+    public final fun R|Left|.module(): R|org/koin/core/module/Module|
+FILE: /rightModule.kt
+    public final fun R|Right|.module(): R|org/koin/core/module/Module|

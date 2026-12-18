@@ -1,0 +1,72 @@
+FILE: statefulStarts.kt
+    public final var created: R|kotlin/Int| = Int(0)
+        public get(): R|kotlin/Int|
+        public set(value: R|kotlin/Int|): R|kotlin/Unit|
+    public final class Token : R|kotlin/Any| {
+        public constructor(owner: R|Shared|): R|Token| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val owner: R|Shared| = R|<local>/owner|
+            public get(): R|Shared|
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class Leaf : R|kotlin/Any| {
+        public constructor(): R|Leaf| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Leaf|))) public final class Shared : R|kotlin/Any| {
+        public constructor(): R|Shared| {
+            super<R|kotlin/Any|>()
+        }
+
+        init {
+             {
+                lval <unary>: R|kotlin/Int| = R|/created|
+                R|/created| = R|<local>/<unary>|.R|kotlin/Int.inc|()
+                R|<local>/<unary>|
+            }
+
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun token(): R|Token| {
+            ^token R|/Token.Token|(this@R|/Shared|)
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Shared|))) public final class Root : R|kotlin/Any| {
+        public constructor(): R|Root| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|Shared|), <getClass>(Q|Root|))) public final class App : R|kotlin/Any| {
+        public constructor(): R|App| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval first: R|org/koin/core/KoinApplication| = R|org/koin/plugin/module/dsl/koinApplication|<R|App|>()
+        lval second: R|org/koin/core/KoinApplication| = R|org/koin/plugin/module/dsl/koinApplication|<R|App|>()
+        lval shared: R|kotlin/Boolean| = ===(R|<local>/first|.R|org/koin/core/KoinApplication.koin|.R|org/koin/core/Koin.get|<R|Token|>().R|/Token.owner|, R|<local>/second|.R|org/koin/core/KoinApplication.koin|.R|org/koin/core/Koin.get|<R|Token|>().R|/Token.owner|)
+        R|<local>/first|.R|org/koin/core/KoinApplication.close|()
+        R|<local>/second|.R|org/koin/core/KoinApplication.close|()
+        ^box when () {
+            ==(R|/created|, Int(2)) && R|<local>/shared|.R|kotlin/Boolean.not|() ->  {
+                String(OK)
+            }
+            else ->  {
+                <strcat>(String(FAIL starts: ), R|/created|)
+            }
+        }
+
+    }
+FILE: /leafModule.kt
+    public final fun R|Leaf|.module(): R|org/koin/core/module/Module|
+FILE: /sharedModule.kt
+    public final fun R|Shared|.module(): R|org/koin/core/module/Module|
+FILE: /rootModule.kt
+    public final fun R|Root|.module(): R|org/koin/core/module/Module|
