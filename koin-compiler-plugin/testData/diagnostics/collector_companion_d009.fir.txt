@@ -1,0 +1,16 @@
+FILE: Lib.kt
+    package examples.p1
+
+    public final class P1Holder : R|kotlin/Any| {
+        public constructor(): R|examples/p1/P1Holder| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Module|() public final companion object Companion : R|kotlin/Any| {
+            private constructor(): R|examples/p1/P1Holder.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }

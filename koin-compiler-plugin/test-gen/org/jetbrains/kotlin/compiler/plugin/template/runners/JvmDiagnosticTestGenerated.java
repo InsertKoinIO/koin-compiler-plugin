@@ -207,6 +207,18 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   }
 
   @Test
+  @TestMetadata("collector_companion_d009.kt")
+  public void testCollector_companion_d009() {
+    runTest("koin-compiler-plugin/testData/diagnostics/collector_companion_d009.kt");
+  }
+
+  @Test
+  @TestMetadata("collector_root_scan_d009.kt")
+  public void testCollector_root_scan_d009() {
+    runTest("koin-compiler-plugin/testData/diagnostics/collector_root_scan_d009.kt");
+  }
+
+  @Test
   @TestMetadata("configuration_label_mismatch.kt")
   public void testConfiguration_label_mismatch() {
     runTest("koin-compiler-plugin/testData/diagnostics/configuration_label_mismatch.kt");

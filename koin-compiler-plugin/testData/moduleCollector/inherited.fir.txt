@@ -1,0 +1,62 @@
+Module: base
+FILE: base.kt
+    package base
+
+    @R|org/koin/core/annotation/Module|() public open class Parent : R|kotlin/Any| {
+        public constructor(): R|base/Parent| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: base/baseParentModule.kt
+    package base
+
+    public final fun R|base/Parent|.module(): R|org/koin/core/module/Module|
+Module: main
+FILE: main.kt
+    public final class ChildService : R|kotlin/Any| {
+        public constructor(): R|ChildService| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class Child : R|base/Parent| {
+        public constructor(): R|Child| {
+            super<R|base/Parent|>()
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun service(): R|ChildService| {
+            ^service R|/ChildService.ChildService|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Child|))) public final class Root : R|kotlin/Any| {
+        public constructor(): R|Root| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|Root|))) public final class App : R|kotlin/Any| {
+        public constructor(): R|App| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval app: R|org/koin/core/KoinApplication| = R|org/koin/plugin/module/dsl/koinApplication|<R|App|>()
+        lval child: R|ChildService?| = R|<local>/app|.R|org/koin/core/KoinApplication.koin|.R|org/koin/core/Koin.getOrNull|<R|ChildService|>()
+        R|<local>/app|.R|org/koin/core/KoinApplication.close|()
+        ^box when () {
+            !=(R|<local>/child|, Null(null)) ->  {
+                String(OK)
+            }
+            else ->  {
+                String(FAIL missing child)
+            }
+        }
+
+    }
+FILE: /childModule.kt
+    public final fun R|Child|.module(): R|org/koin/core/module/Module|
+FILE: /rootModule.kt
+    public final fun R|Root|.module(): R|org/koin/core/module/Module|

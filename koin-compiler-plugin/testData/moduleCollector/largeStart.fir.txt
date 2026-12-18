@@ -1,0 +1,42 @@
+FILE: largeStart.kt
+    public final var created: R|kotlin/Int| = Int(0)
+        public get(): R|kotlin/Int|
+        public set(value: R|kotlin/Int|): R|kotlin/Unit|
+    @R|org/koin/core/annotation/Module|() public final class Root : R|kotlin/Any| {
+        public constructor(): R|Root| {
+            super<R|kotlin/Any|>()
+        }
+
+        init {
+             {
+                lval <unary>: R|kotlin/Int| = R|/created|
+                R|/created| = R|<local>/<unary>|.R|kotlin/Int.inc|()
+                R|<local>/<unary>|
+            }
+
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|), <getClass>(Q|Root|))) public final object App : R|kotlin/Any| {
+        private constructor(): R|App| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        R|kotlin/repeat|(Int(2), <L> = repeat@fun <anonymous>(it: R|kotlin/Int|): R|kotlin/Unit| <inline=Inline, kind=UNKNOWN>  {
+            R|org/koin/plugin/module/dsl/koinApplication|<R|App|>().R|org/koin/core/KoinApplication.close|()
+        }
+        )
+        ^box when () {
+            ==(R|/created|, Int(2)) ->  {
+                String(OK)
+            }
+            else ->  {
+                <strcat>(String(FAIL starts: ), R|/created|)
+            }
+        }
+
+    }
+FILE: /rootModule.kt
+    public final fun R|Root|.module(): R|org/koin/core/module/Module|

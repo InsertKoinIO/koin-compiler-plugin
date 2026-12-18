@@ -8,6 +8,11 @@ import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
  * configurator) when a test needs to flip an option away from its hardcoded default.
  */
 object KoinTestDirectives : SimpleDirectivesContainer() {
+    /** Mirrors `koinCompiler { flattenModules = false }` for the test module it's declared on. */
+    val DISABLE_FLATTEN_MODULES by directive(
+        description = "Construct a module at each include, without per-start deduplication",
+    )
+
     /** Mirrors `koinCompiler { compileSafety = false }` for the test module it's declared on. */
     val DISABLE_COMPILE_SAFETY by directive(
         description = "Disable compile-safety hint generation/validation for this test module"

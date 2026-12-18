@@ -1,0 +1,1 @@
+[Koin][KOIN-D009] Nested @Module 'examples.p1.P1Holder.Companion' is unsupported. Move the module to a top-level class or object.

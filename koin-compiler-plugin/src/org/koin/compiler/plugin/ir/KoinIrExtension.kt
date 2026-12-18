@@ -11,6 +11,10 @@ import org.koin.compiler.plugin.KoinPluginLogger
 import org.koin.compiler.plugin.PropertyValueRegistry
 import org.koin.compiler.plugin.ProvidedTypeRegistry
 
+data class ModuleCodegenOptions(
+    val flattenModules: Boolean = false,
+)
+
 class KoinIrExtension(
     private val lookupTracker: LookupTracker?,
     private val expectActualTracker: ExpectActualTracker,
@@ -25,6 +29,7 @@ class KoinIrExtension(
     private val flagsHandle: Any,
     // The Kotzilla Gradle plugin 3.1+ traces @Monitor in this module: no KOIN-M002.
     private val kotzillaTracesMonitor: Boolean = false,
+    private val moduleOptions: ModuleCodegenOptions = ModuleCodegenOptions(),
 ) : IrGenerationExtension {
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
         // Re-anchor the per-thread collector AND config flags on this compilation's captured
@@ -79,6 +84,7 @@ class KoinIrExtension(
             HintClassResolver(pluginContext, moduleFragment),
             lookupTracker,
             expectActualTracker,
+            moduleOptions,
         )
         annotationProcessor.collectAnnotations(moduleFragment)
         annotationProcessor.generateModuleExtensions(moduleFragment)

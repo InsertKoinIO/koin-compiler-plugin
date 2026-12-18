@@ -1,0 +1,85 @@
+FILE: companionModule.kt
+    public final class Token : R|kotlin/Any| {
+        public constructor(owner: R|Host.Companion|): R|Token| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val owner: R|Host.Companion| = R|<local>/owner|
+            public get(): R|Host.Companion|
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class Host : R|kotlin/Any| {
+        public constructor(): R|Host| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final companion object Companion : R|kotlin/Any| {
+            private constructor(): R|Host.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun token(): R|Token| {
+            ^token R|/Token.Token|(Q|Host.Companion|)
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Host|))) public final class Shared : R|kotlin/Any| {
+        public constructor(): R|Shared| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final companion object Companion : R|kotlin/Any| {
+            private constructor(): R|Shared.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+            public final var created: R|kotlin/Int| = Int(0)
+                public get(): R|kotlin/Int|
+                public set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+        }
+
+        init {
+             {
+                lval <unary>: R|kotlin/Int| = this@R|/Shared.Companion|.R|/Shared.Companion.created|
+                this@R|/Shared.Companion|.R|/Shared.Companion.created| = R|<local>/<unary>|.R|kotlin/Int.inc|()
+                R|<local>/<unary>|
+            }
+
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Shared|))) public final class Root : R|kotlin/Any| {
+        public constructor(): R|Root| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|Root|), <getClass>(Q|Shared|))) public final class App : R|kotlin/Any| {
+        public constructor(): R|App| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval app: R|org/koin/core/KoinApplication| = R|org/koin/plugin/module/dsl/koinApplication|<R|App|>()
+        lval owner: R|Host.Companion| = R|<local>/app|.R|org/koin/core/KoinApplication.koin|.R|org/koin/core/Koin.get|<R|Token|>().R|/Token.owner|
+        R|<local>/app|.R|org/koin/core/KoinApplication.close|()
+        ^box when () {
+            ===(R|<local>/owner|, Q|Host.Companion|) && ==(Q|Shared|.R|/Shared.Companion.created|, Int(1)) ->  {
+                String(OK)
+            }
+            else ->  {
+                String(FAIL companion)
+            }
+        }
+
+    }
+FILE: /hostModule.kt
+    public final fun R|Host|.module(): R|org/koin/core/module/Module|
+FILE: /sharedModule.kt
+    public final fun R|Shared|.module(): R|org/koin/core/module/Module|
+FILE: /rootModule.kt
+    public final fun R|Root|.module(): R|org/koin/core/module/Module|

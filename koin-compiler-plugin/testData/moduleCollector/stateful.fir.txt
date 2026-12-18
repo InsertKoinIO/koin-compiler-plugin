@@ -1,0 +1,68 @@
+FILE: stateful.kt
+    public final var created: R|kotlin/Int| = Int(0)
+        public get(): R|kotlin/Int|
+        public set(value: R|kotlin/Int|): R|kotlin/Unit|
+    public final class Token : R|kotlin/Any| {
+        public constructor(id: R|kotlin/Int|): R|Token| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val id: R|kotlin/Int| = R|<local>/id|
+            public get(): R|kotlin/Int|
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class Stateful : R|kotlin/Any| {
+        public constructor(): R|Stateful| {
+            super<R|kotlin/Any|>()
+        }
+
+        private final val id: R|kotlin/Int| =  {
+            R|/created| = R|/created|.R|kotlin/Int.inc|()
+            R|/created|
+        }
+
+            private get(): R|kotlin/Int|
+
+        @R|org/koin/core/annotation/Singleton|() public final fun token(): R|Token| {
+            ^token R|/Token.Token|(this@R|/Stateful|.R|/Stateful.id|)
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Stateful|))) public final class Left : R|kotlin/Any| {
+        public constructor(): R|Left| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|Stateful|))) public final class Right : R|kotlin/Any| {
+        public constructor(): R|Right| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|Left|), <getClass>(Q|Right|))) public final class App : R|kotlin/Any| {
+        public constructor(): R|App| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval app: R|org/koin/core/KoinApplication| = R|org/koin/plugin/module/dsl/koinApplication|<R|App|>()
+        lval value: R|Token| = R|<local>/app|.R|org/koin/core/KoinApplication.koin|.R|org/koin/core/Koin.get|<R|Token|>()
+        R|<local>/app|.R|org/koin/core/KoinApplication.close|()
+        ^box when () {
+            ==(R|/created|, Int(1)) && ==(R|<local>/value|.R|/Token.id|, Int(1)) ->  {
+                String(OK)
+            }
+            else ->  {
+                String(FAIL state)
+            }
+        }
+
+    }
+FILE: /statefulModule.kt
+    public final fun R|Stateful|.module(): R|org/koin/core/module/Module|
+FILE: /leftModule.kt
+    public final fun R|Left|.module(): R|org/koin/core/module/Module|
+FILE: /rightModule.kt
+    public final fun R|Right|.module(): R|org/koin/core/module/Module|

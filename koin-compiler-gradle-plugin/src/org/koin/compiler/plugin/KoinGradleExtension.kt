@@ -131,4 +131,11 @@ open class KoinGradleExtension(objectFactory: ObjectFactory) {
      * see transitive dependencies. Opt-in: it resolves runtime classpaths while Gradle plans the build.
      */
     val hiddenDependencyCheck: Property<String> = objectFactory.property(String::class.java).convention("none")
+
+    /**
+     * On JVM, construct each `@Module` class once per `startKoin<App>()` or `koinApplication<App>()`
+     * (default: true), keeping its last position when several modules include it. Set to false to
+     * construct a module at each include, as before 1.3. No effect on other targets.
+     */
+    val flattenModules: Property<Boolean> = objectFactory.property(Boolean::class.java).convention(true)
 }
