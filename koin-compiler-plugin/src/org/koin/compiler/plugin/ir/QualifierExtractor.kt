@@ -10,14 +10,14 @@ import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
+import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrClassReference
 import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
-import org.jetbrains.kotlin.ir.expressions.IrCall
-import org.jetbrains.kotlin.ir.expressions.impl.IrGetEnumValueImpl
-import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
 import org.jetbrains.kotlin.ir.expressions.IrTypeOperatorCall
+import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrGetEnumValueImpl
 import org.jetbrains.kotlin.ir.types.classFqName
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.isString
@@ -26,8 +26,8 @@ import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
 import org.koin.compiler.plugin.KoinAnnotationFqNames
 import org.koin.compiler.plugin.KoinPluginConstants
 import org.koin.compiler.plugin.KoinPluginLogger
@@ -225,10 +225,13 @@ class QualifierExtractor(private val context: IrPluginContext) {
         val fqName = call.symbol.owner.fqNameWhenAvailable?.asString() ?: return null
 
         if (fqName == "org.koin.core.qualifier.named") {
-            val stringArg = unwrapExpression(call.getRegularArgument(0))
-            if (stringArg is IrConst && stringArg.value is String) {
-                return QualifierValue.StringQualifier(stringArg.value as String)
+            val arg = unwrapExpression(call.getRegularArgument(0))
+            if (arg is IrConst && arg.value is String) {
+                return QualifierValue.StringQualifier(arg.value as String)
             }
+            // Any other value, such as named(enum): koin-core builds the key at runtime, and that key
+            // changes between Koin versions and after R8 renames classes. Null keeps the user's own call.
+            if (arg != null) return null
 
             val typeArgClass = call.getTypeArgumentCompat(0)?.classifierOrNull?.owner as? IrClass
             if (typeArgClass != null) {

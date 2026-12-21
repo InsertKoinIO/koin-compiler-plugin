@@ -319,6 +319,18 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     }
 
     @Test
+    @TestMetadata("named_enum_qualifier.kt")
+    public void testNamed_enum_qualifier() {
+      runTest("koin-compiler-plugin/testData/box/qualifiers/named_enum_qualifier.kt");
+    }
+
+    @Test
+    @TestMetadata("named_enum_qualifier_cross_module.kt")
+    public void testNamed_enum_qualifier_cross_module() {
+      runTest("koin-compiler-plugin/testData/box/qualifiers/named_enum_qualifier_cross_module.kt");
+    }
+
+    @Test
     @TestMetadata("named_on_class.kt")
     public void testNamed_on_class() {
       runTest("koin-compiler-plugin/testData/box/qualifiers/named_on_class.kt");
