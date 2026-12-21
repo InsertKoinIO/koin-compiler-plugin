@@ -1,0 +1,143 @@
+FILE: test.kt
+    public final object Counter : R|kotlin/Any| {
+        private constructor(): R|Counter| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final var singleCtor: R|kotlin/Int| = Int(0)
+            public get(): R|kotlin/Int|
+            public set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+        public final var factoryCtor: R|kotlin/Int| = Int(0)
+            public get(): R|kotlin/Int|
+            public set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+        public final fun reset(): R|kotlin/Unit| {
+            this@R|/Counter|.R|/Counter.singleCtor| = Int(0)
+            this@R|/Counter|.R|/Counter.factoryCtor| = Int(0)
+        }
+
+    }
+    public final class SingleFromFun : R|kotlin/Any| {
+        public constructor(): R|SingleFromFun| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class FactoryFromFun : R|kotlin/Any| {
+        public constructor(): R|FactoryFromFun| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Shared : R|kotlin/Any| {
+        public constructor(): R|Shared| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class SharedModule : R|kotlin/Any| {
+        public constructor(): R|SharedModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Single|() public final fun shared(): R|Shared| {
+            ^shared R|/Shared.Shared|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|SharedModule|)), createdAtStart = Boolean(true)) public final class EagerModule : R|kotlin/Any| {
+        public constructor(): R|EagerModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Single|() public final fun singleFromFun(): R|SingleFromFun| {
+             {
+                lval <unary>: R|kotlin/Int| = Q|Counter|.R|/Counter.singleCtor|
+                Q|Counter|.R|/Counter.singleCtor| = R|<local>/<unary>|.R|kotlin/Int.inc|()
+                R|<local>/<unary>|
+            }
+
+            ^singleFromFun R|/SingleFromFun.SingleFromFun|()
+        }
+
+        @R|org/koin/core/annotation/Factory|() public final fun factoryFromFun(): R|FactoryFromFun| {
+             {
+                lval <unary>: R|kotlin/Int| = Q|Counter|.R|/Counter.factoryCtor|
+                Q|Counter|.R|/Counter.factoryCtor| = R|<local>/<unary>|.R|kotlin/Int.inc|()
+                R|<local>/<unary>|
+            }
+
+            ^factoryFromFun R|/FactoryFromFun.FactoryFromFun|()
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|EagerModule|))) public final object EagerApp : R|kotlin/Any| {
+        private constructor(): R|EagerApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    private final fun check(label: R|kotlin/String|, app: R|org/koin/core/KoinApplication|): R|kotlin/String?| {
+        R|<local>/app|.R|org/koin/core/KoinApplication.createEagerInstances|()
+        when () {
+            !=(Q|Counter|.R|/Counter.singleCtor|, Int(1)) ->  {
+                ^check <strcat>(String(FAIL [), R|<local>/label|, String(]: unflagged @Single not eagerly initialized by its module (singleCtor=), Q|Counter|.R|/Counter.singleCtor|, String()))
+            }
+        }
+
+        when () {
+            !=(Q|Counter|.R|/Counter.factoryCtor|, Int(0)) ->  {
+                ^check <strcat>(String(FAIL [), R|<local>/label|, String(]: @Factory was created at start (factoryCtor=), Q|Counter|.R|/Counter.factoryCtor|, String()))
+            }
+        }
+
+        lval koin: R|org/koin/core/Koin| = R|<local>/app|.R|org/koin/core/KoinApplication.koin|
+        R|<local>/koin|.R|org/koin/core/Koin.get|<R|SingleFromFun|>()
+        when () {
+            !=(Q|Counter|.R|/Counter.singleCtor|, Int(1)) ->  {
+                ^check <strcat>(String(FAIL [), R|<local>/label|, String(]: @Single re-instantiated on get<>() (singleCtor=), Q|Counter|.R|/Counter.singleCtor|, String()))
+            }
+        }
+
+        R|<local>/koin|.R|org/koin/core/Koin.get|<R|FactoryFromFun|>()
+        when () {
+            !=(Q|Counter|.R|/Counter.factoryCtor|, Int(1)) ->  {
+                ^check <strcat>(String(FAIL [), R|<local>/label|, String(]: @Factory missing after get<>() (factoryCtor=), Q|Counter|.R|/Counter.factoryCtor|, String()))
+            }
+        }
+
+        ^check Null(null)
+    }
+    public final fun box(): R|kotlin/String| {
+        Q|Counter|.R|/Counter.reset|()
+        R|/check|(String(module()), R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/EagerModule.EagerModule|().R|/module|())
+        }
+        ))?.{ $subj$.R|kotlin/let|<R|kotlin/String|, R|kotlin/Nothing|>(<L> = let@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Nothing| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^box R|<local>/it|
+        }
+        ) }
+        Q|Counter|.R|/Counter.reset|()
+        R|/check|(String(koinApplication<EagerApp>()), R|org/koin/plugin/module/dsl/koinApplication|<R|EagerApp|>(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@koinApplication Unit
+        }
+        ))?.{ $subj$.R|kotlin/let|<R|kotlin/String|, R|kotlin/Nothing|>(<L> = let@fun <anonymous>(it: R|kotlin/String|): R|kotlin/Nothing| <inline=Inline, kind=EXACTLY_ONCE>  {
+            ^box R|<local>/it|
+        }
+        ) }
+        ^box String(OK)
+    }
+FILE: /sharedModuleModule.kt
+    public final fun R|SharedModule|.module(): R|org/koin/core/module/Module|
+FILE: /eagerModuleModule.kt
+    public final fun R|EagerModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/sharedModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_sharedModule__shared(contributed: R|Shared|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/eagerModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_eagerModule__singleFromFun(contributed: R|SingleFromFun|): R|kotlin/Unit|
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_eagerModule__factoryFromFun(contributed: R|FactoryFromFun|): R|kotlin/Unit|

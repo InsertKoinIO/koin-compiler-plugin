@@ -1,0 +1,86 @@
+FILE: test.kt
+    public final object Counter : R|kotlin/Any| {
+        private constructor(): R|Counter| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final var singleCtor: R|kotlin/Int| = Int(0)
+            public get(): R|kotlin/Int|
+            public set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+        public final var factoryCtor: R|kotlin/Int| = Int(0)
+            public get(): R|kotlin/Int|
+            public set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+    }
+    public final class EagerSingle : R|kotlin/Any| {
+        public constructor(): R|EagerSingle| {
+            super<R|kotlin/Any|>()
+        }
+
+        init {
+             {
+                lval <unary>: R|kotlin/Int| = Q|Counter|.R|/Counter.singleCtor|
+                Q|Counter|.R|/Counter.singleCtor| = R|<local>/<unary>|.R|kotlin/Int.inc|()
+                R|<local>/<unary>|
+            }
+
+        }
+
+    }
+    public final class NotEagerFactory : R|kotlin/Any| {
+        public constructor(): R|NotEagerFactory| {
+            super<R|kotlin/Any|>()
+        }
+
+        init {
+             {
+                lval <unary>: R|kotlin/Int| = Q|Counter|.R|/Counter.factoryCtor|
+                Q|Counter|.R|/Counter.factoryCtor| = R|<local>/<unary>|.R|kotlin/Int.inc|()
+                R|<local>/<unary>|
+            }
+
+        }
+
+    }
+    public final val eagerModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(Boolean(true), <L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|EagerSingle|>()
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/factory|<R|NotEagerFactory|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final fun box(): R|kotlin/String| {
+        lval app: R|org/koin/core/KoinApplication| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/eagerModule|)
+        }
+        )
+        R|<local>/app|.R|org/koin/core/KoinApplication.createEagerInstances|()
+        when () {
+            !=(Q|Counter|.R|/Counter.singleCtor|, Int(1)) ->  {
+                ^box <strcat>(String(FAIL: single<T>() not eagerly initialized by its module (singleCtor=), Q|Counter|.R|/Counter.singleCtor|, String()))
+            }
+        }
+
+        when () {
+            !=(Q|Counter|.R|/Counter.factoryCtor|, Int(0)) ->  {
+                ^box <strcat>(String(FAIL: factory<T>() was created at start (factoryCtor=), Q|Counter|.R|/Counter.factoryCtor|, String()))
+            }
+        }
+
+        lval koin: R|org/koin/core/Koin| = R|<local>/app|.R|org/koin/core/KoinApplication.koin|
+        R|<local>/koin|.R|org/koin/core/Koin.get|<R|EagerSingle|>()
+        when () {
+            !=(Q|Counter|.R|/Counter.singleCtor|, Int(1)) ->  {
+                ^box <strcat>(String(FAIL: single<T>() re-instantiated on get<>() (singleCtor=), Q|Counter|.R|/Counter.singleCtor|, String()))
+            }
+        }
+
+        R|<local>/koin|.R|org/koin/core/Koin.get|<R|NotEagerFactory|>()
+        when () {
+            !=(Q|Counter|.R|/Counter.factoryCtor|, Int(1)) ->  {
+                ^box <strcat>(String(FAIL: factory<T>() missing after get<>() (factoryCtor=), Q|Counter|.R|/Counter.factoryCtor|, String()))
+            }
+        }
+
+        ^box String(OK)
+    }
