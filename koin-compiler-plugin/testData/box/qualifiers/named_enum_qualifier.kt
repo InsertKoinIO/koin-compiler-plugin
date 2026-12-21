@@ -1,5 +1,5 @@
-// Issue #158: named(enum) on a rewritten definition became a type qualifier of the enum class.
-// koin-core keys named(enum) as StringQualifier(entry.toString().lowercase()), so lookups failed.
+// Issue #158: named(enum) on a rewritten definition became a type qualifier of the enum class,
+// so lookups failed. The plugin now keeps the user's named(enum) call, so koin-core builds the key.
 
 // FILE: test.kt
 import org.koin.dsl.module

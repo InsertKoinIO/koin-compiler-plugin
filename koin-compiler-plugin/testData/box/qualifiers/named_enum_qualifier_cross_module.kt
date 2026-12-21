@@ -1,5 +1,5 @@
-// Issue #158, enum from another module: IR can't see its entry bodies, so a toString
-// override is unknown. The plugin must keep the user's own named(enum) call.
+// Issue #158, enum from another module. The plugin keeps the user's own named(enum) call,
+// so koin-core builds the key at runtime.
 
 // MODULE: core
 // FILE: qualifiers.kt
