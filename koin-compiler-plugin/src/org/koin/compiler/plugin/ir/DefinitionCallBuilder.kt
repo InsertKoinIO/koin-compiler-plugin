@@ -594,8 +594,8 @@ class DefinitionCallBuilder(
         returnTypeClass: IrClass,
         builder: DeclarationIrBuilder,
         parentFunction: IrFunction
-    ): IrExpression {
-        return lambdaBuilder.create(returnTypeClass, builder, parentFunction) { irBuilder, scopeParam, paramsParam ->
+    ): IrExpression =
+        lambdaBuilder.create(returnTypeClass, builder, parentFunction) { irBuilder, scopeParam, paramsParam ->
             if (returnTypeClass.isObject) {
                 irBuilder.irGetObject(returnTypeClass.symbol)
             } else {
@@ -611,7 +611,6 @@ class DefinitionCallBuilder(
                 }
             }
         }
-    }
 
     /**
      * Create a lambda expression for function definition: { moduleInstance.functionName(get(), ...) }
