@@ -153,7 +153,7 @@ A `@Singleton` / `@Factory` class implementing a single interface is bound to it
 | Annotation | Effect |
 |---|---|
 | `@Module` | Marks a class as a Koin module container |
-| `@ComponentScan("pkg")` | Scans package(s) for annotated classes and top-level functions — keep it on the module's own package |
+| `@ComponentScan("pkg")` | Scans package(s) for annotated classes and top-level functions — keep it on the module's own package. Supports `*` and `**` globs. Never matches a sibling package such as `pkgx` |
 | `@Configuration` | Auto-discovered by `@KoinApplication` (supports labels: `@Configuration("test", "prod")`) |
 | `@KoinApplication(modules)` | Application entry point — assembles `@Configuration` modules and runs full-graph validation |
 
