@@ -1840,9 +1840,24 @@ class KoinDSLTransformer(
             // Arg 1: Qualifier? (for workers, always use class name as qualifier)
             putRegularArgument(1, qualifierExtractor.createQualifierCall(effectiveQualifier, builder) ?: builder.irNull())
 
-            // Arg 2: Definition lambda { T(get(), get(), ...) }
+            // Arg 2: Definition lambda { T(get(), get(), ...) }, or { T } when T is an `object`.
             val parentFunc = currentFunction ?: return call
-            putRegularArgument(2, lambdaBuilder.create(targetClass, builder, parentFunc) { lb, scopeParam, paramsParam ->
+            putRegularArgument(2, createDefinitionLambda(targetClass, constructor, builder, parentFunc))
+        }
+    }
+
+    // An object has no public constructor, so referencing its INSTANCE via irGetObject
+    // is required — emitting irCallConstructor produces IR that fails lowering (issue #77).
+    private fun createDefinitionLambda(
+        targetClass: IrClass,
+        constructor: IrConstructor,
+        builder: DeclarationIrBuilder,
+        parentFunc: IrFunction,
+    ): IrExpression =
+        lambdaBuilder.create(targetClass, builder, parentFunc) { lb, scopeParam, paramsParam ->
+            if (targetClass.isObject) {
+                lb.irGetObject(targetClass.symbol)
+            } else {
                 lb.irCallConstructor(constructor.symbol, emptyList()).apply {
                     constructor.regularParameters.forEachIndexed { index, param ->
                         val scopeGet = lb.irGet(scopeParam)
@@ -1853,9 +1868,8 @@ class KoinDSLTransformer(
                         }
                     }
                 }
-            })
+            }
         }
-    }
 
     /**
      * Register a DslDef for Koin's own singleOf(::Ctor)/factoryOf/scopedOf/viewModelOf — the
