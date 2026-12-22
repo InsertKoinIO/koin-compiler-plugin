@@ -1,0 +1,38 @@
+FILE: test.kt
+    package testpkg
+
+    public abstract interface BlobStore : R|kotlin/Any| {
+    }
+    public final class DiskBlobStore : R|testpkg/BlobStore| {
+        public constructor(): R|testpkg/DiskBlobStore| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class MeteredBlobStore : R|testpkg/BlobStore| {
+        public constructor(delegate: R|testpkg/BlobStore|): R|testpkg/MeteredBlobStore| {
+            super<R|kotlin/Any|>()
+        }
+
+        private final val delegate: R|testpkg/BlobStore| = R|<local>/delegate|
+            private get(): R|testpkg/BlobStore|
+
+    }
+    public final fun buildMetered(os: R|testpkg/DiskBlobStore|): R|testpkg/MeteredBlobStore| {
+        ^buildMetered R|testpkg/MeteredBlobStore.MeteredBlobStore|(R|<local>/os|)
+    }
+    public final val appModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|testpkg/DiskBlobStore|>()
+        this@R|special/anonymous|.R|org/koin/core/module/dsl/singleOf|<R|testpkg/MeteredBlobStore|, R|@R|kotlin/ParameterName|(name = String(os))  testpkg/DiskBlobStore|>(::R|testpkg/buildMetered|, <L> = singleOf@fun R|org/koin/core/definition/BeanDefinition<testpkg/MeteredBlobStore>|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/module/dsl/bind|<R|testpkg/BlobStore|>()
+        }
+        )
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final fun useIt(): R|kotlin/Unit| {
+        R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|testpkg/appModule|)
+        }
+        )
+    }

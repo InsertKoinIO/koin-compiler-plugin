@@ -119,7 +119,7 @@ These work exactly the same:
 | `@Named("...")` | ✅ Same |
 | `@InjectedParam` | ✅ Same |
 | `@Property("...")` | ✅ Same |
-| `@Scope(T::class)` | ✅ Same |
+| `@Scope(T::class)` | ⚠️ Needs a definition annotation — see note below |
 | Custom `@Qualifier` annotation (no value) | ⚠️ Behavior change — see note below |
 
 ### Custom Qualifier Annotations — Behavior Change
@@ -147,6 +147,18 @@ koin.get<String>(named("BaseUrl"))
 ```
 
 Custom qualifier annotations that **carry a value** (enum or string arg, e.g. `@Dispatcher(IO)`) are unchanged — they continue to resolve as string qualifiers keyed on the value.
+
+### `@Scope` Needs a Definition Annotation
+
+With KSP, `@Scope(MyScope::class)` alone declares a `scoped` definition. With the Compiler Plugin it declares nothing yet, and the plugin reports `KOIN-W016` on the declaration. Add `@Scoped` next to it:
+
+```kotlin
+@Scope(MyScope::class)
+@Scoped
+class SessionData
+```
+
+`@Scope` + `@Scoped` keeps working when a future release makes `@Scope` alone a scoped definition, as with KSP.
 
 ### Package Changes
 
@@ -256,7 +268,7 @@ val myModule = module {
 }
 ```
 
-Both styles define the same dependencies, but the compiler plugin uses reified type parameters instead of constructor references.
+Both styles define the same dependencies, but the compiler plugin uses reified type parameters instead of constructor references. `single<T>()`/`factory<T>()`/etc., `create(::T)`, and `singleOf`/`factoryOf`/`scopedOf`/`viewModelOf` all get full compile-time dependency validation (KOIN-D00x) — the constructor-shorthand functions resolve to one function reference regardless of arity, the same shape `create(::T)` already resolves, so their requirements are derived the same way. The one style that doesn't get full structural validation is a hand-written DSL lambda body other than `create(::T)` (e.g. `single<T> { someExpression }`) — see [docs/COMPILE_TIME_SAFETY.md](COMPILE_TIME_SAFETY.md#current-status-and-roadmap) for exactly what is and isn't covered for that shape.
 
 ### Comparison Table
 

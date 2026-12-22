@@ -64,6 +64,17 @@ class ParameterAnalyzer(
     }
 
     /**
+     * Requirements for a DSL definition's provided class, respecting `providerOnly`.
+     *
+     * `providerOnly` (a hand-written `single { X(...) }` lambda) means the constructor's declared
+     * param types aren't guaranteed to be what actually gets resolved, so deriving requirements from
+     * them would be a guess. Centralized here since this was independently gotten wrong twice: see
+     * dsl_bind_narrowed_dependency_no_false_cycle.kt / cross_module_dsl_bind_narrowed_dependency_no_false_cycle.kt.
+     */
+    fun requirementsForDslDefinition(irClass: IrClass, providerOnly: Boolean): List<Requirement> =
+        if (providerOnly) emptyList() else requirementsForClass(irClass)
+
+    /**
      * Find the constructor to use for injection: prefer a `@Inject`-annotated constructor, otherwise
      * the primary constructor. Mirrors `BindingRegistry.findConstructorToUse`.
      */

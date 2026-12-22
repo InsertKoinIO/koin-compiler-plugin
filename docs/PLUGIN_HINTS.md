@@ -175,28 +175,27 @@ fun definition_single(contributed: UserRepository): Unit = error("Stub!")
 
 **Prefix:** `definition_function_<type>` (constant: `DEFINITION_FUNCTION_HINT_PREFIX`)
 
-Function definition hints encode annotated functions that are declared inside `@Module` classes. The parameter type encodes the function's return type (the type being provided to the DI container).
+Function definition hints encode annotated **top-level** functions that no `@ComponentScan` of their own module covers (orphans). The `contributed` parameter type is the function's return type (the type being provided to the DI container); the last parameter, `funcref_<package/name>` (sanitized, since 1.2.4), names the function so the module that scans its package can call it and register it.
 
 **Generated example:**
 
 ```kotlin
-// Source (Module A)
-@Module
-class DataModule {
-    @Singleton
-    fun provideDatabase(): DatabaseService = PostgresDatabase()
-}
+// Source (Module A, no @ComponentScan covering package `data`)
+package data
+
+@Singleton
+fun provideDatabase(): DatabaseService = PostgresDatabase()
 
 // Generated hint
 package org.koin.plugin.hints
 
-fun definition_function_single(contributed: DatabaseService): Unit = error("Stub!")
+fun definition_function_single(contributed: DatabaseService, funcref_data$2fprovideDatabase: Unit): Unit = error("Stub!")
 ```
 
 **Lifecycle:**
 - Generated in FIR by `KoinModuleFirGenerator`
 - Body filled in IR Phase 0 by `KoinHintTransformer`
-- Discovered in IR Phase 3 by `KoinStartTransformer`
+- Resolved in IR Phase 1 by `KoinAnnotationProcessor` for a scanning `@Module`, which registers the function (only a public one). A hint without `funcref_` (plugin before 1.2.4) names no function and isn't counted.
 
 ### 4. Module Definition Hints
 
@@ -271,7 +270,18 @@ fun componentscanfunc_comExampleCoreModule_single(contributed: CacheService): Un
 
 DSL definition hints encode types registered via the DSL (`single<T>()`, `factory<T>()`, etc.) for cross-module compile-time safety validation. Unlike annotation-based hints, these are generated entirely in the IR phase since DSL calls are only visible after IR transformation.
 
-The parameter encodes the concrete type, and additional parameters encode binding types.
+The first parameter is the declared type; the others carry the rest of the definition by name, so a consumer reads an allow-list of prefixes and ignores what it does not know:
+
+| Parameter | Meaning |
+|---|---|
+| `binding<i>` | an explicit `bind<T>()` |
+| `reqsEncoded`, `req<i>_<name>`, `req<i>f_<flag>`, `req<i>q_<qualifier>`, `req<i>qt` | the definition's own requirements, with flags and qualifiers |
+| `module_<id>` | the `module { }` val or function that declares it (`.` → `$`) |
+| `providerOnly` | a `create(::function)` definition: provides its type, requirements unknown |
+| `root` | a `factory`/`viewModel` declared outside any `ScopeDSL` block, so a root provider (1.2.3) |
+| `qualifier_<name>`, `qualifierType` | string / type qualifier |
+| `erased<i>_<ClassId>` | a type this module cannot name, erased to `Any` |
+| `dup<n>_<position>` | signature-uniqueness marker, no content (see `HintFiles.kt`) |
 
 **Generated example:**
 
@@ -284,7 +294,7 @@ val myModule = module {
 // Generated hint
 package org.koin.plugin.hints
 
-fun dsl_single(contributed: UserRepositoryImpl, bind1: UserRepository): Unit = error("Stub!")
+fun dsl_single(contributed: UserRepository, reqsEncoded: Unit, module_pkg$myModule: Unit, providerOnly: Unit): Unit = error("Stub!")
 ```
 
 **Lifecycle:**

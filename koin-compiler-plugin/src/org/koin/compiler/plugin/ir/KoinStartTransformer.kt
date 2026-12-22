@@ -3,28 +3,29 @@ package org.koin.compiler.plugin.ir
 import org.jetbrains.kotlin.DeprecatedForRemovalCompilerApi
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
-import org.koin.compiler.plugin.KoinPluginConstants
-import org.koin.compiler.plugin.KoinDiagnostic
-import org.koin.compiler.plugin.KoinPluginLogger
-import org.koin.compiler.plugin.fir.KoinModuleFirGenerator
+import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
+import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
-import org.jetbrains.kotlin.ir.types.classFqName
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.types.*
+import org.jetbrains.kotlin.ir.types.classFqName
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
-import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
-import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.koin.compiler.plugin.KoinAnnotationFqNames
+import org.koin.compiler.plugin.KoinDiagnostic
+import org.koin.compiler.plugin.KoinPluginConstants
+import org.koin.compiler.plugin.KoinPluginLogger
+import org.koin.compiler.plugin.fir.KoinModuleFirGenerator
 
 /**
  * Transforms calls to startKoin<T>(), koinApplication<T>(), koinConfiguration<T>(), and
@@ -64,7 +65,7 @@ import org.jetbrains.kotlin.name.Name
  * EXISTING Koin entry-point APIs — no public/Koin-core API change. Every entry point is a self-consistent
  * ROOT (its graph resolves within itself); DYNAMIC = module set not statically resolvable → disclose.
  */
-enum class EntryKind { START_KOIN, KOIN_APPLICATION, KOIN_CONFIGURATION, WITH_CONFIGURATION }
+enum class EntryKind { START_KOIN, KOIN_APPLICATION, KOIN_CONFIGURATION, WITH_CONFIGURATION, KTOR_INSTALL }
 enum class EntryClassification { ROOT, DYNAMIC }
 
 /**
@@ -72,7 +73,7 @@ enum class EntryClassification { ROOT, DYNAMIC }
  * classes, plus whether ANY argument was non-static (conditional / spread / variable) — which makes
  * the assembled graph unverifiable at compile time (→ [EntryClassification.DYNAMIC], KOIN-W003).
  */
-data class LambdaModules(val classes: List<IrClass>, val dynamic: Boolean)
+data class LambdaModules(val classes: List<IrClass>, val dynamic: Boolean, val dynamicArgument: IrElement? = null)
 data class EntryPoint(
     val kind: EntryKind,
     // Mutable: the plugin-stub path reifies the entry as ROOT, then reclassifies to DYNAMIC once the
@@ -88,6 +89,14 @@ data class EntryPoint(
     // the app class simple name; untyped roots use a fixed `startKoin { … }`-style label. Assigned
     // alongside resolvedModules so [verifyEntryPoints] reproduces the exact pre-refactor message.
     var appName: String = "",
+    // Only meaningful for EntryKind.WITH_CONFIGURATION: true when its extension receiver is itself
+    // a KNOWN isolated-instance-building call (`koinApplication { }` / `koinApplication<T>()`), the
+    // exact shape this file's own KDoc documents (`koinApplication { }.withConfiguration<MyApp>()`).
+    // `withConfiguration<T>()` mutates whatever KoinApplication instance it's chained onto — it is
+    // authoritative when that's the real global app (typically startKoin{}'s return value), but NOT
+    // when it's a deliberately isolated fragment (Compose preview / test fixture). See
+    // [KoinStartTransformer.ownsAuthoritativeGraph].
+    val isolatedReceiver: Boolean = false,
 )
 
 @OptIn(DeprecatedForRemovalCompilerApi::class)
@@ -99,8 +108,10 @@ class KoinStartTransformer(
     private val safetyValidator: CompileSafetyValidator? = null,
     private val lookupTracker: LookupTracker? = null,
     private val expectActualTracker: ExpectActualTracker? = null,
-    private val dslDefinitions: List<Definition> = emptyList()
+    private val dslDefinitions: List<Definition> = emptyList(),
+    private val dependencyDslProviders: List<Definition> = emptyList(),
 ) : IrElementTransformerVoid() {
+    private val hintClasses = annotationProcessor?.hintClasses ?: HintClassResolver(context, moduleFragment)
 
     private var currentFile: IrFile? = null
 
@@ -123,21 +134,46 @@ class KoinStartTransformer(
      * modules:
      *
      *  - `startKoin { }` / `@KoinApplication` install the global context → authoritative.
+     *  - `KoinApplication.withConfiguration<T>()` mutates whatever `KoinApplication` instance it's
+     *    chained onto — authoritative when that's the real global app (typically `startKoin { }`'s
+     *    own return value, or one threaded in from a shared bootstrap helper), but NOT when it's
+     *    chained onto a KNOWN isolated instance (`koinApplication { }.withConfiguration<T>()` — this
+     *    file's own KDoc example above — or the typed `koinApplication<T>()` stub): that's still a
+     *    fresh, deliberately-isolated fragment just configured via a different function, and must
+     *    stay non-authoritative for the exact reason plain `koinApplication { }` does below. See
+     *    [EntryPoint.isolatedReceiver].
+     *  - Ktor's `install(Koin) { }` internally calls the real `org.koin.core.context.startKoin`
+     *    (koin-ktor's own `KoinPlugin.kt`, not visible in the user's compilation) → also installs the
+     *    global context → also authoritative.
      *  - `koinApplication { }` launches an ISOLATED context. It is a perfectly real entry point and
      *    its own graph is validated (Phase 3.1) — but it is the idiom you reach for when you want a
      *    deliberately partial graph: a Compose preview, a test fixture, a KMP helper holding its own
      *    Koin instance. It does not own the application, so a call-site hint deferred by some other
      *    module is none of its business.
-     *  - `koinConfiguration { }` / `withConfiguration { }` are configuration fragments, same
-     *    reasoning.
+     *  - `koinConfiguration { }` is a configuration fragment (a standalone `KoinConfiguration`
+     *    value, never itself an installed `KoinApplication`), same reasoning.
      *
      * Gating Phase 3.6 on [hasKoinEntryPoint] made any library module containing a
      * `koinApplication { }` hard-error KOIN-D003 for every unresolved call-site hint on its
      * classpath — types it neither owns nor should provide. Regression test:
      * `testData/crossmodule/cross_module_koinapplication_library_ok.kt`.
      */
+    /**
+     * Every entry point here is a plain `koinApplication { }` — a test fixture or a preview. The
+     * global context is not built in this compilation, so global call sites can't be judged here
+     * (#58). `koinConfiguration { }` doesn't count: it is a Compose app's root (#38).
+     */
+    val onlyIsolatedEntryPoints: Boolean
+        get() = entryPoints.isNotEmpty() && entryPoints.all { it.kind == EntryKind.KOIN_APPLICATION }
+
     val ownsAuthoritativeGraph: Boolean
-        get() = entryPoints.any { it.kind == EntryKind.START_KOIN }
+        get() = entryPoints.any {
+            when (it.kind) {
+                EntryKind.START_KOIN, EntryKind.KTOR_INSTALL -> true
+                EntryKind.WITH_CONFIGURATION -> !it.isolatedReceiver
+                EntryKind.KOIN_APPLICATION, EntryKind.KOIN_CONFIGURATION -> false
+            }
+        }
 
     /**
      * A3 §4 — the SINGLE graph-verification pass. Runs over every reified [EntryPoint] AFTER the IR
@@ -166,7 +202,8 @@ class KoinStartTransformer(
                 processor.collectedModuleClasses,
                 processor::getDefinitionsForModule,
                 processor::getDefinitionsForDependencyModule,
-                dslDefinitions
+                dslDefinitions,
+                dependencyDslProviders,
             )
         }
     }
@@ -182,6 +219,7 @@ class KoinStartTransformer(
         EntryKind.KOIN_APPLICATION -> "koinApplication"
         EntryKind.KOIN_CONFIGURATION -> "koinConfiguration"
         EntryKind.WITH_CONFIGURATION -> "withConfiguration"
+        EntryKind.KTOR_INSTALL -> "install(Koin)"
     }
 
     override fun visitFile(declaration: IrFile): IrFile {
@@ -216,10 +254,54 @@ class KoinStartTransformer(
         appClass.fqNameWhenAvailable?.asString() ?: "<anon>@${System.identityHashCode(appClass)}"
 
     /** Best-effort source origin of a call site (for the reified EntryPoint / debug logs). */
-    private fun originOf(expression: IrCall): SourceOrigin {
+    private fun originOf(element: IrElement): SourceOrigin {
         val fe = currentFile?.fileEntry
-        val line = fe?.let { runCatching { it.getLineNumber(expression.startOffset) + 1 }.getOrNull() }
-        return SourceOrigin(moduleFqName = null, filePath = fe?.name, line = line)
+        return SourceOrigin(
+            moduleFqName = null,
+            filePath = fe?.name,
+            line = fe?.let { runCatching { it.getLineNumber(element.startOffset) + 1 }.getOrNull() },
+            column = fe?.let { runCatching { it.getColumnNumber(element.startOffset) + 1 }.getOrNull() },
+        )
+    }
+
+    /**
+     * True when [call]'s extension receiver is a DIRECT call to a KNOWN isolated-instance-building
+     * function — `koinApplication { }` (real, untyped) or the typed plugin-stub `koinApplication<T>()`
+     * — the shape `koinApplication { }.withConfiguration<MyApp>()` this file's own KDoc documents.
+     * Used to keep a `withConfiguration<T>()` chained onto one of those non-authoritative (see
+     * [ownsAuthoritativeGraph] / [EntryPoint.isolatedReceiver]).
+     *
+     * Only looks at the immediate receiver expression — a receiver stored in an intermediate
+     * variable (`val app = koinApplication { }; app.withConfiguration<T>()`) is NOT traced through
+     * and defaults to authoritative. Narrower than ideal, not silently claimed as full coverage.
+     */
+    private fun isChainedOnIsolatedKoinApplication(call: IrCall): Boolean {
+        val receiverFqName = (call.extensionReceiverArgument as? IrCall)?.symbol?.owner?.fqNameWhenAvailable?.asString()
+        return receiverFqName == "org.koin.dsl.koinApplication" || receiverFqName == "org.koin.plugin.module.dsl.koinApplication"
+    }
+
+    /**
+     * Reify a REAL (non-plugin-stub) call as a ROOT [EntryPoint] and resolve its module closure by
+     * walking its trailing lambda for plugin-stub `modules(vararg KClass)` calls — the same walk the
+     * untyped-stub path uses. Without this, the root stays flag-only and A3 never sees its modules.
+     * Shared by every such call site (koin-core's `startKoin`/`koinApplication`/`koinConfiguration`,
+     * Ktor's `install(Koin) { }`) — they're NOT rewritten (the real function runs normally at
+     * runtime), only reified so [verifyEntryPoints] validates the assembled graph at the root.
+     */
+    private fun registerLambdaWalkedEntryPoint(kind: EntryKind, label: String, logTag: String, expression: IrCall) {
+        val lambdaModules = collectModuleClassesFromLambda(expression)
+        val classification = if (lambdaModules.dynamic) EntryClassification.DYNAMIC else EntryClassification.ROOT
+        entryPoints.add(EntryPoint(kind, classification, lambdaModules.classes, originOf(expression), label))
+        val entryFile = currentFile
+        for (moduleClass in lambdaModules.classes) {
+            trackClassLookup(lookupTracker, entryFile, moduleClass)
+            linkDeclarationsForIC(expectActualTracker, entryFile, moduleClass)
+        }
+        if (lambdaModules.dynamic) discloseDynamicEntryPoint(label, expression, lambdaModules.dynamicArgument)
+        KoinPluginLogger.debug {
+            "  entry point ($logTag): $kind [$classification] @ ${originOf(expression)} — ${lambdaModules.classes.size} module(s): " +
+                lambdaModules.classes.joinToString(", ") { it.fqNameWhenAvailable?.asString() ?: it.name.asString() }
+        }
     }
 
     /**
@@ -228,10 +310,46 @@ class KoinStartTransformer(
      * Emitting this warning keeps the "unverifiable" state visible rather than letting a green build
      * imply a guarantee it didn't make (see KoinDiagnostic.UnverifiableDynamicGraph).
      */
-    private fun discloseDynamicEntryPoint(entryLabel: String, expression: IrCall) {
-        val o = originOf(expression)
-        val originStr = o.filePath?.let { "${it.substringAfterLast('/')}:${o.line ?: "?"}" }
-        KoinPluginLogger.report(KoinDiagnostic.UnverifiableDynamicGraph(entryLabel, originStr))
+    private fun discloseDynamicEntryPoint(entryLabel: String, expression: IrCall, argument: IrElement?) {
+        // Name the operand, not the spread around it; a parameter means the callers own the module set.
+        val operand = (argument as? IrSpreadElement)?.expression ?: argument
+        val o = originOf(operand ?: expression)
+        val unreadable = operand?.let { describeModuleArgument(it) }
+        val fromParameter = operand is IrGetValue && operand.symbol.owner is IrValueParameter
+        KoinPluginLogger.report(
+            KoinDiagnostic.UnverifiableDynamicGraph("entry point $entryLabel", unreadable, fromParameter),
+            o.filePath,
+            o.line ?: -1,
+            o.column ?: -1,
+        )
+    }
+
+    /**
+     * KOIN-W013, once per entry point: this compilation declares no DSL definition, so the DSL graph
+     * check (Phase 3.1) does not run and the DSL modules these entry points load from other Gradle
+     * modules are not checked. Called by [KoinIrExtension] in place of that check.
+     */
+    fun discloseUnvalidatedDslGraph() {
+        // Typed and `modules(X::class)` roots were verified by [verifyEntryPoints]; a dynamic root has its W003.
+        val untypedRoots = entryPoints.filter {
+            it.classification == EntryClassification.ROOT && it.resolvedModules.isEmpty()
+        }
+        for (entryPoint in untypedRoots) {
+            val origin = entryPoint.origin
+            KoinPluginLogger.report(
+                KoinDiagnostic.DslGraphNotValidated(entryKindDisplayLabel(entryPoint.kind)),
+                origin?.filePath,
+                origin?.line ?: -1,
+                origin?.column ?: -1,
+            )
+        }
+    }
+
+    override fun visitRichFunctionReference(expression: IrRichFunctionReference): IrExpression {
+        if (!expression.isPlainReference()) return super.visitRichFunctionReference(expression)
+        // Visiting the forwarding body would read `::startKoin` as an entry point
+        expression.transformBoundValues(this)
+        return expression
     }
 
     override fun visitCall(expression: IrCall): IrExpression {
@@ -273,22 +391,21 @@ class KoinStartTransformer(
                 EntryKind.KOIN_APPLICATION -> "koinApplication { … }"
                 else -> "startKoin { … }"
             }
-            // Resolve this root's own closure by walking its trailing lambda for plugin-stub
-            // modules(vararg KClass) calls — the same walk the untyped-stub path uses. Without this,
-            // the root stays flag-only and A3 never sees its modules.
-            val lambdaModules = collectModuleClassesFromLambda(expression)
-            val classification = if (lambdaModules.dynamic) EntryClassification.DYNAMIC else EntryClassification.ROOT
-            entryPoints.add(EntryPoint(kind, classification, lambdaModules.classes, originOf(expression), label))
-            val entryFile = currentFile
-            for (moduleClass in lambdaModules.classes) {
-                trackClassLookup(lookupTracker, entryFile, moduleClass)
-                linkDeclarationsForIC(expectActualTracker, entryFile, moduleClass)
-            }
-            if (lambdaModules.dynamic) discloseDynamicEntryPoint(label, expression)
-            KoinPluginLogger.debug {
-                "  entry point (koin-core): $kind [$classification] @ ${originOf(expression)} — ${lambdaModules.classes.size} module(s): " +
-                    lambdaModules.classes.joinToString(", ") { it.fqNameWhenAvailable?.asString() ?: it.name.asString() }
-            }
+            registerLambdaWalkedEntryPoint(kind, label, "koin-core", expression)
+        }
+
+        // Ktor's `install(Koin) { modules(...) }`. `io.ktor.server.application.install` is generic
+        // (`fun <P, B, F> P.install(plugin: Plugin<P, B, F>, configure: B.() -> Unit = {})`) and is
+        // used for EVERY Ktor plugin — the type argument B (index 1) resolving to koin-ktor's own
+        // `org.koin.core.KoinKtorApplication` (a KoinApplication subtype) is what narrows this down
+        // to Koin's plugin specifically, not any other `install(SomePlugin) { }` call. No need to
+        // check the `plugin` value argument's identity — only koin-ktor's `Koin` plugin can produce
+        // that configuration type. koin-ktor's `Koin` plugin body (KoinPlugin.kt, not visible in
+        // this compilation) calls the real `org.koin.core.context.startKoin` internally, installing
+        // the global context — so this is authoritative, same as `startKoin { }` itself.
+        if (fqNameStr == "io.ktor.server.application.install" &&
+            expression.getTypeArgumentCompat(1)?.classFqName?.asString() == "org.koin.core.KoinKtorApplication") {
+            registerLambdaWalkedEntryPoint(EntryKind.KTOR_INSTALL, "install(Koin) { … }", "ktor", expression)
         }
 
         val isStartKoin = fqNameStr == "org.koin.plugin.module.dsl.startKoin"
@@ -327,13 +444,16 @@ class KoinStartTransformer(
         }
         // Reify the entry point now; resolvedModules is populated below once we resolve this
         // root's own closure (typed → @KoinApplication annotation; untyped → lambda modules(...) walk).
-        val entryPoint = EntryPoint(entryKind, EntryClassification.ROOT, emptyList(), originOf(expression))
+        val entryPoint = EntryPoint(
+            entryKind, EntryClassification.ROOT, emptyList(), originOf(expression),
+            isolatedReceiver = isWithConfiguration && isChainedOnIsolatedKoinApplication(expression),
+        )
         entryPoints.add(entryPoint)
         KoinPluginLogger.debug { "  entry point (stub): $entryKind @ ${originOf(expression)}" }
 
         // Untyped variants — `startKoin { modules(A::class) }`, `koinApplication { modules(...) }`,
         // and especially the Compose Composable-friendly `koinConfiguration { modules(...) }`
-        // (issue #38 / KTZ-4037) — don't have a `<T>` type parameter to drive `@KoinApplication`
+        // (issue #38) — don't have a `<T>` type parameter to drive `@KoinApplication`
         // discovery, but they DO carry the module list directly inside the trailing lambda. Walk
         // the lambda for `KoinApplication.modules(vararg KClass)` calls and route the result
         // through A3 so the bare-config entry point gets the same full-graph validation as the
@@ -353,7 +473,7 @@ class KoinStartTransformer(
             entryPoint.appName = entryName
             if (lambdaModuleClasses.dynamic) {
                 entryPoint.classification = EntryClassification.DYNAMIC
-                discloseDynamicEntryPoint(entryName, expression)
+                discloseDynamicEntryPoint(entryName, expression, lambdaModuleClasses.dynamicArgument)
             }
             KoinPluginLogger.debug {
                 "  -> resolved closure ($entryName, untyped) [${entryPoint.classification}]: ${lambdaModuleClasses.classes.size} module(s): " +
@@ -537,7 +657,7 @@ class KoinStartTransformer(
         } ?: return listOf(KoinPluginConstants.DEFAULT_LABEL)
 
         // Look up configurations by name first, then fall back to positional index 0
-        val configurationsArg = koinAppAnnotation.getValueArgument(Name.identifier("configurations"))
+        val configurationsArg = koinAppAnnotation.getRegularArgument(Name.identifier("configurations"))
             ?: koinAppAnnotation.getRegularArgument(0)
 
         val labels = mutableListOf<String>()
@@ -588,7 +708,7 @@ class KoinStartTransformer(
         } ?: return emptyList()
 
         // Look up modules by name first, then fall back to positional index 1
-        val modulesArg = koinAppAnnotation.getValueArgument(Name.identifier("modules"))
+        val modulesArg = koinAppAnnotation.getRegularArgument(Name.identifier("modules"))
             ?: koinAppAnnotation.getRegularArgument(1)
             ?: return emptyList()
 
@@ -671,8 +791,8 @@ class KoinStartTransformer(
 
                 for (hintFuncSymbol in hintFunctions) {
                     val hintFunc = hintFuncSymbol.owner
-                    val paramType = hintFunc.regularParameters.firstOrNull()?.type
-                    val moduleClass = (paramType?.classifierOrNull as? IrClassSymbol)?.owner ?: continue
+                    val params = hintFunc.regularParameters
+                    val moduleClass = params.firstOrNull()?.let { hintClasses.parameterClass(params, it) } ?: continue
                     val fqName = moduleClass.fqNameWhenAvailable?.asString()
                         ?: "<anon>@${System.identityHashCode(moduleClass)}"
                     if (seenFqNames.add(fqName)) {
@@ -738,7 +858,7 @@ class KoinStartTransformer(
      * `IrVariable` / `IrTypeOperatorCall` / `IrSetValue` cuts through the scaffolding
      * regardless of the exact shape.
      *
-     * Used by the untyped-entry A3 path (KTZ-4037 / #38) — without a `<T>` type parameter we
+     * Used by the untyped-entry A3 path (#38) — without a `<T>` type parameter we
      * can't get modules from `@KoinApplication(modules = [...])`, but the user's `modules(...)`
      * call inside the lambda gives us the same list at the IR level.
      */
@@ -749,6 +869,7 @@ class KoinStartTransformer(
         // or a variable. The loaded set then depends on runtime values, so the graph is unverifiable
         // at compile time for this root (A3 §4, DYNAMIC classification → KOIN-W003 disclosure).
         var dynamic = false
+        var dynamicArgument: IrElement? = null
         // Identity-based visited set — IrFunctionReference resolves to a function whose body
         // may be revisited from elsewhere in the tree (Compose `remember` scaffolding, captured
         // lambdas, etc.). Without a guard, pathological IR with cycles would recurse forever
@@ -765,12 +886,22 @@ class KoinStartTransformer(
                     nc.extensionReceiverParam?.type?.classFqName?.asString() == "org.koin.core.KoinApplication" &&
                     nc.regularParameters.size == 1 &&
                     nc.regularParameters[0].varargElementType != null
+                // `modules(X().module())`, the KSP-migration form: X's graph is verified like `modules(X::class)`.
+                val varargOfModules = nc.regularParameters.firstOrNull()?.varargElementType?.classFqName?.asString()
+                val isDslModulesCall = ncFq == "org.koin.core.KoinApplication.modules" &&
+                    varargOfModules == "org.koin.core.module.Module"
+                if (isDslModulesCall) {
+                    (node.getRegularArgument(0) as? IrVararg)?.elements?.forEach { element ->
+                        (element as? IrCall)?.annotationModuleClass()?.let { result.add(it) }
+                    }
+                }
                 if (isModulesCall) {
                     val varargArg = node.getRegularArgument(0) as? IrVararg
                     if (varargArg == null) {
                         // modules(...) present but the argument isn't a plain vararg (e.g. a spread
                         // of a runtime array) → the module set is not statically resolvable.
                         dynamic = true
+                        if (dynamicArgument == null) dynamicArgument = node.getRegularArgument(0) ?: node
                     } else {
                         varargArg.elements.forEach { element ->
                             val cls = when (element) {
@@ -778,7 +909,12 @@ class KoinStartTransformer(
                                 is IrExpression -> extractClassFromKClassExpression(element)
                                 else -> null // e.g. IrSpreadElement
                             }
-                            if (cls != null) result.add(cls) else dynamic = true
+                            if (cls != null) {
+                                result.add(cls)
+                            } else {
+                                dynamic = true
+                                if (dynamicArgument == null) dynamicArgument = element
+                            }
                         }
                     }
                 }
@@ -788,7 +924,10 @@ class KoinStartTransformer(
                 return
             }
             if (node is IrFunctionExpression) { visit(node.function.body); return }
-            if (node is IrFunctionReference) { visit((node.symbol.owner as? IrSimpleFunction)?.body); return }
+            if (node is IrFunctionReference || node is IrRichFunctionReference) {
+                visit((node.referencedFunctionOrNull() as? IrSimpleFunction)?.body)
+                return
+            }
             if (node is IrBlockBody) { node.statements.forEach { visit(it) }; return }
             if (node is IrContainerExpression) { node.statements.forEach { visit(it) }; return }
             if (node is IrReturn) { visit(node.value); return }
@@ -798,7 +937,14 @@ class KoinStartTransformer(
         }
 
         for (i in 0 until call.regularArgumentsCount) visit(call.getRegularArgument(i))
-        return LambdaModules(result.toList(), dynamic)
+        return LambdaModules(result.toList(), dynamic, dynamicArgument)
+    }
+
+    /** The `@Module` class behind `X().module()`, or null for any other call. */
+    private fun IrCall.annotationModuleClass(): IrClass? {
+        if (symbol.owner.name.asString() != KoinPluginConstants.MODULE_FUNCTION_NAME) return null
+        val receiver = extensionReceiverArgument as? IrConstructorCall
+        return receiver?.symbol?.owner?.constructedClass?.takeIf { it.hasAnnotation(KoinAnnotationFqNames.MODULE) }
     }
 
     /**

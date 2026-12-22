@@ -139,7 +139,11 @@ sealed class Definition {
         override val scopeClass: IrClass? = null,
         override val scopeName: String? = null,
         override val scopeArchetype: ScopeArchetype? = null,
-        override val createdAtStart: Boolean = false
+        override val createdAtStart: Boolean = false,
+        // From the cross-module hint, as for ClassDef.qualifier.
+        val qualifier: QualifierValue? = null,
+        // Another Gradle module's orphan, scanned here: re-published without its own funcreqs carrier.
+        val declaredInDependency: Boolean = false,
     ) : Definition()
 
     /**
@@ -157,19 +161,23 @@ sealed class Definition {
         val modulePropertyId: String? = null,
         val providerOnly: Boolean = false,
         val qualifier: QualifierValue? = null, // Qualifier from @Named/@Qualifier on class or create(::function)
+        // True when declared outside any ScopeDSL block (`scope { }`, `activityScope { }`, a wrapper):
+        // the definition lives in the root scope. Null when unknown (a hint that does not say).
+        val declaredAtRoot: Boolean? = null,
         // Source file containing the DSL call (`single<T>()`, `factory<T>()`, etc.). Always a file
         // in the current compile unit. Used as the stable anchor for synthetic hint files so
         // incremental compilation invalidates stale hints correctly (see issue #32). Null when
         // the registration site is unknown (e.g. discovered from a cross-module hint).
-        val registrationSourceFile: IrFile? = null
+        val registrationSourceFile: IrFile? = null,
     ) : Definition() {
         override val returnTypeClass: IrClass get() = irClass
     }
 
     /**
-     * Provider-only definition discovered from cross-module function hints.
-     * Represents a tagged top-level function (@Singleton fun provide...()) from another Gradle module.
-     * Only contributes to the provided types set — its own requirements were validated in its source module.
+     * Provider-only: a top-level function definition (@Singleton fun provide...()) that another
+     * module's `module()` registers, read from that module's hints. Counted for compile safety,
+     * never generated here. An orphan function this module scans is a [TopLevelFunctionDef]
+     * instead, since nothing else registers it.
      *
      * The [qualifier] is propagated from the hint function's encoded parameters (C2 metadata).
      */
@@ -207,6 +215,8 @@ data class SourceOrigin(
     val moduleFqName: String?,
     val filePath: String?,
     val line: Int?,
+    // 1-based, like [line]. Kotlin's Gradle renderer prints no position at all without a column > 0.
+    val column: Int? = null,
 ) {
     companion object {
         /**
@@ -220,10 +230,14 @@ data class SourceOrigin(
             val line = if (fileEntry != null && startOffset >= 0) {
                 runCatching { fileEntry.getLineNumber(startOffset) + 1 }.getOrNull()
             } else null
+            val column = if (fileEntry != null && startOffset >= 0) {
+                runCatching { fileEntry.getColumnNumber(startOffset) + 1 }.getOrNull()
+            } else null
             return SourceOrigin(
                 moduleFqName = file?.packageFqName?.asString(),
                 filePath = fileEntry?.name,
                 line = line,
+                column = column,
             )
         }
     }
@@ -270,12 +284,12 @@ internal fun <T : Definition> T.retainA3Metadata(source: T): T = apply {
  * Result of resolving definitions from a dependency JAR module.
  *
  * @param definitions The discovered definitions
- * @param isComplete Whether we could fully resolve all the module's definitions.
- *   - true: Module class resolved and definitions collected (including module-scan hints
- *     for @ComponentScan definitions).
- *   - false: Module class not on classpath (can't resolve ClassId at all).
+ * @param unresolvedModules Modules (this one or any it includes) whose definitions could not be
+ *   fully resolved on this classpath: no visible @ComponentScan hints, or an unresolvable class.
  */
 data class DependencyModuleResult(
     val definitions: List<Definition>,
-    val isComplete: Boolean
-)
+    val unresolvedModules: List<String> = emptyList(),
+) {
+    val isComplete: Boolean get() = unresolvedModules.isEmpty()
+}

@@ -80,7 +80,9 @@ When a call site cannot be resolved locally (e.g., in a feature module without t
 
 ### Phase 3.1: DSL-Only A3
 
-When `startKoin { }` is present but no `startKoin<T>()` or `@KoinApplication` is used, Phase 3.1 performs A3-style validation on DSL definitions only. It validates constructor parameters of local DSL definitions (`single<T>()`, `factory<T>()`, etc.) against all known providers (local DSL + dependency DSL hints + annotation definitions). This catches missing definitions like commenting out `single<Repository>()` that a ViewModel needs.
+When `startKoin { }` is present but no `startKoin<T>()` or `@KoinApplication` is used, Phase 3.1 performs A3-style validation on DSL definitions only. It validates constructor parameters of the DSL definitions (`single<T>()`, `factory<T>()`, etc.) that the entry point loads — this compilation's own, and those of other Gradle modules reached through `modules(...)` and `includes()` — against all known providers (local DSL + dependency DSL hints + annotation definitions). This catches missing definitions like commenting out `single<Repository>()` that a ViewModel needs.
+
+A definition from another Gradle module has no source file in this compilation, so its KOIN-D001 is anchored at the `modules(...)` call that loads it, and names the `includes()` chain: `loaded by: modules() at App.kt:12 → featureModule → dataModule`.
 
 Only runs in the entry-point module (the one that calls `startKoin { }`) to avoid false positives in leaf modules that don't have the full graph visible.
 
@@ -122,6 +124,130 @@ For A3 validation, the application name is used:
   required by: Service (parameter 'missing')
   in module: MyApp (startKoin)
 ```
+
+When a module's definitions can't be seen from the entry point's compilation, the full-graph check can't prove anything, so it is skipped. The skip is reported: `KOIN-W008` names the module. Every build shows it, `userLogs` or not: nothing in that graph was checked, and the fix is on your side (see [warnings a default build shows](#warnings-a-default-build-shows-124)).
+
+```
+[Koin][KOIN-W008] Graph not verified at compile time for MyApp (startKoin): the definitions of
+com.example.data.DataModule are not visible on this classpath (missing hints, or a module class off
+the classpath). Compile-time dependency checks are skipped for this entry point.
+```
+
+Usual causes: the dependency was built by an older plugin version, or the module sits more than one `implementation` hop away. A `@ComponentScan` that matches nothing is fine: the module publishes that it scanned and found nothing, so validation still runs. A dependency built with an older plugin version can't say so, and still gets this warning. Rebuild the dependency with the same plugin version, or add it as a direct dependency ([hidden Koin dependencies](#hidden-koin-dependencies-122)).
+
+### Which call sites are judged
+
+Every call site is judged against this compilation's graph, except two cases:
+
+| Call site | Judged here when |
+|---|---|
+| `koin.get()` / `koin.getScope(..).get()` on a `Koin` that comes from outside Koin's API: a function parameter, a `lateinit var`, a property with a custom getter or `by lazy`, a function of your own (`TestFixture().koin`, an overridden `getKoin()`) | never — the same shape holds your app's Koin or a test helper's, so its graph is unknown here |
+| `KoinComponent.get()` / `by inject()`, `koinInject()`, `koinViewModel()`, Android `viewModel()`, Ktor | unless every entry point here is a plain `koinApplication { }` (a test fixture, a preview) |
+
+Everything else is judged as before, including `get()` in a definition lambda, `koinApplication { }.koin`, a `val` initialized with `startKoin { }.koin`, `getKoin()` and `with(koin) { }`.
+
+A call site that isn't judged here and whose type nothing in this compilation defines is not an error. It is reported: one `KOIN-W009` per compilation counts them, as a compile-safety note shown with `userLogs`.
+
+```
+[Koin][KOIN-W009] 3 call site(s) not validated at compile time (first: get<Clock>()): their type is
+not defined in this compilation, and they resolve on a Koin instance whose modules it can't see.
+They are only checked at runtime.
+```
+
+Known limit: a judged call site is checked against every graph the compilation builds, merged. With two `koinApplication { }` blocks in one compilation, `a.koin.get<T>()` passes when only the other one provides `T`.
+
+### `activityViewModel()` and `parametersOf`
+
+`activityViewModel<T>()` returns the instance the activity created. When `T` has `@InjectedParam` and the call passes no `parametersOf(...)`:
+
+- a call site in the same module creates `T` with `parametersOf(...)` → nothing reported;
+- none does → `KOIN-W010` (shown with `userLogs`). The creator may be in another module; if nothing creates `T` first, this call creates it without parameters and fails at runtime.
+
+### Module functions that choose a module at runtime
+
+A module function can return one of several modules:
+
+```kotlin
+fun dispatchModule(local: Boolean) = if (local) loggedModule else topicModule
+startKoin { modules(dispatchModule(isLocal)) }
+```
+
+Compile safety sees the whole tree, not the runtime choice, so every branch counts as loaded. A definition no branch provides is still `KOIN-D001`/`KOIN-D002`. The choice itself is disclosed once per function an entry point loads (shown with `userLogs`):
+
+```
+[Koin][KOIN-W011] dispatchModule() loads one of loggedModule / topicModule at runtime (if/when).
+Compile safety checked them as if all were loaded: a definition not provided by all of them is not
+guaranteed at runtime.
+```
+
+Known limit: a binding only some branches provide passes. Branches that throw or return `null` (including the compiler's `else` of an exhaustive `when`) don't count. A function that returns a caller-supplied module (`overrides ?: module { }`), or has a branch the compiler can't read (a member call on an object, for example), makes the loaded set unknown: `KOIN-W003`, as for `modules(if (c) a else b)` written inline.
+
+## Warnings a default build shows (1.2.4)
+
+A default build shows the errors, the warnings that flag a runtime risk in your code, and a graph left unchecked:
+
+| Code | Runtime risk |
+|---|---|
+| `KOIN-W001` | A module nothing loads: its definitions are missing at runtime |
+| `KOIN-W008` | The graph of an entry point is not verified at all: rebuild the named module with this plugin version, or depend on it directly |
+| `KOIN-W016` | `@Scope` alone generates no definition (Koin KSP made it `scoped`) |
+| `KOIN-W017` | `@Scoped` with no scope generates no definition |
+| `KOIN-P001` | `@Property` with no `@PropertyValue` default fails unless `properties()` sets it |
+| `KOIN-M002` | `@Monitor` code is no longer traced: apply the Kotzilla Gradle plugin 3.1+, `monitorInstrumentation` on, to keep tracing it |
+
+The other warnings are compile-safety notes: they say what compile safety could not follow or
+verify, not what is wrong in your code. They show only with `koinCompiler { userLogs = true }`:
+`KOIN-W003`, `W006`, `W009`, `W010`, `W011`, `W012`, `W013`, `W014`, `W015`, and "compile-safety
+validation skipped" on a module with no entry point. Without `userLogs` they are reported at INFO, which Gradle shows with `--info`.
+With it they follow `logSeverity`.
+
+When a build fails on a Koin error, the notes are shown anyway, with or without `userLogs`: a
+`KOIN-W012` is often what explains a `KOIN-D001` on correct code. A failing build drops ordinary
+warnings, so they come out as strong warnings.
+
+When the build shows a `KOIN-W001` and notes were hidden, one line says so (a module loaded through an `includes()` or a `modules()` list compile safety could not read also looks unloaded):
+
+```
+w: [Koin] 2 compile-safety notes hidden: they may explain the KOIN-W001 above. Show them with koinCompiler { userLogs = true }.
+```
+
+Under `logSeverity = "info"`, the line also names Gradle's `--info`, since the notes then come out at INFO.
+
+## DSL shapes compile safety understands
+
+Compile safety recovers the module graph from your DSL code. Annotations are declarations, so the
+plugin reads them completely. The DSL is executable Kotlin, so the plugin follows a fixed set of
+shapes and says so, on the line, whenever it meets one it cannot follow (shown with `userLogs`). Every such warning names
+the shape it can follow instead, so you can choose: rewrite and get verification, or keep the shape
+and knowingly lose it.
+
+**Followed (verified):**
+
+| Shape | Example |
+|-------|---------|
+| Top-level or object-member module `val` | `val dataModule = module { ... }`, `object Modules { val data = module { } }` |
+| Module function, with or without parameters | `fun dataModule(): Module = module { ... }`, `fun pick(c: Boolean) = if (c) a else b` (both branches count, `KOIN-W011`) |
+| Private helper called with no receiver inside a module body | `private fun Module.beans() { single<Repo>() }`, then `module { beans() }` |
+| `includes(...)` inside one of the above, with the same kinds of argument | `module { includes(dataModule, featureModule()) }` |
+| `modules(...)` with module vals, module functions, `listOf(...)`, `+`, a local `val`, or a `@Module` class | `modules(appModule, listOf(a) + b)`, `modules(AppModule::class)`, `modules(AppModule().module())` |
+| Inline `module { }` passed straight to `modules()` or `includes()` | `modules(module { single<Config>() })` |
+
+**Not followed (disclosed on the line, nothing counted silently):**
+
+| Shape | Warning | Rewrite |
+|-------|---------|---------|
+| `includes()` inside an inline `module { }` or a public `fun Module.x()` helper | `KOIN-W012` | Declare the module as a top-level `val` and load that; when the module only includes others, pass them to `modules()` directly; or make the helper private |
+| A `modules()` or `includes()` argument the plugin cannot read: an `if`/`when`, a `var`, a parameter, a call on an object or interface | `KOIN-W003`, anchored at the operand it cannot read (a spread, a `+` or a `listOf()` around it is followed) | Pass module vals, module functions or `X::class` directly, or a `listOf(...)` / `+` of those. A parameter means the callers own the module set: start Koin where the modules are known to get verification |
+| An entry point in a module with no DSL definition of its own | `KOIN-W013` | None in 1.2.x: the DSL graph check only runs from a module that declares one (a later release runs it from any entry point) |
+| A private helper called on an explicit receiver, from outside a module body, or passed as a function reference | `KOIN-W014` | Call it with no receiver inside the `module { }` that should own its definitions |
+| A `module { }` stored anywhere else: `by lazy`, a lambda, a builder returning a list | `KOIN-W015` | Store it in a top-level `val`, or in a function returning `Module` (parameters are fine), and load that; when it only includes others, pass them directly |
+
+Every warning carries `file:line:column`. One warning per block: a wrapper `module { }` that is both untracked and holds an `includes()` gets `KOIN-W015` only. In a compilation that starts no Koin, `KOIN-W012` and `KOIN-W015` stay at INFO severity (Gradle shows them with `--info`) even with `userLogs`, never failing `allWarningsAsErrors`: the consequence they describe lands in the module that starts Koin.
+
+What is lost in each case is stated in the message: a dropped edge makes the included modules look
+unloaded (`KOIN-W001`) and the types they provide look missing (`KOIN-D001`); a definition with no module counts
+as loaded whatever the entry point loads; an unreadable argument makes that entry point unverified.
+`KOIN-W001` and `KOIN-W003` point at the module declaration and at the unreadable argument.
 
 ## External Types: `@Provided` and Whitelist
 
@@ -175,6 +301,7 @@ loading** — see [Runtime Module Loading (`loadKoinModules`)](#runtime-module-l
 Parameters of type `org.koin.core.scope.Scope` are injected with the scope receiver itself (not resolved via `scope.get<Scope>()`). Validation is automatically skipped.
 
 ```kotlin
+@Scope(SessionScope::class)
 @Scoped
 class ScopedService(val scope: Scope) {
     fun dynamicLookup() = scope.get<SomeDep>()  // Not validated at compile time
@@ -293,8 +420,8 @@ genuinely absent from the assembled graph:
 
 `@Provided` is the declaration of intent — *"this type arrives from outside the graph the compiler
 can see"* — the same mechanism used for platform types like `Context` (see
-[`@Provided`](#provided-annotation) above). Validation steps back, responsibility moves to you, and
-the graph is checked at runtime by Koin's `checkModules()`.
+[`@Provided`](#provided-annotation) above). Validation steps back and responsibility moves to you:
+the type must be there at runtime, or Koin fails at the first resolution.
 
 **Scope it as narrowly as possible.** Prefer parameter-level `@Provided` on the specific injection
 point; class-level disables validation for *every* usage of that type:
@@ -339,12 +466,12 @@ val b = koin.get<B>()              // resolves at runtime; must also resolve at 
 
 | Layer | What's checked | How |
 |-------|----------------|-----|
-| A3 (full graph) | `@Module`-discovered definitions only | Walks `@KoinApplication`-discovered + `@Configuration` modules |
+| A3 (full graph) | `@Module`-discovered definitions, this compilation's DSL definitions, and as **providers only** the DSL definitions of other Gradle modules that `modules(...)` / `includes()` reach | Walks `@KoinApplication`-discovered + `@Configuration` modules, then the `dsl_<defType>` hints of the loaded modules |
 | A4 (call sites) | A3 graph **+ cross-module DSL hints** | Phase 3.5 unions `dsl_single`/`dsl_factory`/… hints from dependency JARs |
 
-A3 doesn't reach DSL module properties (they are values, not classes — the typed entry doesn't know which DSL modules you'll pass at the call site). A4 does, via the `dsl_<defType>` hints emitted in Phase 2.5 by the source set that owns the DSL module. That's enough to make `koin.get<B>()` resolve cleanly across the source-set boundary in the example above.
+A dependency's DSL definition counts as a root provider when its kind cannot live in a scope block (`single`, `worker`), or when it is a `factory` whose hint says it was declared outside one (`root` marker, 1.2.3). A `factory` inside `scope { }`, `activityScope { }` or any other `ScopeDSL` block stays scoped; `scoped` never counts; `viewModel` is not counted yet. A hint built by a plugin older than 1.2.3 carries no marker, so its factories are not counted until the library is rebuilt.
 
-**What this does not cover**: dependencies *inside* a DSL module's own definitions are not reverse-checked against the typed entry's annotation graph at A3 time. Those are still validated locally in the source set that declares the DSL module (Phase 3.1 / A4).
+**What this does not cover**: the requirements *inside* those dependency DSL definitions are not checked against the typed entry's graph (a missing dependency of a library's `single<Service>()` is not reported there). They are validated in the source set that declares the DSL module (Phase 3.1 / A4), which a later release extends to typed entry points.
 
 ## Generic DSL Types
 
@@ -389,10 +516,84 @@ Runtime Koin matches on (raw class + qualifier), and the compile-safety validato
 ```kotlin
 koinCompiler {
     compileSafety = true   // Enable/disable compile-time safety checks (default: true)
+    aiAssist = true        // One hint per compilation pointing to the Kotzilla MCP when a Koin diagnostic fires (default: true)
 }
 ```
 
 Safety checks are gated by `KoinPluginLogger.compileSafetyEnabled`, controlled by the `compileSafety` Gradle option.
+
+`aiAssist` appends a single line (once per Kotlin compilation, not per error — a multi-module or
+multi-target build can show it more than once) when a `KOIN-…` error or warning is shown (a
+compile-safety note hidden without `userLogs` does not count),
+pointing to the [Kotzilla MCP Server](https://doc.kotzilla.io/docs/fixIssues/koinMcp), which
+classifies Koin errors and walks an AI coding assistant through the fix. Set it to `false` to
+suppress the line; it never changes which diagnostics fire.
+
+### Strict safety (incremental compilation bypass)
+
+**Auto-enabled by default** on modules that contain `startKoin`, `koinApplication`, or `@KoinApplication` (the sources the module's compile task compiles, `src/<set>/java` and AGP 9's built-in Kotlin included; in KMP, the target's own source sets, not `commonMain`). The Gradle plugin scans the compilation's source files when the compile task checks whether it is up to date (never at configuration time, so the configuration cache survives source edits), detects the aggregator, and emits a one-line lifecycle log so the decision is visible.
+
+**An explicit value wins (1.2.2).** `strictSafety = true` forces it on everywhere. `strictSafety = false` turns it off, even on a detected aggregator, with a warning: incremental builds may then miss graph changes, while clean and CI builds still validate. A common setup keeps local builds incremental and enforces it on CI:
+
+```kotlin
+koinCompiler {
+    strictSafety = providers.environmentVariable("CI").isPresent
+}
+```
+
+`strictSafetyForceOff` is deprecated: from 1.1.0 to 1.2.1, a plain `strictSafety = false` was ignored once an entry point was detected, and this flag was needed to really turn it off.
+
+**Why**: full-graph safety only runs in the aggregator's `compileKotlin`, and Kotlin's IC — today, in K2 with the Build Tools API path that AGP uses — doesn't give the aggregator a reason to re-run when the graph actually changed. Two places where IC's tracking is too coarse for a DI graph:
+
+- **DSL definitions sit inside `module { … }` lambda bodies.** Lambda bodies aren't part of any declaration's ABI, and IC tracks per-declaration changes. So `single<X>() bind I::class` going away produces no signal the aggregator can see — its references to the module class are still valid, IC marks the task UP-TO-DATE, the removed binding goes unverified.
+
+- **`@ComponentScan` works by package, not by source reference.** Adding `@Singleton class NewService` to a scanned package creates a file nothing in the aggregator's source mentions. IC needs a source-level edge to invalidate downstream consumers, and there isn't one — the aggregator never re-scans, never sees the new class.
+
+We already record file-pair links via `ExpectActualTracker` to plug some of this (same primitive Metro uses for its `@BindingContainer` case), but those links only fire when both files participate in a build, and they don't cover newly-introduced files that nothing pointed to before. Forcing the aggregator to re-run is the smallest correct behavior we can produce on top of what K2 IC tells us today — a workaround framed against IC limitations, not a permanent design statement. If K2's IC tracking later grows package-scope edges or surfaces lambda-body changes through a different signal, this auto-enable becomes redundant and we can revisit.
+
+**Cost**: the aggregator's `compileKotlin` task runs every build, which in practice recompiles that whole module every build. On a thin app shell that's seconds; on a large app module it's significant (GH #120). Library and feature modules stay fully incremental. It is also not a full guarantee: when the module list lives in a file other than the entry point, Kotlin IC may still skip the check (GH #117). A dedicated validation task that re-checks the graph without recompiling is planned for 1.3.
+
+| Aggregator style | Detected via |
+|---|---|
+| DSL (`startKoin { modules(...) }`, `koinApplication { … }`) | `startKoin` / `koinApplication` string in source |
+| Annotation (`@KoinApplication`) | `@KoinApplication` string in source |
+
+Not detected: Ktor `install(Koin) { }`, Compose `KoinApplication(configuration = koinConfiguration { })` and `withConfiguration` entry points, which the compiler does treat as authoritative. Set `strictSafety = true` explicitly on those modules.
+
+Has no effect when `compileSafety = false`. See: https://github.com/InsertKoinIO/koin-compiler-plugin/issues/32
+
+### Hidden Koin dependencies (1.2.2)
+
+**The rule: the module that starts Koin depends directly on every module that contributes definitions.** Compile safety validates the graph from what the entry module's compilation can see, which is its compile classpath. A module reached only through an `implementation` dependency of a dependency is on the runtime classpath, not the compile one: its definitions are known only indirectly, through the modules in between, and problems in them can go unreported. Metro sets the same rule for its graphs.
+
+The check is opt-in in 1.2.2. Once enabled, after each JVM and Android Kotlin compile, a `check<Target><Compilation>KoinHiddenDependencies` task compares the compile and runtime dependency graphs and looks for Koin hints in the modules that are only on the runtime classpath (projects, jars and AARs). It reports when the compilation starts Koin: its sources, shared KMP source sets included, contain `startKoin`, `koinApplication` or `@KoinApplication`. Test compilations are checked too.
+
+```
+[Koin] :app (debug) starts Koin, but these modules contribute to its Koin graph without being on its compile classpath, so compile safety can't fully check them.
+  - project(":core:database")  (via project :app -> project :core:data -> project :core:database)
+  Put each on this compilation's compile classpath: a direct implementation dependency (not runtimeOnly), or api(...) on the way.
+  hiddenDependencyCheck = "error" in koinCompiler { } fails the build instead; "none" turns this off.
+```
+
+```kotlin
+koinCompiler {
+    hiddenDependencyCheck = "warning" // opt-in; "error" fails the build, "none" (default) leaves it off
+}
+```
+
+The warning repeats on every build until the dependency is declared. The report is also written to `build/reports/koin/<compilation>/hidden-dependencies.txt` (`<target>/<compilation>` in KMP projects), empty when the check passes. Native, JS and wasm compilations are not checked: KLIB compilations already see their transitive dependencies. Local jars added with `files(...)` or `fileTree(...)` are not checked either: they have no module identity to compare. Off when `compileSafety = false`; any other value than `warning`, `error` or `none` fails the build.
+
+Not detected, so not checked: an entry point the source scan doesn't see, such as Ktor `install(Koin) { }`, Compose `KoinApplication(configuration = koinConfiguration { })`, or a helper in another module that calls `startKoin` for you.
+
+Why opt-in: the check resolves each compilation's compile and runtime classpaths while Gradle plans the build. Without the configuration cache, AGP reports that as "Configuration '…' was resolved during configuration time", and `android.dependencyResolutionAtConfigurationTime.disallow=true` fails the build. A bare `compileKotlin` also needs every module's runtime classpath to resolve, and builds the runtime jars of runtime-only modules (an `assemble` or test run builds them anyway). On a 15-module Android app, a build with no change takes 0.2 to 0.8 s longer. A later version is meant to remove the configuration-time resolution and turn the check on by default. Enable it on the module that starts Koin, or on CI:
+
+```kotlin
+koinCompiler {
+    hiddenDependencyCheck = providers.environmentVariable("CI").map { "error" }.orElse("none")
+}
+```
+
+The mechanism is adapted from Metro's hidden-dependency check (Apache 2.0).
 
 ---
 
@@ -440,9 +641,6 @@ IR Phase 3.5: validatePendingCallSites()
 
 IR Phase 3.6: validateCallSiteHintsFromDependencies()
   └── Discover and validate call-site hints from dependency modules
-
-IR Phase 4: KoinMonitorTransformer
-  └── Process @Monitor annotations
 ```
 
 ## Key Components
@@ -570,7 +768,7 @@ sealed class Definition {
 ```
 
 - **DslDef** — collected during Phase 2 (`KoinDSLTransformer`) when DSL calls like `single<T>()` or `factory<T>()` are transformed. Participates in A3 (Phase 3/3.1) and A4 (Phase 3.5) validation as both provider and consumer.
-- **ExternalFunctionDef** — provider-only definition discovered from cross-module function hints. Represents a tagged top-level function (`@Singleton fun provide...()`) from another Gradle module. Only contributes to the provided types set; its own requirements were validated in its source module.
+- **ExternalFunctionDef** — provider-only: a tagged top-level function (`@Singleton fun provide...()`) that another module's `module()` registers, read from that module's hints. Only contributes to the provided types set. An orphan function a `@ComponentScan` reaches in another Gradle module is a `TopLevelFunctionDef` instead (since 1.2.4): the scanning module registers it and reads its requirements off the function.
 
 ## `@Configuration` Label Discovery (module discovery, not a validation pass)
 
@@ -595,6 +793,14 @@ if (KoinPluginLogger.compileSafetyEnabled && moduleClasses.isNotEmpty() && annot
 `validateFullGraph()` collects ALL definitions from ALL modules via `annotationProcessor.getDefinitionsForModule()`, includes DSL definitions (`DslDef`) passed from Phase 2, and runs `BindingRegistry.validateModule()` on the union.
 
 The `annotationProcessor` reference is passed from `KoinIrExtension` (Phase 1 → Phase 3).
+
+## Hints on KLIB targets (Native, wasm, JS)
+
+Most hints (`componentscan_*`, `dsl_*`, `injectedparams_*`, `callsite`, `funcreqs_*`) are built in IR and registered with `registerFunctionAsMetadataVisible`. KLIB metadata only carries such a declaration for the `FirFile` that contains it, and only files of the FIR output are serialized (KT-79565, Kotlin 2.4.20; before that, only when another FIR-output file shared the hints package). A synthetic hint file is never in the FIR output, so those hints were silently dropped from KLIBs (#105, #106, #113).
+
+On non-JVM platforms, `KoinModuleFirGenerator` declares a private `org.koin.plugin.hints.koin_hints_anchor()` in a generated file (`KoinHintsAnchor.kt`), in the compilation's root session only. `addHintFunctions` (`ir/HintFiles.kt`) attaches every IR-built hint to that file. On JVM there is no anchor: each batch keeps its own synthetic file, compiled to its own class and regenerated wholesale, so incremental compilation never leaves a removed hint behind.
+
+Regression check: `playground-apps/app-kmp-klib-hints` (`./verify.sh <plugin version> <kotlin versions…>`).
 
 ## Cross-module DSL hint discovery
 
@@ -660,13 +866,45 @@ Each diagnostic test has `.fir.txt` (FIR golden file) and `.errors.txt` (error m
 | C2 | Cross-module function hint metadata (qualifier, scope, bindings) | Done |
 | D | `@Property`/`@PropertyValue` matching | Done |
 
+**Phase B — supported DSL forms at a glance:**
+
+| DSL form | Requirement validation | Notes |
+|----------|------------------------|-------|
+| `single<T>()`, `factory<T>()`, `viewModel<T>()`, `worker<T>()`, `scoped<T>()` (primary-constructor form) | Full — structured requirement graph | Standard shape, covered since Phase B |
+| `create(::T)` inside `scope { }` / `scoped { }` | Full — the referenced function/constructor's own parameters are structured requirements | |
+| `singleOf(::T)`, `factoryOf(::T)`, `scopedOf(::T)`, `viewModelOf(::T)` (`org.koin.core.module.dsl`) | Full — same function-reference shape as `create(::T)` | Supports `named()`/`named<T>()` qualifiers |
+| Hand-written lambda body other than `create(::T)` (e.g. `single<T> { someExpression }`) | Partial — provider type and `.bind<Interface>()`/`binds(...)` targets tracked, but no structured requirement edges | See opaque-lambda note below |
+
 **Phase B notes:** DSL definitions (`single<T>()`, `factory<T>()`, etc.) are collected as `DslDef` during Phase 2 and participate in the safety graph. Phase 3.1 validates their constructor parameters when no `startKoin<T>()` / `@KoinApplication` is present. Phase 2.5 generates DSL definition hints (`dsl_single`, `dsl_factory`, etc.) for cross-module discovery.
+
+**Phase B — Koin's own constructor-shorthand DSL is requirement-validated too:** `singleOf`/
+`factoryOf`/`scopedOf`/`viewModelOf` (`org.koin.core.module.dsl`) resolve to one
+function reference regardless of arity — the same shape `create(::T)` already resolves — so
+their requirements ARE derived from the referenced constructor/function's own parameters (see
+`KoinDSLTransformer.collectConstructorShorthandDef`), exactly like `single<T>()`/`create(::T)`.
+
+**Phase B — the one remaining opaque shape: a hand-written DSL lambda body other than
+`create(::T)`** (e.g. `single<T> { someExpression }`). The plugin never introspects or regenerates
+free-form lambda code, so it does not derive a structured requirement list for it — the provided
+type and any `.bind<Interface>()`/`binds(...)` targets are still fully tracked, but this
+definition contributes no edges to the requirement graph. This has one real, narrow consequence: a
+circular dependency running *through* such a definition (KOIN-D004) goes undetected, since cycle
+detection needs the structured graph. It does **not** mean the lambda's dependencies go unchecked:
+a literal `get<X>()`/`inject<X>()`/`getOrNull<X>()` call written inside it is still an ordinary
+Koin resolution call, tracked exactly like `by inject()` or `koinViewModel()` anywhere else in the
+codebase (Phase A4) — a genuinely missing dependency behind it is a hard `KOIN-D001`/`D002`/`D003`,
+not a silent gap. (`GeneratedResolutionCallRegistry` is what keeps this from also flagging the
+plugin's *own* generated `get()` calls inside annotation-derived/`single<T>()`-derived bodies as
+redundant call sites — see `KoinArgumentGenerator`/`KoinDSLTransformer.collectCallSiteIfResolutionFunction`.)
+If you need full structural validation *including* cycle detection, use `single<T>()`/`factory<T>()`/
+`create(::T)`/`singleOf(::T)` (optionally chained with `.bind<Interface>()`) instead of a
+hand-written lambda body.
 
 **Phase A4 notes:** Call sites are collected during Phase 2 and validated in Phase 3.5. Unresolved call sites in feature modules generate `callsite(required: T)` hint functions for deferred validation by the app module in Phase 3.6.
 
 ### Phase C: Known Limitations
 
-Cross-module **class** definitions have full metadata (annotations are available from JAR metadata). Cross-module **top-level function** definitions use `ExternalFunctionDef` with metadata encoded in hint function parameters (C2):
+Cross-module **class** definitions have full metadata (annotations are available from JAR metadata). A scanned cross-module **top-level function** is resolved through its hint's `funcref_` parameter and read like a local one (since 1.2.4); its qualifier comes from the hint, since a custom `@Qualifier` doesn't survive in metadata. Function providers read from another module's hints (`ExternalFunctionDef`) carry their metadata in hint parameters (C2):
 
 | Metadata | Encoding | Status |
 |----------|----------|--------|
@@ -674,4 +912,4 @@ Cross-module **class** definitions have full metadata (annotations are available
 | `@Scope(MyScope::class)` | `scope` hint parameter | Done |
 | Bindings (supertypes) | `binding0`, `binding1`, ... hint params | Done |
 
-**Remaining limitation:** Package filtering for function hints is based on the **return type's package**, not the function's own package. If `@Singleton fun provideRepo(): Repository` is in package `infra` but `Repository` is in package `domain`, the `@ComponentScan` must match `domain`.
+A scanned function is matched on its **own package**, like a local one: `@ComponentScan("infra")` finds `@Singleton fun provideRepo(): domain.Repository` declared in `infra`.

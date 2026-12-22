@@ -266,7 +266,7 @@ class DefinitionCallBuilder(
             return null
         }
 
-        val qualifier = qualifierExtractor.extractFromDeclaration(targetFunction)
+        val qualifier = definition.qualifier ?: qualifierExtractor.extractFromDeclaration(targetFunction)
 
         val definitionCall = builder.irCall(koinFunction.symbol).apply {
             setExtensionReceiverArgument(builder.irGet(moduleReceiver))
@@ -471,7 +471,7 @@ class DefinitionCallBuilder(
             return null
         }
 
-        val qualifier = qualifierExtractor.extractFromDeclaration(targetFunction)
+        val qualifier = definition.qualifier ?: qualifierExtractor.extractFromDeclaration(targetFunction)
 
         val definitionCall = builder.irCall(scopedFunction.symbol).apply {
             setExtensionReceiverArgument(builder.irGet(scopeDslReceiver))

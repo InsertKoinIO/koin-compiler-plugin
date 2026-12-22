@@ -1,0 +1,5 @@
+- [Koin][KOIN-W011] clockModule() loads one of localModule / remoteModule at runtime (if/when). Compile safety checked them as if all were loaded: a definition not provided by all of them is not guaranteed at runtime.
+test.kt:47:1 [Koin][KOIN-W016] testpkg.SessionCache has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
+test.kt:50:1 [Koin][KOIN-W017] testpkg.OrphanCache is @Scoped but has no scope, so no definition is generated and resolving it fails at runtime.
+test.kt:54:5 [Koin][KOIN-W015] This module { } is not tracked by compile safety: its definitions are assumed loaded by every entry point of this compilation and are never reported as unloaded (KOIN-W001).
+test.kt:67:21 [Koin][KOIN-W010] activityViewModel<MyViewModel>() has no parametersOf(...) and no call site in this module creates testpkg.MyViewModel with parametersOf(...). Fine if the activity creates it first; otherwise it is created here without its @InjectedParam values and fails at runtime.

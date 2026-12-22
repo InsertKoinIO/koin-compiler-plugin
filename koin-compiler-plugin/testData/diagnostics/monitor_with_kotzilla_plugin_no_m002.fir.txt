@@ -1,0 +1,13 @@
+FILE: test.kt
+    package testpkg
+
+    @R|org/koin/core/annotation/Monitor|() public final class MonitoredService : R|kotlin/Any| {
+        public constructor(): R|testpkg/MonitoredService| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final fun work(): R|kotlin/String| {
+            ^work String(work)
+        }
+
+    }

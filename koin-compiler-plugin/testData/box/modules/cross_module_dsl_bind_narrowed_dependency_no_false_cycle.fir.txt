@@ -1,0 +1,51 @@
+Module: core
+FILE: blobstore.kt
+    package com.example.blobstore
+
+    public abstract interface BlobStore : R|kotlin/Any| {
+    }
+    public final class DiskBlobStore : R|com/example/blobstore/BlobStore| {
+        public constructor(): R|com/example/blobstore/DiskBlobStore| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class MeteredBlobStore : R|com/example/blobstore/BlobStore| {
+        public constructor(delegate: R|com/example/blobstore/BlobStore|): R|com/example/blobstore/MeteredBlobStore| {
+            super<R|kotlin/Any|>()
+        }
+
+        private final val delegate: R|com/example/blobstore/BlobStore| = R|<local>/delegate|
+            private get(): R|com/example/blobstore/BlobStore|
+
+    }
+    public final fun blobStoreModule(): R|org/koin/core/module/Module| {
+        ^blobStoreModule R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|com/example/blobstore/DiskBlobStore|>()
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|com/example/blobstore/MeteredBlobStore|>(<L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|com/example/blobstore/MeteredBlobStore| <inline=NoInline>  {
+                ^ R|com/example/blobstore/MeteredBlobStore.MeteredBlobStore|(this@R|special/anonymous|.R|org/koin/core/scope/Scope.get|<R|com/example/blobstore/DiskBlobStore|>())
+            }
+            ).R|org/koin/dsl/bind|<R|com/example/blobstore/BlobStore|>(<getClass>(Q|com/example/blobstore/BlobStore|))
+        }
+        )
+    }
+Module: app
+FILE: test.kt
+    public final class Marker : R|kotlin/Any| {
+        public constructor(): R|Marker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(vararg(R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+                this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|Marker|>()
+            }
+            ), R|com/example/blobstore/blobStoreModule|()))
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        R|<local>/koin|.R|org/koin/core/Koin.get|<R|com/example/blobstore/BlobStore|>()
+        R|<local>/koin|.R|org/koin/core/Koin.get|<R|Marker|>()
+        ^box String(OK)
+    }

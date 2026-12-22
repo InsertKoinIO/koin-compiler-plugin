@@ -1,0 +1,3 @@
+[Koin][KOIN-D004] Circular dependency detected:
+  feature.SystemClock → feature.Ticker → feature.SystemClock
+  Break with Lazy<T> injection or refactor to remove the cycle.

@@ -1,0 +1,47 @@
+Module: feature
+FILE: Feature.kt
+    package feature
+
+    public final class FeatureVM : R|kotlin/Any| {
+        public constructor(): R|feature/FeatureVM| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final val featureModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/factory|<R|feature/FeatureVM|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final class FeatureScreen : R|org/koin/core/component/KoinComponent| {
+        public constructor(): R|feature/FeatureScreen| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val vm: R|feature/FeatureVM|by this@R|feature/FeatureScreen|.R|org/koin/core/component/inject|<R|feature/FeatureVM|>()
+            public get(): R|feature/FeatureVM| {
+                ^ this@R|feature/FeatureScreen|.D|feature/FeatureScreen.vm|.R|kotlin/getValue|<R|feature/FeatureVM|>(this@R|feature/FeatureScreen|, ::R|feature/FeatureScreen.vm|)
+            }
+
+    }
+Module: app
+FILE: App.kt
+    package app
+
+    public final class AppThing : R|kotlin/Any| {
+        public constructor(): R|app/AppThing| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final val appModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|app/AppThing|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/core/context/startKoin|(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|app/appModule|)
+        }
+        )
+    }

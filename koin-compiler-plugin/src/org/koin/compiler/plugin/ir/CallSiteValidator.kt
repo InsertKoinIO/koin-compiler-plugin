@@ -2,19 +2,12 @@ package org.koin.compiler.plugin.ir
 
 import org.jetbrains.kotlin.DeprecatedForRemovalCompilerApi
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
-import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
-import org.jetbrains.kotlin.descriptors.Modality
-import org.jetbrains.kotlin.descriptors.impl.EmptyPackageFragmentDescriptor
 import org.jetbrains.kotlin.fir.backend.FirMetadataSource
-import org.jetbrains.kotlin.fir.builder.buildPackageDirective
-import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
-import org.jetbrains.kotlin.fir.declarations.builder.buildFile
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.declarations.*
-import org.jetbrains.kotlin.ir.declarations.impl.IrFileImpl
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
-import org.jetbrains.kotlin.ir.symbols.impl.IrSimpleFunctionSymbolImpl
 import org.jetbrains.kotlin.ir.symbols.impl.IrValueParameterSymbolImpl
+import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classFqName
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.util.*
@@ -25,8 +18,22 @@ import org.koin.compiler.plugin.KoinPluginConstants
 import org.koin.compiler.plugin.KoinPluginLogger
 import org.koin.compiler.plugin.ProvidedTypeRegistry
 import org.koin.compiler.plugin.fir.KoinModuleFirGenerator
-import kotlin.io.path.Path
-import kotlin.io.path.absolutePathString
+
+/** FqNames a definition provides — its own type plus every explicit binding. */
+private fun Definition.providedTypeNames(): List<String> = buildList {
+    returnTypeClass.fqNameWhenAvailable?.asString()?.let { add(it) }
+    for (binding in bindings) {
+        binding.fqNameWhenAvailable?.asString()?.let { add(it) }
+    }
+}
+
+// Root providers for a typed entry point: kinds a `scope { }` block cannot hold, plus a factory whose
+// hint says it was declared outside one (#143). viewModel waits for harness coverage; scoped never.
+private val ROOT_SCOPE_ONLY_TYPES = setOf(DefinitionType.SINGLE, DefinitionType.WORKER)
+private val ROOT_WHEN_DECLARED_SO_TYPES = setOf(DefinitionType.FACTORY)
+
+private fun Definition.DslDef.isRootProvider(): Boolean =
+    definitionType in ROOT_SCOPE_ONLY_TYPES || (definitionType in ROOT_WHEN_DECLARED_SO_TYPES && declaredAtRoot == true)
 
 @OptIn(DeprecatedForRemovalCompilerApi::class)
 class CallSiteValidator(private val context: IrPluginContext) {
@@ -35,19 +42,41 @@ class CallSiteValidator(private val context: IrPluginContext) {
      * Types that ONLY an unreachable DSL module provides, published by the DSL-graph pass
      * (Phase 3.1) for the call-site pass (Phase 3.5) that runs after it.
      *
-     * Constructor-dependency validation resolves against the reachable provider set, but call-site
-     * validation used to build its universe from every definition DECLARED in the compilation. So a
-     * `get<T>()` / `inject<T>()` resolved against a module nobody loads, and the two passes
-     * contradicted each other in one compile: KOIN-W001 reporting the module unreachable, and the
-     * call site reporting OK. Build green, crash at runtime.
+     * Without this, call-site validation built its universe from every definition DECLARED in the
+     * compilation, so `get<T>()` could resolve against a module nobody loads — KOIN-W001 says
+     * unreachable, the call site says OK, build green, crash at runtime.
      *
      * Only types with NO reachable provider land here, so subtracting them can never hide a type
-     * something else supplies. The set stays empty whenever reachability is unknown — a leaf module
-     * with no entry point, or a compile where the DSL-graph pass does not run — which keeps those
-     * compiles exactly as permissive as before. That matters: over-eager call-site errors in leaves
-     * are the false-positive class this whole reshape set out to remove.
+     * something else supplies. Stays empty whenever reachability is unknown (leaf module, no entry
+     * point), keeping those compiles exactly as permissive as before.
      */
     private var unreachableOnlyTypes: Set<String> = emptySet()
+
+    /** The module whose partial edge set made the loaded set unknown, for KOIN-W003's label. */
+    private var incompleteModuleReached: String? = null
+
+    /** The module whose includes() first reached each non-root loaded module, for KOIN-D001's "loaded by:". */
+    private val includedBy = mutableMapOf<String, String>()
+
+    /** Set by [validateDslDefinitionGraph] on KOIN-W003; makes [validatePendingCallSites] defer instead of hard KOIN-D002. */
+    private var topologyUnverifiable: Boolean = false
+
+    /** Build one value parameter, parented to [function]. Shared boilerplate for synthetic hint functions. */
+    private fun newValueParameter(function: IrSimpleFunction, name: Name, type: IrType): IrValueParameter =
+        context.irFactory.createValueParameter(
+            startOffset = UNDEFINED_OFFSET,
+            endOffset = UNDEFINED_OFFSET,
+            origin = IrDeclarationOrigin.DEFINED,
+            name = name,
+            type = type,
+            isAssignable = false,
+            symbol = IrValueParameterSymbolImpl(),
+            kind = IrParameterKind.Regular,
+            varargElementType = null,
+            isCrossinline = false,
+            isNoinline = false,
+            isHidden = false
+        ).also { it.parent = function }
 
     /**
      * A4: Validate pending call-site resolutions against the assembled graph.
@@ -70,8 +99,21 @@ class CallSiteValidator(private val context: IrPluginContext) {
         // CompileSafetyValidator's class doc). Defaults to true so existing callers/tests that
         // don't pass it keep today's behavior.
         hasKoinEntryPoint: Boolean = true,
+        globalContextBuiltHere: Boolean = true,
     ) {
         val hasFullGraph = assembledGraphTypes.isNotEmpty()
+
+        // #58: a call site whose Koin doesn't come from a graph this compilation builds is never
+        // judged here. Those that would have been KOIN-D002 are disclosed by one KOIN-W009 instead.
+        // Known limit: a judged call site is still checked against every graph of the compilation.
+        fun judgedHere(callSite: PendingCallSiteValidation) = !hasKoinEntryPoint || when (callSite.receiver) {
+            CallSiteReceiver.GRAPH_BOUND -> true
+            CallSiteReceiver.GLOBAL -> globalContextBuiltHere
+            CallSiteReceiver.FOREIGN -> false
+        }
+        val notValidatedHere = mutableListOf<PendingCallSiteValidation>()
+        // #121: an activity-scoped ViewModel is only reused if some call site created it with parametersOf.
+        val createdWithParameters = callSites.filter { it.hasParametersLambda }.mapTo(mutableSetOf()) { it.targetFqName }
 
         // Discover DSL definitions from dependency hints (cross-module DSL discovery).
         // Always merge: A3's assembled graph only contains @Module classes' definitions, not
@@ -85,17 +127,11 @@ class CallSiteValidator(private val context: IrPluginContext) {
             addAll(assembledGraphTypes)
             addAll(dslHintTypes)
             // Add DSL definition types + bindings
-            for (def in dslDefinitions) {
-                def.returnTypeClass.fqNameWhenAvailable?.asString()?.let { add(it) }
-                for (b in def.bindings) { b.fqNameWhenAvailable?.asString()?.let { add(it) } }
-            }
+            for (def in dslDefinitions) addAll(def.providedTypeNames())
             // When no startKoin/koinConfiguration in this compilation unit,
             // fall back to annotation definitions as known types
             if (!hasFullGraph && annotationProcessor != null) {
-                for (def in annotationProcessor.getAllKnownDefinitions()) {
-                    def.returnTypeClass.fqNameWhenAvailable?.asString()?.let { add(it) }
-                    for (b in def.bindings) { b.fqNameWhenAvailable?.asString()?.let { add(it) } }
-                }
+                for (def in annotationProcessor.getAllKnownDefinitions()) addAll(def.providedTypeNames())
             }
             // Declared is not the same as loaded. Drop the types only an UNREACHABLE module provides
             // (see [unreachableOnlyTypes]) — otherwise a `get<T>()` resolves against a module that
@@ -127,10 +163,12 @@ class CallSiteValidator(private val context: IrPluginContext) {
                 continue
             }
 
+            val judged = judgedHere(callSite)
+
             // Check assembled graph + DSL definitions + DSL hints
             if (callSite.targetFqName in allKnownTypes) {
                 KoinPluginLogger.debug { "A4: OK ${callSite.callFunctionName}<${callSite.targetFqName}>() — found in graph" }
-                if (injectedParamHints != null) validateInjectedParamShapeAtCallSite(callSite, injectedParamHints)
+                if (injectedParamHints != null) validateInjectedParamShapeAtCallSite(callSite, injectedParamHints, createdWithParameters)
                 continue
             }
 
@@ -142,24 +180,35 @@ class CallSiteValidator(private val context: IrPluginContext) {
                 }
                 if (hasAnnotation) {
                     KoinPluginLogger.debug { "A4: OK ${callSite.callFunctionName}<${callSite.targetFqName}>() — has definition annotation" }
-                    if (injectedParamHints != null) validateInjectedParamShapeAtCallSite(callSite, injectedParamHints)
+                    if (injectedParamHints != null) validateInjectedParamShapeAtCallSite(callSite, injectedParamHints, createdWithParameters)
                     continue
                 }
             }
 
             // Not resolved locally
-            if (!hasFullGraph) {
+            if (!hasFullGraph || topologyUnverifiable || !judged) {
                 // Defer external types (from dependency JARs) — they may be defined in a downstream
                 // module. Also defer when this compilation has no Koin entry point at all: a leaf
                 // has no assembled graph to judge a local type against either, so treat it the same
                 // as external (generation only — see CompileSafetyValidator's class doc). Only a
                 // local type in a compilation that DOES own an entry point (dynamic modules, an
                 // incomplete graph, etc.) still errors immediately below.
+                // A local class / anonymous object is never deferred: no other module can provide it,
+                // and it can't be written into a hint (#101) — KOIN-D002 right here instead.
                 val isExternalType = callSite.targetClass.origin == IrDeclarationOrigin.IR_EXTERNAL_DECLARATION_STUB
-                if (isExternalType || dslDefinitions.isEmpty() || !hasKoinEntryPoint) {
+                val isNameable = callSite.targetClass.isNameableCrossModule()
+                val isDeferrable = isNameable && (!hasFullGraph || topologyUnverifiable) &&
+                    (isExternalType || dslDefinitions.isEmpty() || !hasKoinEntryPoint || topologyUnverifiable)
+                if (isDeferrable) {
                     unresolvedCallSites.add(callSite)
-                    if (injectedParamHints != null) validateInjectedParamShapeAtCallSite(callSite, injectedParamHints)
-                    KoinPluginLogger.debug { "A4: Deferred ${callSite.callFunctionName}<${callSite.targetFqName}>() — will generate call-site hint (external=$isExternalType, hasEntryPoint=$hasKoinEntryPoint)" }
+                    if (injectedParamHints != null) validateInjectedParamShapeAtCallSite(callSite, injectedParamHints, createdWithParameters)
+                    KoinPluginLogger.debug { "A4: Deferred ${callSite.callFunctionName}<${callSite.targetFqName}>() — will generate call-site hint (external=$isExternalType, hasEntryPoint=$hasKoinEntryPoint, topologyUnverifiable=$topologyUnverifiable)" }
+                    continue
+                }
+                if (isNameable && !judged) {
+                    notValidatedHere.add(callSite)
+                    if (injectedParamHints != null) validateInjectedParamShapeAtCallSite(callSite, injectedParamHints, createdWithParameters)
+                    KoinPluginLogger.debug { "A4: Not validated ${callSite.callFunctionName}<${callSite.targetFqName}>() — receiver ${callSite.receiver}, graph not visible here" }
                     continue
                 }
             }
@@ -173,6 +222,17 @@ class CallSiteValidator(private val context: IrPluginContext) {
                     callFn = callSite.callFunctionName,
                 ),
                 callSite.filePath, callSite.line, callSite.column
+            )
+        }
+
+        val untraced = notValidatedHere.distinctBy { Triple(it.filePath, it.line, it.column) }
+        untraced.firstOrNull()?.let { first ->
+            KoinPluginLogger.report(
+                KoinDiagnostic.UntracedCallSites(
+                    count = untraced.size,
+                    first = "${first.callFunctionName}<${first.targetFqName.substringAfterLast('.')}>()",
+                ),
+                first.filePath, first.line, first.column
             )
         }
 
@@ -192,7 +252,6 @@ class CallSiteValidator(private val context: IrPluginContext) {
         moduleFragment: IrModuleFragment,
         unresolvedCallSites: List<PendingCallSiteValidation>
     ) {
-        val hintsPackage = KoinModuleFirGenerator.HINTS_PACKAGE
         val hintName = Name.identifier(KoinPluginConstants.CALLSITE_HINT_NAME)
 
         // Get FIR module data from current module (not from target class which may be external)
@@ -215,62 +274,20 @@ class CallSiteValidator(private val context: IrPluginContext) {
             val targetClass = callSite.targetClass
 
             // Build the IR function
-            val function = context.irFactory.createSimpleFunction(
-                startOffset = UNDEFINED_OFFSET,
-                endOffset = UNDEFINED_OFFSET,
-                origin = IrDeclarationOrigin.DEFINED,
+            val function = context.irFactory.createKoinHintFunction(
                 name = hintName,
-                visibility = DescriptorVisibilities.PUBLIC,
-                isInline = false,
-                isExpect = false,
                 returnType = context.irBuiltIns.unitType,
-                modality = Modality.FINAL,
-                symbol = IrSimpleFunctionSymbolImpl(),
-                isTailrec = false,
-                isSuspend = false,
-                isOperator = false,
-                isInfix = false,
-                isExternal = false,
-                containerSource = null,
-                isFakeOverride = false
             )
 
             // Add parameter with the required type (erased to raw form for generics — see #18)
-            val requiredParam = context.irFactory.createValueParameter(
-                startOffset = UNDEFINED_OFFSET,
-                endOffset = UNDEFINED_OFFSET,
-                origin = IrDeclarationOrigin.DEFINED,
-                name = Name.identifier("required"),
-                type = targetClass.hintParameterType(context),
-                isAssignable = false,
-                symbol = IrValueParameterSymbolImpl(),
-                kind = IrParameterKind.Regular,
-                varargElementType = null,
-                isCrossinline = false,
-                isNoinline = false,
-                isHidden = false
-            )
-            requiredParam.parent = function
+            val requiredParam = newValueParameter(function, Name.identifier("required"), targetClass.hintParameterType(context))
 
             // Carry enough for a clear KOIN-D003 at the consumer (this call site is in a dependency
             // module, so the app can't see its IR expression — only this hint). Encoded as Unit-typed
             // marker params, name-encoded like the DSL module / qualifier markers:
             //   fn_<callFunctionName>       — the resolver (e.g. koinViewModel) → "resolved by: koinViewModel<T>()"
             //   mod_<sanitized-moduleId>    — the dependency's Gradle module id (:feature:home), when known
-            fun marker(markerName: String) = context.irFactory.createValueParameter(
-                startOffset = UNDEFINED_OFFSET,
-                endOffset = UNDEFINED_OFFSET,
-                origin = IrDeclarationOrigin.DEFINED,
-                name = Name.identifier(markerName),
-                type = context.irBuiltIns.unitType,
-                isAssignable = false,
-                symbol = IrValueParameterSymbolImpl(),
-                kind = IrParameterKind.Regular,
-                varargElementType = null,
-                isCrossinline = false,
-                isNoinline = false,
-                isHidden = false
-            ).also { it.parent = function }
+            fun marker(markerName: String) = newValueParameter(function, Name.identifier(markerName), context.irBuiltIns.unitType)
 
             // Everything below is emitted ONLY in a real Gradle build (koin.moduleId set); golden/CLI
             // compiles have no moduleId, so the `callsite` hint keeps just `required` there — nothing
@@ -306,38 +323,20 @@ class CallSiteValidator(private val context: IrPluginContext) {
                 "callsite_", KoinPluginLogger.moduleId, firModuleData.name.asString(), callSite.targetFqName,
             )
 
-            // Anchor the synthetic hint file on the call site's source file so the path stays
-            // stable across incremental rebuilds (see issue #32). Fall back to the
-            // alphabetically-first source file in the module — also stable, just less local.
+            // Stable path next to the call site (issue #32). Not source-backed: one target's call
+            // sites can span several files, so no single file produces this hint.
             val basePath = callSite.filePath
                 ?: moduleFragment.files.minByOrNull { it.fileEntry.name }?.fileEntry?.name
                 ?: "/synthetic"
-            val fakeNewPath = Path(basePath).parent.resolve(fileName)
-
-            val firFile = buildFile {
-                moduleData = firModuleData
-                origin = FirDeclarationOrigin.Synthetic.PluginFile
-                packageDirective = buildPackageDirective { packageFqName = hintsPackage }
-                name = fileName
-                // KLIB metadata serialization (Native/JS/Wasm) requires a resolvable io
-                // File per file; a null sourceFile fails the wasm/js serializer (KT-82395).
-                sourceFile = syntheticHintSourceFile(fakeNewPath.absolutePathString())
-            }
-
-            val hintFile = IrFileImpl(
-                fileEntry = NaiveSourceBasedFileEntryImpl(fakeNewPath.absolutePathString()),
-                packageFragmentDescriptor = EmptyPackageFragmentDescriptor(
-                    moduleFragment.descriptor,
-                    hintsPackage
-                ),
-                module = moduleFragment
-            ).also { it.metadata = FirMetadataSource.File(firFile) }
-
-            moduleFragment.addFile(hintFile)
-            hintFile.addChild(function)
-
-            // Register for downstream visibility
-            context.metadataDeclarationRegistrar.registerFunctionAsMetadataVisible(function)
+            addHintFunctions(
+                context,
+                moduleFragment,
+                listOf(function),
+                firModuleData,
+                basePath,
+                fileName,
+                sourceBacked = false,
+            )
 
             KoinPluginLogger.debug { "  Generated call-site hint: callsite(${callSite.targetFqName})" }
         }
@@ -366,18 +365,12 @@ class CallSiteValidator(private val context: IrPluginContext) {
         val allKnownTypes = buildSet {
             addAll(assembledGraphTypes)
             // Add local DSL definitions
-            for (def in dslDefinitions) {
-                def.returnTypeClass.fqNameWhenAvailable?.asString()?.let { add(it) }
-                for (b in def.bindings) { b.fqNameWhenAvailable?.asString()?.let { add(it) } }
-            }
+            for (def in dslDefinitions) addAll(def.providedTypeNames())
             // Add DSL definition hints from dependencies
             addAll(dslHintGenerator.discoverDslDefinitionTypes())
             // Add annotation definitions
             if (annotationProcessor != null) {
-                for (def in annotationProcessor.getAllKnownDefinitions()) {
-                    def.returnTypeClass.fqNameWhenAvailable?.asString()?.let { add(it) }
-                    for (b in def.bindings) { b.fqNameWhenAvailable?.asString()?.let { add(it) } }
-                }
+                for (def in annotationProcessor.getAllKnownDefinitions()) addAll(def.providedTypeNames())
             }
         }
 
@@ -458,8 +451,13 @@ class CallSiteValidator(private val context: IrPluginContext) {
         startKoinModules: List<String> = emptyList(),
         moduleIncludes: Map<String, List<String>> = emptyMap(),
         entryModulesIncomplete: Boolean = false,
+        entryModulesIncompleteOrigin: SourceOrigin? = null,
         modulesWithIncompleteIncludes: Set<String> = emptySet(),
-        ownsAuthoritativeGraph: Boolean = true
+        ownsAuthoritativeGraph: Boolean = true,
+        entryModuleOrigins: Map<String, SourceOrigin> = emptyMap(),
+        entryModulesUnreadable: UnreadableModuleArgument? = null,
+        incompleteIncludesArguments: Map<String, UnreadableModuleArgument> = emptyMap(),
+        moduleDeclarationOrigins: Map<String, SourceOrigin> = emptyMap(),
     ) {
         val allDefinitions = mutableListOf<Definition>()
         allDefinitions.addAll(dslDefinitions)
@@ -473,26 +471,23 @@ class CallSiteValidator(private val context: IrPluginContext) {
 
         if (allDefinitions.isEmpty()) return
 
-        // Fail OPEN when the loaded set isn't fully known. An empty reachable set makes
-        // partitionByReachability treat every definition as reachable, so no KOIN-W001 is reported
-        // and nothing is withheld from call sites — the pre-reachability behavior. Trusting a
-        // partially-resolved set instead is what turned `modules(listOf(a, b))` into a KOIN-D002 on
-        // a valid graph.
-        // null = the loaded set is not knowable, so fail OPEN (empty set ⇒ everything counts as
-        // reachable ⇒ no KOIN-W001, nothing withheld from call sites). Disclosed, never silent:
-        // a green build must not imply a guarantee that was never checked.
+        // null = loaded set unknowable → fail OPEN: no KOIN-W001, nothing withheld from call sites,
+        // and (topologyUnknown/topologyUnverifiable below) KOIN-D001/D002 withheld too — an
+        // incomplete provider set can't be trusted for a hard "not found". Disclosed via KOIN-W003.
         val resolvedReachable = computeReachableModules(
             startKoinModules, moduleIncludes, dslHintGenerator,
             entryModulesIncomplete, modulesWithIncompleteIncludes
         )
         if (resolvedReachable == null) {
-            KoinPluginLogger.report(
-                KoinDiagnostic.UnverifiableDynamicGraph(
-                    entry = startKoinModules.firstOrNull()?.substringAfterLast('.')
-                        ?.let { "the entry point loading $it" } ?: "this entry point",
-                    origin = null,
-                )
-            )
+            topologyUnverifiable = true
+            UnverifiableGraphDisclosure(
+                entryModulesUnreadable,
+                entryModulesIncompleteOrigin,
+                includedBy,
+                incompleteIncludesArguments,
+                entryModuleOrigins,
+                moduleDeclarationOrigins,
+            ).report(incompleteModuleReached)
         }
         val reachableModuleIds = resolvedReachable ?: emptySet()
         val allDslDefs = dslDefinitions + dependencyDslDefs.filterIsInstance<Definition.DslDef>()
@@ -506,6 +501,18 @@ class CallSiteValidator(private val context: IrPluginContext) {
 
         KoinPluginLogger.debug { "  reachable providers: ${providerDefinitions.size} (reachable DSL=${reachableDefs.size}, unreachable DSL=${unreachableDefs.size})" }
 
+        // Locality anchor for KOIN-W001 (below): `dslDefinitions` is this compilation's own list,
+        // while the rest of `allDslDefs` was reconstructed from dependency hints — see the
+        // KOIN-W001 comment below for why locality matters.
+        val localModuleIds = dslDefinitions.mapNotNullTo(mutableSetOf()) { it.modulePropertyId }
+
+        // Provider-only DSL definitions (singleOf/factoryOf/scopedOf/viewModelOf, or an opaque
+        // hand-written lambda body) have no structured requirement list to validate — excluded
+        // here, not reported. Their OWN literal get()/inject()/getOrNull() calls are still
+        // checked independently as ordinary call sites (Phase 3.5/A4); what's NOT covered is
+        // cycle detection (KOIN-D004) through such a definition, since it contributes no edges to
+        // the requirement graph — a known, documented limitation of hand-written DSL, not
+        // something to disclose per-definition (see docs/COMPILE_TIME_SAFETY.md).
         val defsToValidate = reachableDefs.filter { !(it is Definition.DslDef && it.providerOnly) }
         val registry = BindingRegistry()
         val qualifierExtractor = safetyValidator.qualifierExtractor
@@ -513,7 +520,9 @@ class CallSiteValidator(private val context: IrPluginContext) {
             "DSL graph",
             providerDefinitions,
             qualifierExtractor,
-            defsToValidate
+            defsToValidate,
+            topologyUnknown = resolvedReachable == null,
+            loadTrace = { moduleId -> LoadTrace.of(moduleId, includedBy, entryModuleOrigins) },
         )
 
         // KOIN-W001 means "you declared this module and never loaded it". Whose module it is decides
@@ -527,13 +536,12 @@ class CallSiteValidator(private val context: IrPluginContext) {
         //    following the advice would defeat the isolation. The real application root still sees it.
         //
         // Locality comes free: `dslDefinitions` is this compilation's own list, while the rest were
-        // reconstructed from dependency hints above.
-        val localModuleIds = dslDefinitions.mapNotNullTo(mutableSetOf()) { it.modulePropertyId }
+        // reconstructed from dependency hints above (localModuleIds computed above).
         val reportableUnreachable =
             if (ownsAuthoritativeGraph) unreachableDefs
             else unreachableDefs.filter { it.modulePropertyId in localModuleIds }
         if (reportableUnreachable.isNotEmpty()) {
-            reportUnreachableModules(reportableUnreachable, reachableModuleIds)
+            reportUnreachableModules(reportableUnreachable, reachableModuleIds, moduleDeclarationOrigins)
         }
         val withheld = unreachableDefs.size - reportableUnreachable.size
         if (withheld > 0) {
@@ -547,28 +555,16 @@ class CallSiteValidator(private val context: IrPluginContext) {
         // would otherwise resolve `get<T>()` against a module nobody loads. Subtracting the reachable
         // providers first means a type supplied from anywhere else is never withheld.
         unreachableOnlyTypes = buildSet {
-            for (def in unreachableDefs) {
-                def.returnTypeClass.fqNameWhenAvailable?.asString()?.let { add(it) }
-                for (binding in def.bindings) {
-                    binding.fqNameWhenAvailable?.asString()?.let { add(it) }
-                }
-            }
-            for (def in providerDefinitions) {
-                def.returnTypeClass.fqNameWhenAvailable?.asString()?.let { remove(it) }
-                for (binding in def.bindings) {
-                    binding.fqNameWhenAvailable?.asString()?.let { remove(it) }
-                }
-            }
+            for (def in unreachableDefs) addAll(def.providedTypeNames())
+            for (def in providerDefinitions) removeAll(def.providedTypeNames())
         }
+
         if (unreachableOnlyTypes.isNotEmpty()) {
             KoinPluginLogger.debug { "  unreachable-only types (withheld from call sites): $unreachableOnlyTypes" }
         }
 
         for (def in providerDefinitions) {
-            def.returnTypeClass.fqNameWhenAvailable?.asString()?.let { safetyValidator.addAssembledGraphType(it) }
-            for (binding in def.bindings) {
-                binding.fqNameWhenAvailable?.asString()?.let { safetyValidator.addAssembledGraphType(it) }
-            }
+            def.providedTypeNames().forEach { safetyValidator.addAssembledGraphType(it) }
         }
 
         if (errorCount > 0) {
@@ -604,27 +600,57 @@ class CallSiteValidator(private val context: IrPluginContext) {
         if (entryModulesIncomplete) return null
         if (startKoinModules.isEmpty()) return emptySet()
         val reachable = mutableSetOf<String>()
+        val roots = startKoinModules.toSet()
+        includedBy.clear()
         val queue = ArrayDeque(startKoinModules)
         while (queue.isNotEmpty()) {
             val moduleId = queue.removeFirst()
             // Reaching a module whose own includes() were only partly readable means everything
             // below it is unknown. Scoped this way, an unresolvable includes() in a module the entry
             // point never loads costs nothing.
-            if (moduleId in modulesWithIncompleteIncludes) return null
+            if (moduleId in modulesWithIncompleteIncludes) {
+                incompleteModuleReached = moduleId
+                return null
+            }
             if (reachable.add(moduleId)) {
                 val localEdges = moduleIncludes[moduleId].orEmpty()
                 val crossModule = dslHintGenerator?.discoverModuleIncludesFromHints(moduleId)
                 // A dependency that could not read all of its own includes() carries a marker saying
                 // so. Its edge list is partial, so anything below it is unknown — same conclusion as
                 // for a local module with unreadable includes.
-                if (crossModule?.incomplete == true) return null
-                for (included in localEdges + crossModule?.edges.orEmpty()) {
+                if (crossModule?.incomplete == true) {
+                    incompleteModuleReached = moduleId
+                    return null
+                }
+                val edges = localEdges + crossModule?.edges.orEmpty()
+                // A tree: each module is recorded once, from one already reached.
+                edges.filterNot { it in reachable || it in roots }.forEach { includedBy.putIfAbsent(it, moduleId) }
+                for (included in edges) {
                     if (included !in reachable) queue.add(included)
                 }
             }
         }
         KoinPluginLogger.debug { "  Reachable modules: $reachable (from entry: $startKoinModules)" }
         return reachable
+    }
+
+    /** Dependency DSL definitions that this compilation's `modules(...)` loads, as providers only (GH #124). */
+    fun loadedDependencyDslProviders(
+        dslHintGenerator: DslHintGenerator,
+        startKoinModules: List<String>,
+        moduleIncludes: Map<String, List<String>>,
+        entryModulesIncomplete: Boolean,
+        modulesWithIncompleteIncludes: Set<String>,
+    ): List<Definition.DslDef> {
+        val loadedModuleIds = computeReachableModules(
+            startKoinModules, moduleIncludes, dslHintGenerator, entryModulesIncomplete, modulesWithIncompleteIncludes
+        )
+        // Unknown or empty loaded set: add nothing, as before.
+        if (loadedModuleIds.isNullOrEmpty()) return emptyList()
+        return dslHintGenerator.discoverDslDefinitionsFromHints()
+            .filter { it.modulePropertyId in loadedModuleIds && it.isRootProvider() }
+            // No requirements: no consumer check, no cycle edge.
+            .map { definition -> definition.copy().also { it.requirements = emptyList() } }
     }
 
     private fun partitionByReachability(
@@ -645,19 +671,54 @@ class CallSiteValidator(private val context: IrPluginContext) {
         return reachable to unreachable
     }
 
+    /**
+     * KOIN-W011, once per module function loaded from [entryModules] whose returned module is chosen at
+     * runtime. Independent of which validation path the entry point takes: the choice is
+     * disclosed wherever compile safety counted every branch as loaded.
+     */
+    fun discloseRuntimeModuleChoices(
+        entryModules: List<String>,
+        moduleIncludes: Map<String, List<String>>,
+        localModuleAlternatives: Map<String, ModuleChoice>,
+        dslHintGenerator: DslHintGenerator,
+    ) {
+        val loaded = linkedSetOf<String>()
+        val queue = ArrayDeque(entryModules)
+        while (queue.isNotEmpty()) {
+            val moduleId = queue.removeFirst()
+            if (!loaded.add(moduleId)) continue
+            queue.addAll(moduleIncludes[moduleId].orEmpty())
+            queue.addAll(dslHintGenerator.discoverModuleIncludesFromHints(moduleId).edges)
+        }
+        for (owner in loaded) {
+            val choice = localModuleAlternatives[owner]
+                ?: dslHintGenerator.discoverModuleIncludesFromHints(owner).alternatives
+                ?: continue
+            val labels = choice.moduleIds.map { it.substringAfterLast('.') } +
+                List(choice.inlineModules) { "an inline module { }" }
+            KoinPluginLogger.report(KoinDiagnostic.RuntimeModuleChoice("${owner.substringAfterLast('.')}()", labels))
+        }
+    }
+
     private fun reportUnreachableModules(
         unreachableDefs: List<Definition.DslDef>,
-        reachableModuleIds: Set<String>
+        reachableModuleIds: Set<String>,
+        moduleDeclarationOrigins: Map<String, SourceOrigin>,
     ) {
         val byModule = unreachableDefs.groupBy { it.modulePropertyId ?: "<unknown>" }
         for ((moduleId, defs) in byModule) {
             val typeNames = defs.mapNotNull { it.returnTypeClass.fqNameWhenAvailable?.shortName()?.asString() }
             val shortModuleName = moduleId.substringAfterLast('.')
+            // A dependency's module has no declaration here: its KOIN-W001 stays unanchored.
+            val origin = moduleDeclarationOrigins[moduleId]
             KoinPluginLogger.report(
                 KoinDiagnostic.UnreachableModule(
                     module = shortModuleName,
                     types = typeNames,
-                )
+                ),
+                origin?.filePath,
+                origin?.line ?: -1,
+                origin?.column ?: -1,
             )
         }
     }
@@ -670,16 +731,28 @@ class CallSiteValidator(private val context: IrPluginContext) {
      * Decision matrix:
      *   slots == null              → def doesn't need params (or unknown) → no report
      *   !hasParametersLambda       → user forgot `parametersOf` entirely → KOIN-D006
+     *                                 (`activityViewModel` reuses an instance, #121: nothing if a call
+     *                                 site creates it with parametersOf, else KOIN-W010)
      *   parametersOfArgs == null   → trailing lambda was non-trivial → ambiguous, no report
      *   shape != Ok                → KOIN-D005 with reason ARITY or TYPE
      */
     private fun validateInjectedParamShapeAtCallSite(
         callSite: PendingCallSiteValidation,
         hints: InjectedParamHintGenerator,
+        createdWithParameters: Set<String>,
     ) {
         val slots = hints.getSlots(callSite.targetFqName) ?: return
 
         if (!callSite.hasParametersLambda) {
+            if (callSite.reusesInstance) {
+                if (callSite.targetFqName !in createdWithParameters) {
+                    KoinPluginLogger.report(
+                        KoinDiagnostic.UnverifiedReusedInstanceParams(callSite.targetFqName, callSite.callFunctionName),
+                        callSite.filePath, callSite.line, callSite.column,
+                    )
+                }
+                return
+            }
             KoinPluginLogger.report(
                 KoinDiagnostic.MissingInjectedParams(
                     target = callSite.targetFqName,

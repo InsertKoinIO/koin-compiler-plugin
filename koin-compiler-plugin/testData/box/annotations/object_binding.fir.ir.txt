@@ -23,13 +23,6 @@ FILE fqName:<root> fileName:/appModuleModule.kt
                           RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.LengthLoader declared in <root>.module.<anonymous>'
                             GET_OBJECT 'CLASS OBJECT name:LengthLoader modality:FINAL visibility:public superTypes:[<root>.BaseLoader<kotlin.String, kotlin.Int>]' type=<root>.LengthLoader
                   ARG clazz: CLASS_REFERENCE 'CLASS INTERFACE name:Loader modality:ABSTRACT visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Loader<K of <root>.Loader, V of <root>.Loader>>
-FILE fqName:org.koin.plugin.hints fileName:/koin_hints_AppModule_9b690110ed8c2a44.kt
-  FUN name:componentscan_appModule_single visibility:public modality:FINAL returnType:kotlin.Unit
-    VALUE_PARAMETER kind:Regular name:contributed index:0 type:<root>.LengthLoader
-    VALUE_PARAMETER kind:Regular name:binding0 index:1 type:<root>.Loader<kotlin.Any?, kotlin.Any?>
-    annotations:
-      Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
-    BLOCK_BODY
 FILE fqName:<root> fileName:/test.kt
   CLASS CLASS name:AppModule modality:FINAL visibility:public superTypes:[kotlin.Any]
     annotations:
@@ -245,3 +238,12 @@ FILE fqName:<root> fileName:/test.kt
                 ARG <this>: GET_OBJECT 'CLASS OBJECT name:LengthLoader modality:FINAL visibility:public superTypes:[<root>.BaseLoader<kotlin.String, kotlin.Int>]' type=<root>.LengthLoader
       RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
         CONST String type=kotlin.String value="OK"
+FILE fqName:org.koin.plugin.hints fileName:/test.kt
+  annotations:
+    JvmName(name = "Koin_hints_AppModule_9b690110ed8c2a44Kt")
+  FUN name:componentscan_appModule_single visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:Regular name:contributed index:0 type:<root>.LengthLoader
+    VALUE_PARAMETER kind:Regular name:binding0 index:1 type:<root>.Loader<kotlin.Any?, kotlin.Any?>
+    annotations:
+      Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+    BLOCK_BODY

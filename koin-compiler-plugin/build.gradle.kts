@@ -40,11 +40,13 @@ dependencies {
     embeddedAdapters(project(":koin-compiler-version-adapter"))
     embeddedAdapters(project(":koin-compiler-version-adapter:kotlin-2.3.20"))
     embeddedAdapters(project(":koin-compiler-version-adapter:kotlin-2.4.0"))
+    embeddedAdapters(project(":koin-compiler-version-adapter:kotlin-2.5.0"))
 
     // Tests run the plugin in-process — adapter classes must be on the test runtime classpath.
     testRuntimeOnly(project(":koin-compiler-version-adapter"))
     testRuntimeOnly(project(":koin-compiler-version-adapter:kotlin-2.3.20"))
     testRuntimeOnly(project(":koin-compiler-version-adapter:kotlin-2.4.0"))
+    testRuntimeOnly(project(":koin-compiler-version-adapter:kotlin-2.5.0"))
 
     testFixturesApi(kotlin("test-junit5"))
     testFixturesApi(kotlin("compiler-internal-test-framework"))
@@ -54,8 +56,10 @@ dependencies {
     annotationsRuntimeClasspath(libs.koin.core)
     annotationsRuntimeClasspath(libs.koin.annotations)
 
-    // Kotzilla SDK for @Monitor annotation testing
-    annotationsRuntimeClasspath(libs.kotzilla.core)
+    // Ktor + koin-ktor: `install(Koin) { }` entry-point detection tests need these real symbols
+    // on the classpath (org.koin.core.KoinKtorApplication, io.ktor.server.application.install).
+    annotationsRuntimeClasspath(libs.koin.ktor)
+    annotationsRuntimeClasspath(libs.ktor.server.core)
 
     // Dependencies required to run the internal test framework.
     testRuntimeOnly(libs.junit)
@@ -76,6 +80,9 @@ buildConfig {
 
 tasks.test {
     dependsOn(annotationsRuntimeClasspath)
+    // ~460 in-process compilations; the Kotlin test framework keeps 10-25 alive at once (~500 MB),
+    // which OOMs intermittently on Gradle's 512 MB default.
+    maxHeapSize = "1g"
 
     useJUnitPlatform()
     workingDir = rootDir

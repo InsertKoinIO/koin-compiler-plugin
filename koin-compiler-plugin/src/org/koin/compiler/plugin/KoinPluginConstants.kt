@@ -1,5 +1,10 @@
 package org.koin.compiler.plugin
 
+import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
+
 /**
  * Shared constants for the Koin compiler plugin.
  *
@@ -71,10 +76,10 @@ object KoinPluginConstants {
 
     /**
      * Option controlling the severity of the plugin's informational output — [user]/[debug]/
-     * [userFir]/[debugFir]/[warn] in [KoinPluginLogger] (issue #73: under Gradle's
-     * `allWarningsAsErrors`, WARNING-severity output fails the build even though it's purely
-     * informational). Values: `"warning"` (default, preserves prior behavior) | `"info"` (safe
-     * under `allWarningsAsErrors`). Does NOT affect real diagnostics (KOIN-Dxxx/Wxxx/etc, see
+     * [userFir]/[debugFir] in [KoinPluginLogger], and disclosures shown under `userLogs` (issue #73:
+     * under Gradle's `allWarningsAsErrors`, WARNING-severity output fails the build even though it's
+     * purely informational). Values: `"warning"` (default, preserves prior behavior) | `"info"` (safe
+     * under `allWarningsAsErrors`). Does NOT affect errors or runtime-risk warnings (KOIN-Dxxx, see
      * [OPTION_VERSION_CHECK_SEVERITY] for the separate Kotlin-version-gate setting).
      */
     const val OPTION_LOG_SEVERITY = "logSeverity"
@@ -86,6 +91,12 @@ object KoinPluginConstants {
      * `"warning"` (default) | `"info"`.
      */
     const val OPTION_VERSION_CHECK_SEVERITY = "versionCheckSeverity"
+
+    /**
+     * Internal option set by the Gradle plugin, not a `koinCompiler { }` setting: `"true"` when the
+     * Kotzilla Gradle plugin 3.1+ is applied to the module, so it traces `@Monitor` (no KOIN-M002).
+     */
+    const val OPTION_KOTZILLA_MONITOR = "kotzillaMonitor"
 
     /**
      * URL printed in the AI-assist CTA.
@@ -140,11 +151,20 @@ object KoinPluginConstants {
     /** Prefix for function definition hint functions (e.g., definition_function_single). */
     const val DEFINITION_FUNCTION_HINT_PREFIX = "definition_function_"
 
+    /** Parameter of a `definition_function_*` hint naming the function, so a scanning module can call it. */
+    const val FUNCTION_REF_HINT_PARAM_PREFIX = "funcref_"
+
     /** Prefix for module-scoped component scan hint functions (e.g., componentscan_comExampleCoreModule_single). */
     const val COMPONENT_SCAN_HINT_PREFIX = "componentscan_"
 
     /** Prefix for module-scoped component scan function hint functions (e.g., componentscanfunc_comExampleCoreModule_single). */
     const val COMPONENT_SCAN_FUNCTION_HINT_PREFIX = "componentscanfunc_"
+
+    /**
+     * Completion marker: the module's own scan found nothing, or (relayed) the whole module
+     * resolved complete and empty. Either way, an absent scan entry doesn't mean "incomplete".
+     */
+    const val COMPONENT_SCAN_EMPTY_HINT_PREFIX = "componentscanempty_"
 
     /** Prefix for roster-hint parameter names that enumerate per-qualifier entries (e.g., q_initFlagsAndLogging). */
     const val COMPONENT_SCAN_FUNCTION_ROSTER_PARAM_PREFIX = "q_"
@@ -211,6 +231,12 @@ object KoinPluginConstants {
     /** Function name for qualifier annotation hint functions (e.g., qualifier). */
     const val QUALIFIER_HINT_NAME = "qualifier"
 
+    /**
+     * Private FIR-declared function whose generated file carries every IR-built hint on KLIB
+     * platforms (see `addHintFunctions`). Never declared on JVM.
+     */
+    const val HINT_ANCHOR_NAME = "koin_hints_anchor"
+
     /** Function name for call-site hints (deferred validation across modules). */
     const val CALLSITE_HINT_NAME = "callsite"
 
@@ -246,9 +272,43 @@ object KoinPluginConstants {
      */
     const val DSL_INCLUDES_INCOMPLETE_MARKER = "incomplete_topology"
 
+    /**
+     * Marks an includes-edge hint whose owner is a module function returning one of several modules
+     * chosen at runtime, listed as [DSL_INCLUDES_ALTERNATIVE_PREFIX]`<id>` and, for its own
+     * `module { }` blocks, [DSL_INCLUDES_INLINE_ALTERNATIVE_PREFIX]`<n>`. Consumers that predate it
+     * ignore all three and read the edges as a plain union.
+     */
+    const val DSL_INCLUDES_ALTERNATIVES_MARKER = "alternatives"
+    const val DSL_INCLUDES_ALTERNATIVE_PREFIX = "alt_"
+    const val DSL_INCLUDES_INLINE_ALTERNATIVE_PREFIX = "altinline_"
+
+    /**
+     * `relayedby_<sanitized module id>` on every relayed DSL hint: a module ignores hints it relayed
+     * itself, which incremental compilation keeps on its classpath.
+     */
+    const val RELAYED_BY_PREFIX = "relayedby_"
+
+    /** `erased<position>_<sanitized ClassId>`: the real type of a relay parameter erased to `Any`. */
+    const val ERASED_TYPE_MARKER_PREFIX = "erased"
+
     /** Hint function name carrying the `includes()` edges declared by [ownerModuleId]'s `module { }`. */
     fun dslIncludesHintFunctionName(ownerModuleId: String): String =
         "$DSL_INCLUDES_HINT_PREFIX${flattenFqNameForHint(ownerModuleId)}"
+
+    /**
+     * Topology carrier for `@Module(includes = [...])` when the included class isn't on the reader's
+     * classpath (2+ `implementation` hops away). `includes=[X::class]` IS ABI, unlike DSL's lambda-body
+     * `includes()`, but a reader can only resolve `X::class` if X itself is on ITS classpath — the
+     * owner always CAN read its own list (it's a KClass literal array), so it re-publishes it here,
+     * the DSL-carrier analog of [DSL_INCLUDES_HINT_PREFIX]. Shape:
+     * `annotationincludes_<flattened-owner-fqname>(module_<included-fqname>: Unit, …)`, reusing
+     * [DSL_MODULE_PARAM_PREFIX] for the parameter encoding.
+     */
+    const val ANNOTATION_INCLUDES_HINT_PREFIX = "annotationincludes_"
+
+    /** Hint function name carrying the `includes=[...]` edges declared by [ownerModuleId]'s `@Module`. */
+    fun annotationIncludesHintFunctionName(ownerModuleId: String): String =
+        "$ANNOTATION_INCLUDES_HINT_PREFIX${flattenFqNameForHint(ownerModuleId)}"
 
     /** Default label for @Configuration modules. */
     const val DEFAULT_LABEL = "default"
@@ -268,15 +328,25 @@ object KoinPluginConstants {
      * Sanitize a qualifier name for use in a Kotlin identifier (hint parameter name).
      *
      * Characters not valid in Kotlin identifiers are escaped as `$XX` where XX is
-     * the lowercase 2-digit hex code of the character. Literal `$` is escaped as `$$`.
+     * the lowercase 2-digit hex code of the character, or as `$uXXXX` above U+00FF
+     * (fixed width, so decoding knows where it ends). Literal `$` is escaped as `$$`.
      *
      * Example: `"my.service-1"` → `"my$2eservice$2d1"`
      */
+    private const val MAX_NARROW_ESCAPE_CODE = 0xFF
+    private const val WIDE_ESCAPE_MARKER = "\$u"
+    private const val WIDE_ESCAPE_DIGITS = 4
+    private const val HEX_RADIX = 16
+
     fun sanitizeQualifierName(name: String): String = buildString(name.length) {
         for (ch in name) {
             when {
                 ch == '$' -> append("$$")
                 ch.isLetterOrDigit() || ch == '_' -> append(ch)
+                ch.code > MAX_NARROW_ESCAPE_CODE -> {
+                    append(WIDE_ESCAPE_MARKER)
+                    append(ch.code.toString(HEX_RADIX).padStart(WIDE_ESCAPE_DIGITS, '0'))
+                }
                 else -> {
                     append('$')
                     append(ch.code.toString(16).padStart(2, '0'))
@@ -296,9 +366,15 @@ object KoinPluginConstants {
         while (i < encoded.length) {
             val ch = encoded[i]
             if (ch == '$' && i + 1 < encoded.length) {
+                val wideEnd = i + WIDE_ESCAPE_MARKER.length + WIDE_ESCAPE_DIGITS
+                val wideCode = encoded.takeIf { encoded.startsWith(WIDE_ESCAPE_MARKER, i) && wideEnd <= it.length }
+                    ?.substring(i + WIDE_ESCAPE_MARKER.length, wideEnd)?.toIntOrNull(HEX_RADIX)
                 if (encoded[i + 1] == '$') {
                     append('$')
                     i += 2
+                } else if (wideCode != null) {
+                    append(wideCode.toChar())
+                    i = wideEnd
                 } else if (i + 2 < encoded.length) {
                     val hex = encoded.substring(i + 1, i + 3)
                     val code = hex.toIntOrNull(16)
@@ -319,4 +395,25 @@ object KoinPluginConstants {
             }
         }
     }
+
+    /** The `funcref_` parameter name for [function]: `package/name`, sanitized (`/` can't be in a name). */
+    fun functionRefHintParamName(function: CallableId): Name {
+        val ref = "${function.packageName.asString()}/${function.callableName.asString()}"
+        return Name.identifier(FUNCTION_REF_HINT_PARAM_PREFIX + sanitizeQualifierName(ref))
+    }
+
+    /** The function a `definition_function_*` hint stands for; null on a hint from a plugin before 1.2.4. */
+    fun hintFunctionRef(parameterNames: List<Name>): CallableId? {
+        val marker = parameterNames.map { it.asString() }.firstOrNull { it.startsWith(FUNCTION_REF_HINT_PARAM_PREFIX) }
+            ?: return null
+        val ref = unsanitizeQualifierName(marker.removePrefix(FUNCTION_REF_HINT_PARAM_PREFIX))
+        return CallableId(FqName(ref.substringBeforeLast('/')), Name.identifier(ref.substringAfterLast('/')))
+    }
+}
+
+/** The ClassId an `erased<position>_` marker carries for the hint parameter at [position], if erased. */
+fun erasedHintClassId(parameterNames: List<Name>, position: Int): ClassId? {
+    val markerPrefix = "${KoinPluginConstants.ERASED_TYPE_MARKER_PREFIX}${position}_"
+    val marker = parameterNames.firstOrNull { it.asString().startsWith(markerPrefix) } ?: return null
+    return ClassId.fromString(KoinPluginConstants.unsanitizeQualifierName(marker.asString().removePrefix(markerPrefix)))
 }

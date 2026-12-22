@@ -6,7 +6,10 @@ import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.koin.compiler.plugin.GeneratedResolutionCallRegistry
 import org.koin.compiler.plugin.KoinPluginLogger
+import org.koin.compiler.plugin.PropertyValueRegistry
+import org.koin.compiler.plugin.ProvidedTypeRegistry
 
 class KoinIrExtension(
     private val lookupTracker: LookupTracker?,
@@ -18,8 +21,10 @@ class KoinIrExtension(
     // Captured at construction (same reason as messageCollector): the compilation's config
     // flags, re-bound onto the IR-phase thread below. Without this, IR-phase reads of
     // compileSafety / skipDefaultValues fell through to the shared global on pool workers
-    // (KTZ-4414 flakiness).
+    // (parallel-daemon flakiness).
     private val flagsHandle: Any,
+    // The Kotzilla Gradle plugin 3.1+ traces @Monitor in this module: no KOIN-M002.
+    private val kotzillaTracesMonitor: Boolean = false,
 ) : IrGenerationExtension {
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
         // Re-anchor the per-thread collector AND config flags on this compilation's captured
@@ -33,6 +38,14 @@ class KoinIrExtension(
         try {
             generateInternal(moduleFragment, pluginContext)
         } finally {
+            // Per-compilation registries hold IR (IrCall / IrProperty). collectAnnotations() clears
+            // them only for the next compilation that shares these plugin classes on this thread.
+            // In the Kotlin daemon the compilation runs on an RMI connection thread that outlives
+            // it, and later compilations may use another plugin class loader, so without releasing
+            // here the thread keeps module IR, FIR sessions and deserialized libraries reachable.
+            GeneratedResolutionCallRegistry.release()
+            PropertyValueRegistry.release()
+            ProvidedTypeRegistry.release()
             KoinPluginLogger.unbindThreadFlags()
             KoinPluginLogger.unbindThreadCollector()
         }
@@ -60,7 +73,13 @@ class KoinIrExtension(
         // Phase 1: Process @Module/@ComponentScan/@Singleton/@Factory annotations
         // Generates: fun MyModule.module() = module { single<A>(); factory<B>() }
         KoinPluginLogger.debug { "Phase 1: Processing annotations" }
-        val annotationProcessor = KoinAnnotationProcessor(pluginContext, qualifierExtractor, lookupTracker, expectActualTracker)
+        val annotationProcessor = KoinAnnotationProcessor(
+            pluginContext,
+            qualifierExtractor,
+            HintClassResolver(pluginContext, moduleFragment),
+            lookupTracker,
+            expectActualTracker,
+        )
         annotationProcessor.collectAnnotations(moduleFragment)
         annotationProcessor.generateModuleExtensions(moduleFragment)
 
@@ -74,7 +93,11 @@ class KoinIrExtension(
         KoinPluginLogger.debug { "Phase 2: Collected ${dslDefinitions.size} DSL definitions, ${pendingCallSites.size} pending call sites" }
 
         // Instantiate extracted helper classes
-        val dslHintGenerator = DslHintGenerator(pluginContext, ParameterAnalyzer(qualifierExtractor))
+        val dslHintGenerator = DslHintGenerator(
+            pluginContext,
+            ParameterAnalyzer(qualifierExtractor),
+            annotationProcessor.hintClasses,
+        )
         val callSiteValidator = CallSiteValidator(pluginContext)
         val injectedParamHints = InjectedParamHintGenerator(pluginContext, qualifierExtractor)
 
@@ -95,8 +118,22 @@ class KoinIrExtension(
                     " + ${koinTransformer.moduleIncludes.size} includes-edge hint(s)"
             }
             dslHintGenerator.generateDslDefinitionHints(
-                moduleFragment, dslDefinitions, koinTransformer.moduleIncludes, koinTransformer.allModuleIds,
-                koinTransformer.modulesWithIncompleteIncludes
+                moduleFragment,
+                dslDefinitions,
+                DslHintGenerator.ModuleTopology(
+                    moduleIncludes = koinTransformer.moduleIncludes,
+                    allModuleIds = koinTransformer.allModuleIds,
+                    modulesWithIncompleteIncludes = koinTransformer.modulesWithIncompleteIncludes,
+                    moduleAlternatives = koinTransformer.moduleAlternatives,
+                    moduleDeclarationFiles = koinTransformer.moduleDeclarationFiles,
+                ),
+            )
+            // Relay classpath-invisible includes() targets' own DSL definition hints through THIS
+            // module's output — otherwise a provider 2+ implementation hops away is never on a
+            // downstream reader's classpath, no matter how many includes() edges it walks. See
+            // relayIncludedDefinitionHints's kdoc.
+            dslHintGenerator.relayIncludedDefinitionHints(
+                moduleFragment, koinTransformer.moduleIncludes, koinTransformer.allModuleIds
             )
         }
 
@@ -120,13 +157,35 @@ class KoinIrExtension(
         // Into: startKoin { printLogger(); modules(listOf(Module1().module, ...)) }
         // A3 full-graph validation includes DSL definitions as providers + consumers
         KoinPluginLogger.debug { "Phase 3: Transforming startKoin calls" }
-        val startKoinTransformer = KoinStartTransformer(pluginContext, moduleFragment, annotationProcessor, safetyValidator, lookupTracker, expectActualTracker, dslDefinitions)
+        val loadedDependencyDslProviders = if (safetyValidator == null) {
+            emptyList()
+        } else {
+            callSiteValidator.loadedDependencyDslProviders(
+                dslHintGenerator,
+                koinTransformer.startKoinModules,
+                koinTransformer.moduleIncludes,
+                koinTransformer.entryModulesIncomplete,
+                koinTransformer.modulesWithIncompleteIncludes,
+            )
+        }
+        val startKoinTransformer = KoinStartTransformer(
+            pluginContext,
+            moduleFragment,
+            annotationProcessor,
+            safetyValidator,
+            lookupTracker,
+            expectActualTracker,
+            dslDefinitions,
+            loadedDependencyDslProviders,
+        )
         moduleFragment.transform(startKoinTransformer, null)
 
         // A3 §4: single graph-verification pass over the reified entry points. Must run before
         // Phase 3.1 so it populates assembledGraphTypes first — Phase 3.1 skips when that set is
         // non-empty, exactly as when validation happened inline during the transform.
         startKoinTransformer.verifyEntryPoints()
+        // KOIN-W012/W015 need to know whether this compilation starts Koin: INFO when it does not.
+        koinTransformer.reportUntrackedShapes(entryPointHere = startKoinTransformer.hasKoinEntryPoint)
 
         // Phase 3.1: DSL-only A3 validation (when startKoin { } is present but no startKoin<T>() / @KoinApplication)
         // Validates constructor parameters of local DSL definitions against all known definitions.
@@ -141,8 +200,42 @@ class KoinIrExtension(
                 dslDefinitions, annotationProcessor, safetyValidator, dslHintGenerator,
                 koinTransformer.startKoinModules, koinTransformer.moduleIncludes,
                 entryModulesIncomplete = koinTransformer.entryModulesIncomplete,
+                entryModulesIncompleteOrigin = koinTransformer.entryModulesIncompleteOrigin,
                 modulesWithIncompleteIncludes = koinTransformer.modulesWithIncompleteIncludes,
-                ownsAuthoritativeGraph = startKoinTransformer.ownsAuthoritativeGraph
+                ownsAuthoritativeGraph = startKoinTransformer.ownsAuthoritativeGraph,
+                entryModuleOrigins = koinTransformer.entryModuleOrigins,
+                entryModulesUnreadable = koinTransformer.entryModulesUnreadable,
+                incompleteIncludesArguments = koinTransformer.incompleteIncludesArguments,
+                moduleDeclarationOrigins = koinTransformer.moduleDeclarationOrigins,
+            )
+        } else if (safetyValidator != null && dslDefinitions.isEmpty()
+            && safetyValidator.assembledGraphTypes.isEmpty()
+            && startKoinTransformer.hasKoinEntryPoint) {
+            // Disclosure, same stance as the no-entry-point one below: Phase 3.1 needs at least one
+            // local DSL definition, so an entry point that only loads other modules' DSL definitions
+            // validates nothing. Not changing that here — just not doing it silently: KOIN-W003 when
+            // the `modules(...)` argument itself was unreadable (`X().module()`), KOIN-W013 when DSL
+            // modules were read but nothing checks what they need.
+            val alreadyDisclosedDynamic = startKoinTransformer.entryPoints.any {
+                it.classification == EntryClassification.DYNAMIC
+            }
+            when {
+                alreadyDisclosedDynamic -> Unit
+                koinTransformer.entryModulesIncomplete -> UnverifiableGraphDisclosure(
+                    entryModulesUnreadable = koinTransformer.entryModulesUnreadable,
+                    entryModulesIncompleteOrigin = koinTransformer.entryModulesIncompleteOrigin,
+                ).report(reached = null)
+                koinTransformer.startKoinModules.isNotEmpty() -> startKoinTransformer.discloseUnvalidatedDslGraph()
+            }
+        }
+
+        // Phase 3.2: disclose runtime-chosen modules loaded by any entry point (KOIN-W011).
+        if (safetyValidator != null && startKoinTransformer.hasKoinEntryPoint) {
+            callSiteValidator.discloseRuntimeModuleChoices(
+                koinTransformer.startKoinModules,
+                koinTransformer.moduleIncludes,
+                koinTransformer.moduleAlternatives,
+                dslHintGenerator,
             )
         }
 
@@ -159,6 +252,7 @@ class KoinIrExtension(
             callSiteValidator.validatePendingCallSites(
                 moduleFragment, pendingCallSites, safetyValidator.assembledGraphTypes, dslDefinitions,
                 annotationProcessor, dslHintGenerator, injectedParamHints, startKoinTransformer.hasKoinEntryPoint,
+                globalContextBuiltHere = !startKoinTransformer.onlyIsolatedEntryPoints,
             )
         }
 
@@ -184,29 +278,22 @@ class KoinIrExtension(
 
         // Disclosure: no Koin entry point anywhere in this compilation means compile-safety
         // validation never ran on it — generation only (see CompileSafetyValidator's class doc).
-        // Silent is worse than broken, so this is disclosed even though it's not a diagnostic:
-        // `warn()` is unconditional (not gated behind userLogs) and respects the informational
-        // severity setting (default WARNING, downgradable to INFO under allWarningsAsErrors) —
-        // NOT a plain WARNING-severity KoinDiagnostic, which would fire on every library module
-        // and recreate #73. Gated on having something to disclose about (this module actually
-        // carries Koin definitions), so a module with no Koin usage at all stays silent.
+        // Every library module gets it and the entry module validates its definitions, so it shows
+        // under userLogs only, INFO otherwise. Gated on this module carrying Koin definitions.
         if (safetyValidator != null && !startKoinTransformer.hasKoinEntryPoint) {
             val hasAnyDefinitions = dslDefinitions.isNotEmpty() || annotationProcessor.getAllKnownDefinitions().isNotEmpty()
             if (hasAnyDefinitions) {
-                KoinPluginLogger.warn("compile-safety validation skipped — no Koin entry point in this compilation.")
+                KoinPluginLogger.disclose(
+                    "compile-safety validation skipped — no Koin entry point in this compilation.",
+                )
             }
         }
 
-        // Phase 4: Transform @Monitor annotated functions
-        // Wraps function bodies with Kotzilla trace calls for performance monitoring
-        KoinPluginLogger.debug { "Phase 4: Processing @Monitor annotations" }
-        val monitorTransformer = KoinMonitorTransformer(pluginContext)
-        moduleFragment.transform(monitorTransformer, null)
-        monitorTransformer.logSummary()
+        if (!kotzillaTracesMonitor) reportUntracedMonitor(moduleFragment)
 
-        // Final: emit one AI-assist CTA at the tail of the log if any Koin diagnostic fired.
+        // Final: the held notes, the hidden-notes line and the AI-assist CTA, at the tail of the log.
         // Pass our captured collector to dodge the parallel-daemon singleton race.
-        KoinPluginLogger.flushAiAssistCta(messageCollector)
+        KoinPluginLogger.flushTrailingLines(messageCollector)
 
         KoinPluginLogger.debug { "IR Phase completed" }
     }

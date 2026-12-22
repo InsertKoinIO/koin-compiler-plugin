@@ -1,0 +1,76 @@
+FILE: test.kt
+    package testpkg
+
+    public final class SessionScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class SessionClock : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionClock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class SessionTicker : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionTicker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final class SessionCache : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionCache| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(name = String(session)) public final class NamedSessionData : R|kotlin/Any| {
+        public constructor(): R|testpkg/NamedSessionData| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|() public final class BareScopeData : R|kotlin/Any| {
+        public constructor(): R|testpkg/BareScopeData| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final fun sessionTicker(): R|testpkg/SessionTicker| {
+        ^sessionTicker R|testpkg/SessionTicker.SessionTicker|()
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|() public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final fun sessionClock(): R|testpkg/SessionClock| {
+            ^sessionClock R|testpkg/SessionClock.SessionClock|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) @R|org/koin/core/annotation/Scoped|() public final class ScopedSessionData : R|kotlin/Any| {
+        public constructor(): R|testpkg/ScopedSessionData| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) @R|org/koin/core/annotation/Factory|() public final class SessionPresenter : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionPresenter| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public abstract interface SessionStore : R|kotlin/Any| {
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public abstract class BaseSessionData : R|kotlin/Any| {
+        public constructor(): R|testpkg/BaseSessionData| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: testpkg/testpkgAppModuleModule.kt
+    package testpkg
+
+    public final fun R|testpkg/AppModule|.module(): R|org/koin/core/module/Module|
