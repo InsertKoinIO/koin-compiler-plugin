@@ -618,6 +618,17 @@ sealed class KoinDiagnostic(
             "@Factory for a root definition.",
     )
 
+    /** KOIN-W018 — a definition's qualifier can't be read at compile time, like `named<T>()` in a generic helper. */
+    class UnreadableQualifier(
+        def: String,
+    ) : KoinDiagnostic(
+        code = "KOIN-W018",
+        severity = Severity.DISCLOSURE,
+        message = "The qualifier of $def can't be read at compile time, so compile safety does not check " +
+            "qualified requests for this type.\n  Use a fixed qualifier, like named<User>() or named(\"users\"), " +
+            "to have it checked.",
+    )
+
     /** KOIN-A001 — `@KoinViewModel` used without `io.insert-koin:koin-core-viewmodel`. */
     class MissingViewModelArtifact(
         def: String,

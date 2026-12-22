@@ -1,0 +1,2 @@
+[Koin][KOIN-W018] The qualifier of single<Cache> can't be read at compile time, so compile safety does not check qualified requests for this type.
+  Use a fixed qualifier, like named<User>() or named("users"), to have it checked.

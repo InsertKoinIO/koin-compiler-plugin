@@ -352,6 +352,8 @@ class KoinDSLTransformer(
         // construction detail, T is what runtime Koin actually registers.
         val definitionCallTypeArg: IrClass? = null,
         val definitionQualifier: QualifierValue? = null,
+        // The enclosing definition call passes a qualifier that can't be read (KOIN-W018).
+        val definitionQualifierUnknown: Boolean = false,
         val scopeTypeClass: IrClass? = null,
         val inScopeBlock: Boolean = false,
         val createQualifier: QualifierValue? = null,
@@ -909,9 +911,20 @@ class KoinDSLTransformer(
                 (expression.getTypeArgumentCompat(0)?.classifierOrNull as? IrClassSymbol)?.owner
             } else null
             val outerQualifier = extractQualifierArgument(expression, callee)
+            val qualifierUnknown = hasUnreadableQualifier(expression, callee)
+            if (qualifierUnknown && compileSafetyEnabled) {
+                val origin = originOf(expression)
+                KoinPluginLogger.report(
+                    KoinDiagnostic.UnreadableQualifier("$functionName<${outerTypeArg?.name ?: "?"}>"),
+                    origin.filePath,
+                    origin.line ?: -1,
+                    origin.column ?: -1,
+                )
+            }
             return current.copy(
                 definitionCall = functionName,
                 definitionQualifier = outerQualifier,
+                definitionQualifierUnknown = qualifierUnknown,
                 definitionCallTypeArg = outerTypeArg,
                 // `ScopeDSL.factory { }` is a member: its receiver says scope even outside any lambda rule.
                 inScopeBlock = current.inScopeBlock || callee.receiverFqName() == SCOPE_DSL_FQNAME,
@@ -1143,11 +1156,18 @@ class KoinDSLTransformer(
             val defType = definitionTypeMap[functionName]
             val providedClass = transformedCall.getTypeArgumentCompat(0)?.classifierOrNull?.owner as? IrClass
             if (defType != null && providedClass != null) {
-                val qualifier = extractQualifierArgument(transformedCall, callee) ?: qualifierExtractor.extractFromClass(providedClass)
+                val qualifierUnknown = hasUnreadableQualifier(transformedCall, callee)
+                val qualifier = extractQualifierArgument(transformedCall, callee)
+                    ?: qualifierExtractor.extractFromClass(providedClass).takeUnless { qualifierUnknown }
                 trackClassLookup(lookupTracker, currentFile, providedClass)
                 linkDeclarationsForIC(expectActualTracker, currentFile, providedClass)
-                val dslDef = transformedCall.buildDslDef(providedClass, defType, qualifier, providerOnly = true) {
+                val builtDef = transformedCall.buildDslDef(providedClass, defType, qualifier, providerOnly = true) {
                     parameterAnalyzer.requirementsForDslDefinition(providedClass, providerOnly = true)
+                }
+                val dslDef = if (qualifierUnknown) {
+                    builtDef.copy(qualifierUnknown = true).retainA3Metadata(builtDef)
+                } else {
+                    builtDef
                 }
                 _dslDefinitions.add(dslDef)
                 KoinPluginLogger.user { "Intercepting $functionName<${providedClass.name}> { ... } (provider-only)" }
@@ -1932,7 +1952,8 @@ class KoinDSLTransformer(
         scopeClass = if (defType == DefinitionType.SCOPED) transformContext.scopeTypeClass else null,
         modulePropertyId = transformContext.modulePropertyId,
         providerOnly = providerOnly,
-        qualifier = qualifier,
+        qualifier = qualifier.takeUnless { transformContext.definitionQualifierUnknown },
+        qualifierUnknown = transformContext.definitionQualifierUnknown,
         declaredAtRoot = !transformContext.inScopeBlock,
         registrationSourceFile = currentFile,
     ).attachA3Metadata(providedClass, requirements).apply {
@@ -1947,6 +1968,12 @@ class KoinDSLTransformer(
         val qualifierIndex = callee.regularParameters.indexOfFirst { it.name.asString() == "qualifier" }
         if (qualifierIndex < 0) return null
         return qualifierExtractor.extractFromExpression(call.getRegularArgument(qualifierIndex))
+    }
+
+    /** The call passes a `qualifier` that can't be read here, like `named<T>()` in a generic helper. */
+    private fun hasUnreadableQualifier(call: IrCall, callee: IrSimpleFunction): Boolean {
+        val qualifierIndex = callee.regularParameters.indexOfFirst { it.name.asString() == "qualifier" }
+        return qualifierIndex >= 0 && qualifierExtractor.isUnreadable(call.getRegularArgument(qualifierIndex))
     }
 
     /**
