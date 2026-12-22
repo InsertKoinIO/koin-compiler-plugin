@@ -44,7 +44,12 @@ class ComponentScanPackageMatcherTest {
     fun `trailing double star segment covers subpackages only`() {
         assertMatches(
             "com.example.**",
-            mapOf("com.example" to false, "com.example.a" to true, "com.example.a.b" to true, "com.examplex.a" to false),
+            mapOf(
+                "com.example" to false,
+                "com.example.a" to true,
+                "com.example.a.b" to true,
+                "com.examplex.a" to false,
+            ),
         )
     }
 
