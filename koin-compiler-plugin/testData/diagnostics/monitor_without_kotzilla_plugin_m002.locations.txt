@@ -1,0 +1,1 @@
+test.kt:11:1 [Koin][KOIN-M002] @Monitor is no longer processed by the Koin compiler plugin (since 1.2.4), so this module's @Monitor code is not traced: testpkg.MonitoredService, and 3 more.

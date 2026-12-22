@@ -14,7 +14,10 @@
 //            package "prov" regardless of prov's own compileSafety setting (that hint was never
 //            gated), but its REQUIREMENTS carrier (funcreqs_*) is the thing under test here.
 //   app    : @Module @ComponentScan("prov") + @KoinApplication + startKoin<MyApp>, compileSafety
-//            default (true). Scans prov → discovers provideThing as an ExternalFunctionDef.
+//            default (true). Scans prov → registers provideThing (1.2.4; before, only counted it).
+//
+// Since 1.2.4 app reads provideThing's requirements off the function itself, not its funcreqs
+// carrier: this pins the D001 outcome, whatever the producer's compileSafety.
 //
 // EXPECTED (funcreqs_* unconditional): app-root KOIN-D001 Missing dependency: Dep, required by
 // provideThing — proving app's validator still sees Thing's real requirement on Dep even though

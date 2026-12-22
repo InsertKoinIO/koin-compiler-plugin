@@ -47,6 +47,8 @@ import org.jetbrains.kotlin.platform.TargetPlatform
 import org.jetbrains.kotlin.platform.isJs
 import org.jetbrains.kotlin.platform.isWasm
 import org.jetbrains.kotlin.platform.konan.isNative
+import org.jetbrains.kotlin.platform.jvm.isJvm
+import org.jetbrains.kotlin.descriptors.Visibilities
 import org.koin.compiler.plugin.ComponentScanPackageMatcher
 import org.koin.compiler.plugin.KoinAnnotationFqNames
 import org.koin.compiler.plugin.KoinPluginConstants
@@ -139,6 +141,8 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
 
         // Generated names
         private val MODULE_FUNCTION_NAME = Name.identifier(KoinPluginConstants.MODULE_FUNCTION_NAME)
+        private val HINT_ANCHOR_NAME = Name.identifier(KoinPluginConstants.HINT_ANCHOR_NAME)
+        private const val HINT_ANCHOR_FILE_NAME = "KoinHintsAnchor.kt"
 
         // Hint package for all @Configuration modules and definition classes
         // Function names are label-specific: configuration_<label> (e.g., configuration_default, configuration_test)
@@ -312,6 +316,10 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
          */
         fun moduleScanFunctionRosterHintName(moduleId: String, defType: String): Name =
             Name.identifier("$COMPONENT_SCAN_FUNCTION_HINT_PREFIX${moduleId}_${defType}__roster")
+
+        /** Example: "com_example_AppModule" -> "componentscanempty_com_example_AppModule". */
+        fun moduleScanEmptyHintName(moduleId: String): Name =
+            Name.identifier("${KoinPluginConstants.COMPONENT_SCAN_EMPTY_HINT_PREFIX}$moduleId")
 
         /**
          * Build hint function name for a per-function definition inside a @Module class.
@@ -1611,6 +1619,10 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
             callableIds.add(CallableId(HINTS_PACKAGE, definitionFunctionHintFunctionName(defType)))
         }
 
+        if (declaresHintAnchor) {
+            callableIds.add(CallableId(HINTS_PACKAGE, HINT_ANCHOR_NAME))
+        }
+
         // Generate qualifier hint function for custom qualifier annotations
         // This enables cross-module discovery of custom qualifier annotations
         if (qualifierAnnotationInfos.isNotEmpty()) {
@@ -1684,9 +1696,35 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
             if (callableId.callableName == QUALIFIER_HINT_NAME) {
                 return generateQualifierHintFunctions(callableId)
             }
+
+            if (callableId.callableName == HINT_ANCHOR_NAME) {
+                return generateHintAnchorFunction(callableId)
+            }
         }
 
         return emptyList()
+    }
+
+    /**
+     * KLIB platforms only, root session only (one anchor per compilation). Its generated file is in
+     * the FIR output, so hints parented to it reach the KLIB metadata (KT-79565).
+     */
+    private val declaresHintAnchor: Boolean by lazy {
+        !session.moduleData.platform.isJvm() && session.moduleData.dependsOnDependencies.isEmpty()
+    }
+
+    private fun generateHintAnchorFunction(callableId: CallableId): List<FirNamedFunctionSymbol> {
+        if (!declaresHintAnchor) return emptyList()
+        return listOf(
+            createTopLevelFunction(
+                Key,
+                callableId,
+                session.builtinTypes.unitType.coneType,
+                containingFileName = HINT_ANCHOR_FILE_NAME
+            ) {
+                visibility = Visibilities.Private
+            }.symbol
+        )
     }
 
     /** Hint functions for @Configuration modules. Function name is label-specific: configuration_<label>. */
@@ -1811,7 +1849,8 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
      * Cross-module top-level FUNCTION discovery hints. Function name format:
      * definition_function_<type> (e.g., definition_function_single). The hint carries the return
      * type as the parameter type (what the function provides), plus additional parameters
-     * encoding bindings, scope, and qualifier metadata.
+     * encoding bindings, scope, and qualifier metadata, and last the function itself (`funcref_`)
+     * so the scanning module can register it.
      */
     private fun generateDefinitionFunctionHintFunctions(callableId: CallableId, funcDefType: String): List<FirNamedFunctionSymbol> {
         val matchingFunctions = definitionFunctionInfos.filter { it.definitionType == funcDefType }
@@ -1853,6 +1892,10 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
                     val sanitized = funcPackage.replace(".", "_")
                     valueParameter(Name.identifier("funcpkg_$sanitized"), session.builtinTypes.unitType.coneType)
                 }
+                valueParameter(
+                    KoinPluginConstants.functionRefHintParamName(funcInfo.functionSymbol.callableId),
+                    session.builtinTypes.unitType.coneType,
+                )
             }.apply { markAsDeprecatedHidden() }.symbol
         }
     }

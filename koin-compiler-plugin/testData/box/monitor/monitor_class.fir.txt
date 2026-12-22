@@ -12,30 +12,17 @@ FILE: test.kt
             ^getMessage String(hello)
         }
 
-        private final fun privateMethod(): R|kotlin/Int| {
-            ^privateMethod Int(0)
-        }
-
-    }
-    public final class RegularService : R|kotlin/Any| {
-        public constructor(): R|RegularService| {
-            super<R|kotlin/Any|>()
-        }
-
-        public final fun getValue(): R|kotlin/Int| {
-            ^getValue Int(100)
-        }
-
     }
     public final fun box(): R|kotlin/String| {
-        lval regular: R|RegularService| = R|/RegularService.RegularService|()
-        lval v: R|kotlin/Int| = R|<local>/regular|.R|/RegularService.getValue|()
+        lval service: R|MonitoredService| = R|/MonitoredService.MonitoredService|()
+        lval value: R|kotlin/Int| = R|<local>/service|.R|/MonitoredService.getValue|()
+        lval message: R|kotlin/String| = R|<local>/service|.R|/MonitoredService.getMessage|()
         ^box when () {
-            ==(R|<local>/v|, Int(100)) ->  {
+            ==(R|<local>/value|, Int(42)) && ==(R|<local>/message|, String(hello)) ->  {
                 String(OK)
             }
             else ->  {
-                <strcat>(String(FAIL: v=), R|<local>/v|)
+                <strcat>(String(FAIL: value=), R|<local>/value|, String( message=), R|<local>/message|)
             }
         }
 

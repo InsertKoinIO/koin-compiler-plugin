@@ -7,7 +7,7 @@ A native Kotlin Compiler Plugin for [Koin](https://insert-koin.io/) dependency i
 ```kotlin
 // build.gradle.kts
 plugins {
-    id("io.insert-koin.compiler.plugin") version "1.2.1"
+    id("io.insert-koin.compiler.plugin") version "1.2.4"
 }
 
 dependencies {
@@ -16,6 +16,21 @@ dependencies {
     implementation("io.insert-koin:koin-annotations:4.2.0")
 }
 ```
+
+## Koin Skills — for AI Coding Agents
+
+The official [Koin skills](https://github.com/InsertKoinIO/koin-skills) teach your coding agent to use the Compiler Plugin: Compiler Plugin DSL or annotations, compile-time checks, and migration from Koin KSP or another DI framework.
+
+```
+# Claude Code
+/plugin marketplace add InsertKoinIO/koin-skills
+/plugin install koin@koin-skills
+
+# Cursor, Codex, Copilot and other agents
+npx skills add InsertKoinIO/koin-skills
+```
+
+Both commands install from the [koin-skills repository](https://github.com/InsertKoinIO/koin-skills) on GitHub (`npx skills` needs Node.js 22+). See [AI Agents and Koin Skills](https://insert-koin.io/docs/tooling/ai-agents).
 
 ## Usage
 
@@ -80,7 +95,7 @@ fun main() {
 ```kotlin
 // build.gradle.kts
 koinCompiler {
-    userLogs = true           // Log component detection
+    userLogs = true           // Log component detection and compile-safety notes
     debugLogs = true          // Log internal processing (verbose)
     unsafeDslChecks = true    // Validates create() is the only instruction in lambda (default: true)
     skipDefaultValues = true  // Skip injection for parameters with default values (default: true)
@@ -90,8 +105,9 @@ koinCompiler {
 ## Compatibility
 
 - **Koin**: 4.2.0+
-- **Kotlin**: K2 compiler required. One artifact spans **Kotlin 2.3.20 → 2.4.20**.
-  Verified versions: `2.3.20`, `2.4.0`, `2.4.10`, `2.4.20`. Another patch in one of
+- **Kotlin**: K2 compiler required. One artifact spans **Kotlin 2.3.20 → 2.5.0**.
+  Verified versions: `2.3.20`, `2.4.0`, `2.4.10`, `2.4.20`, `2.4.21`, `2.5.0`. Kotlin 2.5.0 needs
+  plugin `1.3.0-Beta1` or later: 1.2.4 and earlier do not compile on it. Another patch in one of
   those lines is not assumed compatible — Kotlin ships feature releases in the `.20`
   patch slot — so an unverified version compiles with a warning naming the verified list.
   Annotation-based (`@Module` / `@ComponentScan`) **WASM/JS** requires **Kotlin 2.4.0**

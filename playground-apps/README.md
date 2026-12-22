@@ -11,6 +11,7 @@ Two identical multi-module Android apps — one using **Annotations**, one using
 | `app-annotations/` | `@Singleton`, `@Module`, `@ComponentScan`, `@Configuration`, `@KoinApplication` | 2.4.0 | Annotation-driven with auto-discovery |
 | `app-dsl/` | `single<T>()`, `factory<T>()`, `viewModel<T>()`, `create(::fn)`, `bind` | 2.4.0 | DSL with explicit module composition |
 | `app-floor-2320/` | minimal DSL (JVM-only) | **2.3.20 (floor)** | Guard for the oldest supported Kotlin; quick probe of any line via `-PkotlinVersion=` |
+| `app-kmp-klib-hints/` | annotations + DSL across KMP modules (jvm, wasmJs, iosArm64) | 2.4.20 | Cross-module hints reach the KLIB (#105, #106, #113); `./verify.sh` RED/GREEN matrix |
 
 Both use the **Koin Compiler Plugin** for compile-time dependency validation.
 
@@ -163,6 +164,11 @@ multi-hop `@Configuration` discovery work already on this branch, unrelated to w
 changed. **Treat the annotation-path fix as observed, not guaranteed — re-run this scenario on both
 apps before relying on either claim for a release** (re-run 2026-09-09 on 1.2.1: the plain
 incremental build again caught it, 3 × `KOIN-D001`), this is not something to "fix" by editing further.
+
+> **2026-12-07, plugin 1.3.0-Beta1: the `app-dsl` gap depends on the Kotlin version.** On Kotlin 2.5.0 the
+> incremental build **fails** with `KOIN-D001` for `UserPreferencesDataSource` (the modules downstream of
+> `:core:datastore` recompile). On Kotlin 2.4.10 it still passes silently, with 1.3.0-Beta1 and with 1.2.4.
+> Observed on one true incremental run, cause not investigated: note the Kotlin version when you re-run it.
 
 | App | Edit | Expected without clean | Expected after full clean |
 |---|---|---|---|

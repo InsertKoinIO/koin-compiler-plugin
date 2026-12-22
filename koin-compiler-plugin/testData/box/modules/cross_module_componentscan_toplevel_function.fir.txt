@@ -1,0 +1,100 @@
+Module: lib
+FILE: Clock.kt
+    package lib
+
+    public abstract interface Clock : R|kotlin/Any| {
+    }
+    public final class SystemClock : R|lib/Clock| {
+        public constructor(zone: R|lib/Zone|): R|lib/SystemClock| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val zone: R|lib/Zone| = R|<local>/zone|
+            public get(): R|lib/Zone|
+
+    }
+    @R|org/koin/core/annotation/Singleton|() public final class Zone : R|kotlin/Any| {
+        public constructor(): R|lib/Zone| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Label : R|kotlin/Any| {
+        public constructor(value: R|kotlin/String|): R|lib/Label| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val value: R|kotlin/String| = R|<local>/value|
+            public get(): R|kotlin/String|
+
+    }
+    @R|org/koin/core/annotation/Singleton|() public final fun provideClock(zone: R|lib/Zone|): R|lib/Clock| {
+        ^provideClock R|lib/SystemClock.SystemClock|(R|<local>/zone|)
+    }
+    @R|org/koin/core/annotation/Factory|() @R|org/koin/core/annotation/Named|(value = String(utc)) public final fun provideUtcLabel(): R|lib/Label| {
+        ^provideUtcLabel R|lib/Label.Label|(String(utc))
+    }
+FILE: org/koin/plugin/hints/libZoneDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_single(contributed: R|lib/Zone|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/lib_provideClock_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_single(contributed: R|lib/Clock|, funcref_lib$2fprovideClock: R|kotlin/Unit|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/lib_provideUtcLabel_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_factory(contributed: R|lib/Label|, qualifier_utc: R|kotlin/Unit|, funcref_lib$2fprovideUtcLabel: R|kotlin/Unit|): R|kotlin/Unit|
+Module: app
+FILE: Ticker.kt
+    package app
+
+    @R|org/koin/core/annotation/Singleton|() public final class Ticker : R|kotlin/Any| {
+        public constructor(clock: R|lib/Clock|): R|app/Ticker| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val clock: R|lib/Clock| = R|<local>/clock|
+            public get(): R|lib/Clock|
+
+    }
+FILE: appmodule.kt
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib), String(app))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: test.kt
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/AppModule.AppModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval ticker: R|app/Ticker| = R|<local>/koin|.R|org/koin/core/Koin.get|<R|app/Ticker|>()
+        when () {
+            (R|<local>/ticker|.R|app/Ticker.clock| !is R|lib/SystemClock|) ->  {
+                ^box <strcat>(String(FAIL: clock=), R|<local>/ticker|.R|app/Ticker.clock|)
+            }
+        }
+
+        when () {
+            !==(R|<local>/koin|.R|org/koin/core/Koin.get|<R|lib/Clock|>(), R|<local>/ticker|.R|app/Ticker.clock|) ->  {
+                ^box String(FAIL: Clock is not a single)
+            }
+        }
+
+        lval label: R|lib/Label| = R|<local>/koin|.R|org/koin/core/Koin.get|<R|lib/Label|>(R|org/koin/core/qualifier/named|(String(utc)))
+        ^box when () {
+            ==(R|<local>/label|.R|lib/Label.value|, String(utc)) ->  {
+                String(OK)
+            }
+            else ->  {
+                <strcat>(String(FAIL: label=), R|<local>/label|.R|lib/Label.value|)
+            }
+        }
+
+    }
+FILE: /appModuleModule.kt
+    public final fun R|AppModule|.module(): R|org/koin/core/module/Module|

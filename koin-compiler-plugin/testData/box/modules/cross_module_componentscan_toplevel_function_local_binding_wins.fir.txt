@@ -1,0 +1,91 @@
+Module: lib
+FILE: Clock.kt
+    package lib
+
+    public abstract interface Clock : R|kotlin/Any| {
+    }
+    public final class DefaultClock : R|lib/Clock| {
+        public constructor(): R|lib/DefaultClock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class UtcClock : R|lib/Clock| {
+        public constructor(): R|lib/UtcClock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Singleton|() public final fun provideClock(): R|lib/Clock| {
+        ^provideClock R|lib/DefaultClock.DefaultClock|()
+    }
+    @R|org/koin/core/annotation/Singleton|(binds = <collectionLiteralCall>(<getClass>(Q|lib/Clock|))) public final fun provideDefaultClock(): R|lib/DefaultClock| {
+        ^provideDefaultClock R|lib/DefaultClock.DefaultClock|()
+    }
+    @R|org/koin/core/annotation/Singleton|() @R|org/koin/core/annotation/Named|(value = String(utc)) public final fun provideUtcClock(): R|lib/Clock| {
+        ^provideUtcClock R|lib/UtcClock.UtcClock|()
+    }
+FILE: org/koin/plugin/hints/lib_provideClock_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_single(contributed: R|lib/Clock|, funcref_lib$2fprovideClock: R|kotlin/Unit|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/lib_provideDefaultClock_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_single(contributed: R|lib/DefaultClock|, binding0: R|lib/Clock|, funcref_lib$2fprovideDefaultClock: R|kotlin/Unit|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/lib_provideUtcClock_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_single(contributed: R|lib/Clock|, qualifier_utc: R|kotlin/Unit|, funcref_lib$2fprovideUtcClock: R|kotlin/Unit|): R|kotlin/Unit|
+Module: app
+FILE: SystemClock.kt
+    package app
+
+    @R|org/koin/core/annotation/Singleton|() public final class SystemClock : R|lib/Clock| {
+        public constructor(): R|app/SystemClock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: appmodule.kt
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib), String(app))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: test.kt
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/AppModule.AppModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval clock: R|lib/Clock| = R|<local>/koin|.R|org/koin/core/Koin.get|<R|lib/Clock|>()
+        when () {
+            (R|<local>/clock| !is R|app/SystemClock|) ->  {
+                ^box <strcat>(String(FAIL: Clock resolved to ), <getClass>(R|<local>/clock|).R|SubstitutionOverride<kotlin/reflect/KClass.simpleName: R|kotlin/String?|>|)
+            }
+        }
+
+        when () {
+            ==(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|lib/DefaultClock|>(), Null(null)) ->  {
+                ^box String(FAIL: DefaultClock not registered)
+            }
+        }
+
+        lval utc: R|lib/Clock?| = R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|lib/Clock|>(R|org/koin/core/qualifier/named|(String(utc)))
+        ^box when () {
+            (R|<local>/utc| is R|lib/UtcClock|) ->  {
+                String(OK)
+            }
+            else ->  {
+                <strcat>(String(FAIL: utc Clock resolved to ), R|<local>/utc|?.{ $subj$.R|kotlin/let|<R|lib/Clock|, R|kotlin/String?|>(<L> = let@fun <anonymous>(it: R|lib/Clock|): R|kotlin/String?| <inline=Inline, kind=EXACTLY_ONCE>  {
+                    ^ <getClass>(R|<local>/it|).R|SubstitutionOverride<kotlin/reflect/KClass.simpleName: R|kotlin/String?|>|
+                }
+                ) })
+            }
+        }
+
+    }
+FILE: /appModuleModule.kt
+    public final fun R|AppModule|.module(): R|org/koin/core/module/Module|

@@ -60,6 +60,11 @@ val instance = MyService(koin.scope.get(), koin.scope.get())
 
 **Processed by**: `KoinDSLTransformer.handleScopeCreate()`
 
+`create()` only works with a `::constructor` or `::function` reference. Any other argument (a value
+of function type, an anonymous function) fails the build with `KOIN-S002`: the call cannot be
+generated, and the stub it would leave in place throws at runtime. A project's own `create`
+extension on `Scope`, called with such an argument, does not get this error.
+
 This is the only place where constructor reference syntax is **rewritten into codegen**. Koin's own
 `singleOf(::T)`/`factoryOf(::T)`/`scopedOf(::T)`/`viewModelOf(::T)` and `Scope.new(::T)` also use
 constructor-reference syntax and are left untouched (they already resolve their own args at
@@ -146,16 +151,21 @@ buildWorker(MyWorker::class, null) { scope, params ->
 
 **Input**:
 ```kotlin
+@Scope(SessionScope::class)
 @Scoped
 class SessionData(val userId: String)
 ```
 
-**Generated**:
+**Generated** (in module body):
 ```kotlin
-buildScoped(SessionData::class, null) { scope, params ->
-    SessionData(scope.get())
+scope<SessionScope> {
+    buildScoped(SessionData::class, null) { scope, params ->
+        SessionData(scope.get())
+    }
 }
 ```
+
+`@Scoped` needs a scope: `@Scope(MyScope::class)`, `@Scope(name = "...")` or a scope archetype (5.2). Without one, no definition is generated and the plugin reports `KOIN-W017`.
 
 ### 2.6 Top-Level Functions
 
@@ -216,6 +226,9 @@ val AppModule.module: Module get() = module {
 - Function parameters are injected via `scope.get()` (like constructor parameters)
 - No dispatch receiver needed (top-level functions are called directly)
 - All parameter annotations work: `@Named`, `@InjectedParam`, `@Property`, nullable, `Lazy<T>`, `List<T>`
+- Bindings are explicit only (`binds = [...]`): a function's return type isn't auto-bound to its supertypes
+
+**From another Gradle module** (since 1.2.4): a public top-level function that no `@ComponentScan` of its own module covers is registered by the module that scans its package, as a scanned class is. Matching uses the function's own package. A type the scanning module already provides, a binding included, stays its own: the function is not registered for it (`@Singleton class SystemClock : Clock` keeps `Clock` from `@Singleton fun provideClock(): Clock`), and a function that only binds it is registered without that binding. A module or DSL definition registered by hand for such a function now duplicates it: remove it. Only a public function is registered: an `internal` or `private` one is neither registered nor counted, so a definition that needs it gets KOIN-D001. A library built with a plugin before 1.2.4 doesn't name its functions in its hints: rebuild it, or its functions are missing too.
 
 **With parameter annotations**:
 ```kotlin
@@ -414,14 +427,17 @@ buildFactory(ProfileService::class, null) { scope, params ->
 
 **Input**:
 ```kotlin
+@Scope(SessionScope::class)
 @Scoped
 class ScopedService(val scope: Scope)
 ```
 
 **Output**:
 ```kotlin
-buildScoped(ScopedService::class, null) { scope, params ->
-    ScopedService(scope)  // passes the scope receiver directly
+scope<SessionScope> {
+    buildScoped(ScopedService::class, null) { scope, params ->
+        ScopedService(scope)  // passes the scope receiver directly
+    }
 }
 ```
 
@@ -767,6 +783,8 @@ scope<MyScope> {
     }
 }
 ```
+
+`@Scope` needs a definition annotation next to it (`@Scoped`, `@Factory`…). `@Scope` alone generates nothing and the plugin reports `KOIN-W016`. A future release makes `@Scope` alone a scoped definition, as Koin Annotations (KSP) does.
 
 ### 5.2 Scope Archetypes
 
