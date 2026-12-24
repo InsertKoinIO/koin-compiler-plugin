@@ -699,4 +699,51 @@ class BindingRegistryTest {
             qualifier = qualifier
         )
     }
+
+    // ================================================================================
+    // ProviderIndex
+    // ================================================================================
+
+    private fun providerKey(fqName: String?, classId: String?, qualifier: String? = null) =
+        BindingRegistry.ProviderKey(
+            TypeKey(classId?.let { ClassId.topLevel(FqName(it)) }, fqName?.let { FqName(it) }),
+            qualifier?.let { QualifierValue.StringQualifier(it) },
+            null,
+        )
+
+    private fun typeKey(fqName: String?, classId: String?) =
+        TypeKey(classId?.let { ClassId.topLevel(FqName(it)) }, fqName?.let { FqName(it) })
+
+    @Test
+    fun `provider index matches by fqName when both sides have one`() {
+        val a = providerKey("com.A", "com.A")
+        val aNamed = providerKey("com.A", "com.A", qualifier = "x")
+        val b = providerKey("com.B", "com.B")
+        val index = BindingRegistry.ProviderIndex(listOf(a, b, aNamed))
+
+        assertEquals(listOf(a, aNamed), index.candidates(typeKey("com.A", "com.A")))
+        assertEquals(listOf(a, aNamed), index.candidates(typeKey("com.A", null)))
+        assertEquals(emptyList(), index.candidates(typeKey("com.C", "com.C")))
+    }
+
+    @Test
+    fun `provider index ignores classId when both sides have an fqName`() {
+        val provider = providerKey("com.A", "com.Shared")
+        val index = BindingRegistry.ProviderIndex(listOf(provider))
+
+        assertEquals(emptyList(), index.candidates(typeKey("com.B", "com.Shared")))
+    }
+
+    @Test
+    fun `provider index falls back to classId when one side has no fqName`() {
+        val withFqName = providerKey("com.A", "com.A")
+        val classIdOnly = providerKey(null, "com.A")
+        val fqNameOnly = providerKey("com.A", null)
+        val index = BindingRegistry.ProviderIndex(listOf(classIdOnly, withFqName, fqNameOnly))
+
+        assertEquals(listOf(classIdOnly, withFqName, fqNameOnly), index.candidates(typeKey("com.A", "com.A")))
+        assertEquals(listOf(classIdOnly, withFqName), index.candidates(typeKey(null, "com.A")))
+        assertEquals(listOf(withFqName, fqNameOnly), index.candidates(typeKey("com.A", null)))
+        assertEquals(emptyList(), index.candidates(typeKey(null, null)))
+    }
 }

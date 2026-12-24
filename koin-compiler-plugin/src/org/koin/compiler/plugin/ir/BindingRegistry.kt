@@ -352,6 +352,8 @@ class BindingRegistry {
             }
         }
 
+        val providerIndex = ProviderIndex(providedTypes)
+
         // Only validate requirements from the specified subset (or all if not specified)
         val toValidate = definitionsToValidate ?: definitions
 
@@ -419,7 +421,7 @@ class BindingRegistry {
                 }
 
                 // Look for a matching provider
-                val found = findProvider(req, providedTypes, defScopeClass)
+                val found = findProvider(req, providerIndex, defScopeClass)
                 if (found) {
                     KoinPluginLogger.debug { "      OK '${req.paramName}': ${req.typeKey.render()}" }
                 } else if (topologyUnknown) {
@@ -441,7 +443,7 @@ class BindingRegistry {
                     // root is still one underlying miss, not one report per root.
                     val dedupKey = "$defName|${req.paramName}|${req.typeKey.render()}|${qualifierDisplay(req.qualifier)}"
                     if (reportedMissingDeps == null || reportedMissingDeps.add(dedupKey)) {
-                        reportMissingDependency(req, defName, owningModule, providedTypes, def.origin, loadTrace)
+                        reportMissingDependency(req, defName, owningModule, providerIndex, def.origin, loadTrace)
                         errorCount++
                     }
                 }
@@ -518,7 +520,7 @@ class BindingRegistry {
         if (primaryToDef.size < 1) return 0
 
         // Adjacency: primary -> set of primary keys reachable in one step.
-        val allKeys = keyToPrimary.keys
+        val providerIndex = ProviderIndex(keyToPrimary.keys)
         val adj = HashMap<ProviderKey, List<ProviderKey>>(primaryToDef.size)
         for ((primary, def) in primaryToDef) {
             val edges = LinkedHashSet<ProviderKey>()
@@ -528,7 +530,7 @@ class BindingRegistry {
                 val reqFqName = req.typeKey.fqName?.asString() ?: req.typeKey.classId?.asFqNameString()
                 if (reqFqName != null && ProvidedTypeRegistry.isProvided(reqFqName)) continue
                 if (reqFqName != null && isWhitelistedType(reqFqName)) continue
-                val matchedKey = findMatchingProvider(req, allKeys, def.scopeClass) ?: continue
+                val matchedKey = findMatchingProvider(req, providerIndex, def.scopeClass) ?: continue
                 val target = keyToPrimary[matchedKey] ?: continue
                 edges += target
             }
@@ -561,12 +563,10 @@ class BindingRegistry {
      */
     private fun findProvider(
         req: Requirement,
-        providedTypes: Set<ProviderKey>,
-        consumerScopeClass: IrClass?
+        providers: ProviderIndex,
+        consumerScopeClass: IrClass?,
     ): Boolean {
-        for (provider in providedTypes) {
-            if (!typeKeysMatch(req.typeKey, provider.typeKey)) continue
-
+        for (provider in providers.candidates(req.typeKey)) {
             // Qualifier must match
             if (!qualifiersMatch(req.qualifier, provider.qualifier)) {
                 KoinPluginLogger.debug { "        type match ${req.typeKey.render()} but qualifier mismatch: required=${req.qualifier?.debugString()} vs provided=${provider.qualifier?.debugString()}" }
@@ -599,11 +599,10 @@ class BindingRegistry {
      */
     private fun findMatchingProvider(
         req: Requirement,
-        providedTypes: Set<ProviderKey>,
+        providers: ProviderIndex,
         consumerScopeClass: IrClass?,
     ): ProviderKey? {
-        for (provider in providedTypes) {
-            if (!typeKeysMatch(req.typeKey, provider.typeKey)) continue
+        for (provider in providers.candidates(req.typeKey)) {
             if (!qualifiersMatch(req.qualifier, provider.qualifier)) continue
             val providerScope = provider.scopeClass
             if (providerScope == null) return provider
@@ -637,7 +636,7 @@ class BindingRegistry {
         req: Requirement,
         defName: String,
         moduleName: String,
-        providedTypes: Set<ProviderKey>,
+        providers: ProviderIndex,
         origin: SourceOrigin?,
         loadTrace: (moduleId: String) -> LoadTrace?,
     ) {
@@ -648,8 +647,8 @@ class BindingRegistry {
         val qualifierStr = qualifierDisplay(req.qualifier)
 
         // Hint: find similar bindings (same type, different qualifier)
-        val similarBindings = providedTypes.filter { provider ->
-            typeKeysMatch(req.typeKey, provider.typeKey) && !qualifiersMatch(req.qualifier, provider.qualifier)
+        val similarBindings = providers.candidates(req.typeKey).filter { provider ->
+            !qualifiersMatch(req.qualifier, provider.qualifier)
         }
         val hint: String? = if (similarBindings.isNotEmpty()) {
             buildString {
@@ -744,6 +743,46 @@ class BindingRegistry {
     ) {
         /** Scope FqName for comparison (null = root scope). */
         val scopeFqName: String? get() = scopeClass?.fqNameWhenAvailable?.asString()
+    }
+
+    /**
+     * Providers grouped by type, so a lookup does not scan every provider.
+     * [candidates] returns exactly the providers [typeKeysMatch] accepts, in registration order.
+     */
+    internal class ProviderIndex(providers: Collection<ProviderKey>) {
+        private val all = providers.toList()
+        private val byFqName = HashMap<FqName, MutableList<Int>>()
+        private val byClassId = HashMap<ClassId, MutableList<Int>>()
+        private val byClassIdWithoutFqName = HashMap<ClassId, MutableList<Int>>()
+
+        init {
+            all.forEachIndexed { position, provider ->
+                val fqName = provider.typeKey.fqName
+                val classId = provider.typeKey.classId
+                if (fqName != null) byFqName.getOrPut(fqName) { mutableListOf() }.add(position)
+                if (classId != null) {
+                    byClassId.getOrPut(classId) { mutableListOf() }.add(position)
+                    if (fqName == null) byClassIdWithoutFqName.getOrPut(classId) { mutableListOf() }.add(position)
+                }
+            }
+        }
+
+        fun candidates(required: TypeKey): List<ProviderKey> {
+            val fqName = required.fqName
+            val classId = required.classId
+            val positions = if (fqName == null) {
+                classId?.let { byClassId[it] }
+            } else {
+                val sameFqName = byFqName[fqName]
+                val sameClassId = classId?.let { byClassIdWithoutFqName[it] }
+                if (sameFqName != null && sameClassId != null) {
+                    (sameFqName + sameClassId).sorted()
+                } else {
+                    sameFqName ?: sameClassId
+                }
+            }
+            return positions?.map { all[it] }.orEmpty()
+        }
     }
 
     // ================================================================================
