@@ -1068,8 +1068,11 @@ class KoinDSLTransformer(
 
         // Propagate qualifier from create(::ref) to enclosing definition call.
         // When single { create(::qualifiedFunc) } is used, the qualifier from the function
-        // must be applied to the single definition registration
-        if (functionName in definitionNames && propagatedQualifier != null) {
+        // must be applied to the single definition registration.
+        // A call that already has a qualifier is left as written: koin-core then builds the key at
+        // runtime (its format for an enum depends on the Koin version and on R8), and registers the
+        // type the user declared.
+        if (functionName in definitionNames && propagatedQualifier != null && !transformedCall.passesQualifier()) {
             val returnClass = propagatedReturnClass!!
             return handleDefinitionWithCreateQualifier(
                 transformedCall, receiver, receiverClassifier, functionName, returnClass, propagatedQualifier
@@ -1940,13 +1943,23 @@ class KoinDSLTransformer(
         if (origin?.filePath == null) origin = originOf(this@buildDslDef)
     }
 
-    /** SHARED helper (CODEGEN reads it for the rewritten call's qualifier arg; SAFETY reads it for
-     *  the collected DslDef's qualifier). Resolve the `qualifier` value argument (by parameter
-     *  name) of a Koin DSL definition call, if present. */
-    private fun extractQualifierArgument(call: IrCall, callee: IrSimpleFunction): QualifierValue? {
-        val qualifierIndex = callee.regularParameters.indexOfFirst { it.name.asString() == "qualifier" }
-        if (qualifierIndex < 0) return null
-        return qualifierExtractor.extractFromExpression(call.getRegularArgument(qualifierIndex))
+    /** SAFETY ONLY — the collected DslDef's qualifier. Resolve the `qualifier` value argument (by
+     *  parameter name) of a Koin DSL definition call, if present. CODEGEN never needs the value: a
+     *  call that passes one is not rewritten, see [passesQualifier]. */
+    private fun extractQualifierArgument(call: IrCall, callee: IrSimpleFunction): QualifierValue? =
+        qualifierExtractor.extractFromExpression(call.qualifierArgument(callee))
+
+    /** The expression passed for the `qualifier` parameter of a Koin DSL definition call, if any. */
+    private fun IrCall.qualifierArgument(callee: IrSimpleFunction): IrExpression? {
+        val index = callee.regularParameters.indexOfFirst { it.name.asString() == "qualifier" }
+        return if (index < 0) null else getRegularArgument(index)
+    }
+
+    /** CODEGEN — true when the user wrote a qualifier on this definition call, even one that can't
+     *  be read at compile time. */
+    private fun IrCall.passesQualifier(): Boolean {
+        val argument = qualifierArgument(symbol.owner) ?: return false
+        return !(argument is IrConst && argument.value == null)
     }
 
     /**
@@ -2010,9 +2023,9 @@ class KoinDSLTransformer(
      *   Function -> function(get(), get(), ...)
      * Each branch resolves a qualifier for TWO reasons at once: CODEGEN needs it propagated to
      * `transformContext.createQualifier` so the enclosing `single { create(::T) }` call rewrites
-     * with the right qualifier (see handleDefinitionWithCreateQualifier); SAFETY needs the exact
-     * same value on the collected DslDef. Computed once, used both ways — see each branch's
-     * `// SAFETY:` / `// CODEGEN:` comments for which line is which.
+     * with the right qualifier (see handleDefinitionWithCreateQualifier), unless that call passes
+     * its own; SAFETY needs the exact same value on the collected DslDef. Computed once, used both
+     * ways — see each branch's `// SAFETY:` / `// CODEGEN:` comments for which line is which.
      */
     private fun handleScopeCreate(
         call: IrCall,

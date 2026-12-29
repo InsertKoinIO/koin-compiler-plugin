@@ -1,0 +1,111 @@
+FILE: test.kt
+    public final enum class Mode : R|kotlin/Enum<Mode>| {
+        private constructor(): R|Mode| {
+            super<R|kotlin/Enum<Mode>|>()
+        }
+
+        public final static enum entry A: R|Mode|
+        public final static enum entry B: R|Mode|
+        public final static fun values(): R|kotlin/Array<Mode>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|Mode| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<Mode>|
+            public get(): R|kotlin/enums/EnumEntries<Mode>|
+
+    }
+    @R|org/koin/core/annotation/Named|(value = String(annotated)) public final class ByConstructor : R|kotlin/Any| {
+        public constructor(): R|ByConstructor| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class ByFunction : R|kotlin/Any| {
+        public constructor(): R|ByFunction| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Named|(value = String(annotated)) public final fun provideByFunction(): R|ByFunction| {
+        ^provideByFunction R|/ByFunction.ByFunction|()
+    }
+    public final fun runtimeKey(): R|kotlin/String| {
+        ^runtimeKey R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(run), String(time))).R|kotlin/collections/joinToString|<R|kotlin/String|>(String())
+    }
+    public final fun box(): R|kotlin/String| {
+        lval m: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|ByConstructor|>(R|org/koin/core/qualifier/named|<R|Mode|>(Q|Mode|.R|/Mode.A|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|ByConstructor| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|ByConstructor|>(::R|/ByConstructor.ByConstructor|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|ByConstructor|>(R|org/koin/core/qualifier/named|<R|Mode|>(Q|Mode|.R|/Mode.B|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|ByConstructor| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|ByConstructor|>(::R|/ByConstructor.ByConstructor|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|ByConstructor|>(R|org/koin/core/qualifier/named|(String(constant)), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|ByConstructor| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|ByConstructor|>(::R|/ByConstructor.ByConstructor|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|ByConstructor|>(R|org/koin/core/qualifier/named|(R|/runtimeKey|()), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|ByConstructor| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|ByConstructor|>(::R|/ByConstructor.ByConstructor|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|ByFunction|>(R|org/koin/core/qualifier/named|<R|Mode|>(Q|Mode|.R|/Mode.A|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|ByFunction| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|ByFunction|>(::R|/provideByFunction|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|ByFunction|>(R|org/koin/core/qualifier/named|<R|Mode|>(Q|Mode|.R|/Mode.B|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|ByFunction| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|ByFunction|>(::R|/provideByFunction|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|ByFunction|>(R|org/koin/core/qualifier/named|(String(constant)), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|ByFunction| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|ByFunction|>(::R|/provideByFunction|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|ByFunction|>(R|org/koin/core/qualifier/named|(R|/runtimeKey|()), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|ByFunction| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|ByFunction|>(::R|/provideByFunction|)
+            }
+            )
+        }
+        )
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|<local>/m|)
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval keys: R|kotlin/collections/List<org/koin/core/qualifier/Qualifier>| = R|kotlin/collections/listOf|<R|org/koin/core/qualifier/Qualifier|>(vararg(R|org/koin/core/qualifier/named|<R|Mode|>(Q|Mode|.R|/Mode.A|), R|org/koin/core/qualifier/named|<R|Mode|>(Q|Mode|.R|/Mode.B|), R|org/koin/core/qualifier/named|(String(constant)), R|org/koin/core/qualifier/named|(String(runtime))))
+        lval constructed: R|kotlin/collections/List<ByConstructor>| = R|<local>/keys|.R|kotlin/collections/map|<R|org/koin/core/qualifier/Qualifier|, R|ByConstructor|>(<L> = map@fun <anonymous>(it: R|org/koin/core/qualifier/Qualifier|): R|ByConstructor| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|ByConstructor|>(R|<local>/it|) ?: ^box <strcat>(String(FAIL: no ByConstructor for ), R|<local>/it|)
+        }
+        )
+        when () {
+            !=(R|<local>/constructed|.R|kotlin/collections/toSet|<R|ByConstructor|>().R|SubstitutionOverride<kotlin/collections/Set.size: R|kotlin/Int|>|, R|<local>/keys|.R|SubstitutionOverride<kotlin/collections/List.size: R|kotlin/Int|>|) ->  {
+                ^box String(FAIL: ByConstructor definitions collapsed)
+            }
+        }
+
+        lval provided: R|kotlin/collections/List<ByFunction>| = R|<local>/keys|.R|kotlin/collections/map|<R|org/koin/core/qualifier/Qualifier|, R|ByFunction|>(<L> = map@fun <anonymous>(it: R|org/koin/core/qualifier/Qualifier|): R|ByFunction| <inline=Inline, kind=UNKNOWN>  {
+            ^ R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|ByFunction|>(R|<local>/it|) ?: ^box <strcat>(String(FAIL: no ByFunction for ), R|<local>/it|)
+        }
+        )
+        when () {
+            !=(R|<local>/provided|.R|kotlin/collections/toSet|<R|ByFunction|>().R|SubstitutionOverride<kotlin/collections/Set.size: R|kotlin/Int|>|, R|<local>/keys|.R|SubstitutionOverride<kotlin/collections/List.size: R|kotlin/Int|>|) ->  {
+                ^box String(FAIL: ByFunction definitions collapsed)
+            }
+        }
+
+        when () {
+            !=(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|ByConstructor|>(R|org/koin/core/qualifier/named|(String(annotated))), Null(null)) ->  {
+                ^box String(FAIL: @Named replaced a call qualifier (constructor))
+            }
+        }
+
+        when () {
+            !=(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|ByFunction|>(R|org/koin/core/qualifier/named|(String(annotated))), Null(null)) ->  {
+                ^box String(FAIL: @Named replaced a call qualifier (function))
+            }
+        }
+
+        ^box String(OK)
+    }
