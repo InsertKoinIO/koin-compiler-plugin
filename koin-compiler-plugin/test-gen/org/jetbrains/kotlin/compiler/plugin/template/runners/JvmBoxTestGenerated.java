@@ -43,6 +43,12 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     }
 
     @Test
+    @TestMetadata("module_created_at_start_fun.kt")
+    public void testModule_created_at_start_fun() {
+      runTest("koin-compiler-plugin/testData/box/annotations/module_created_at_start_fun.kt");
+    }
+
+    @Test
     @TestMetadata("single_fun_created_at_start.kt")
     public void testSingle_fun_created_at_start() {
       runTest("koin-compiler-plugin/testData/box/annotations/single_fun_created_at_start.kt");
@@ -120,6 +126,12 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     @TestMetadata("hints_package_no_annotations.kt")
     public void testHints_package_no_annotations() {
       runTest("koin-compiler-plugin/testData/box/dsl/hints_package_no_annotations.kt");
+    }
+
+    @Test
+    @TestMetadata("module_created_at_start.kt")
+    public void testModule_created_at_start() {
+      runTest("koin-compiler-plugin/testData/box/dsl/module_created_at_start.kt");
     }
 
     @Test

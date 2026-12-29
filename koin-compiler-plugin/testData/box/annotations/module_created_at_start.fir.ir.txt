@@ -32,39 +32,6 @@ FILE fqName:<root> fileName:/test.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
-  CLASS CLASS name:LazyService modality:FINAL visibility:public superTypes:[kotlin.Any]
-    annotations:
-      Singleton(binds = <null>, createdAtStart = <null>)
-    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.LazyService
-    ANONYMOUS_INITIALIZER isStatic=false
-      BLOCK_BODY
-        TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
-          BLOCK type=kotlin.Int origin=POSTFIX_INCR
-            VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.Int [val]
-              CALL 'public final fun <get-lazyCtor> (): kotlin.Int declared in <root>.Counter' type=kotlin.Int origin=POSTFIX_INCR
-                ARG <this>: GET_OBJECT 'CLASS OBJECT name:Counter modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Counter
-            CALL 'public final fun <set-lazyCtor> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Counter' type=kotlin.Unit origin=POSTFIX_INCR
-              ARG <this>: GET_OBJECT 'CLASS OBJECT name:Counter modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Counter
-              ARG <set-?>: CALL 'public final fun inc (): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=POSTFIX_INCR
-                ARG <this>: GET_VAR 'val tmp_1: kotlin.Int declared in <root>.LazyService' type=kotlin.Int origin=null
-            GET_VAR 'val tmp_1: kotlin.Int declared in <root>.LazyService' type=kotlin.Int origin=null
-    CONSTRUCTOR visibility:public returnType:<root>.LazyService [primary]
-      BLOCK_BODY
-        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:LazyService modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
-    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
-      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
-      overridden:
-        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
-    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
-      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-      overridden:
-        public open fun hashCode (): kotlin.Int declared in kotlin.Any
-    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
-      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-      overridden:
-        public open fun toString (): kotlin.String declared in kotlin.Any
   CLASS CLASS name:TestModule modality:FINAL visibility:public superTypes:[kotlin.Any]
     annotations:
       Module(includes = <null>, createdAtStart = true)
@@ -105,6 +72,39 @@ FILE fqName:<root> fileName:/test.kt
                 ARG element: CALL 'public final fun module (<this>: <root>.TestModule): org.koin.core.module.Module declared in <root>' type=org.koin.core.module.Module origin=null
                   ARG <this>: GET_VAR '<this>: <root>.TestModule declared in <root>.TestModule.__koinCollectModules' type=<root>.TestModule origin=null
               GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+  CLASS CLASS name:UnflaggedService modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Singleton(binds = <null>, createdAtStart = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.UnflaggedService
+    ANONYMOUS_INITIALIZER isStatic=false
+      BLOCK_BODY
+        TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
+          BLOCK type=kotlin.Int origin=POSTFIX_INCR
+            VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.Int [val]
+              CALL 'public final fun <get-unflaggedCtor> (): kotlin.Int declared in <root>.Counter' type=kotlin.Int origin=POSTFIX_INCR
+                ARG <this>: GET_OBJECT 'CLASS OBJECT name:Counter modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Counter
+            CALL 'public final fun <set-unflaggedCtor> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Counter' type=kotlin.Unit origin=POSTFIX_INCR
+              ARG <this>: GET_OBJECT 'CLASS OBJECT name:Counter modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Counter
+              ARG <set-?>: CALL 'public final fun inc (): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=POSTFIX_INCR
+                ARG <this>: GET_VAR 'val tmp_1: kotlin.Int declared in <root>.UnflaggedService' type=kotlin.Int origin=null
+            GET_VAR 'val tmp_1: kotlin.Int declared in <root>.UnflaggedService' type=kotlin.Int origin=null
+    CONSTRUCTOR visibility:public returnType:<root>.UnflaggedService [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:UnflaggedService modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
   CLASS OBJECT name:Counter modality:FINAL visibility:public superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Counter
     PROPERTY name:eagerCtor visibility:public modality:FINAL [var]
@@ -126,25 +126,25 @@ FILE fqName:<root> fileName:/test.kt
           SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:eagerCtor type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
             receiver: GET_VAR '<this>: <root>.Counter declared in <root>.Counter.<set-eagerCtor>' type=<root>.Counter origin=null
             value: GET_VAR '<set-?>: kotlin.Int declared in <root>.Counter.<set-eagerCtor>' type=kotlin.Int origin=null
-    PROPERTY name:lazyCtor visibility:public modality:FINAL [var]
-      FIELD PROPERTY_BACKING_FIELD name:lazyCtor type:kotlin.Int visibility:private
+    PROPERTY name:unflaggedCtor visibility:public modality:FINAL [var]
+      FIELD PROPERTY_BACKING_FIELD name:unflaggedCtor type:kotlin.Int visibility:private
         EXPRESSION_BODY
           CONST Int type=kotlin.Int value=0
-      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-lazyCtor> visibility:public modality:FINAL returnType:kotlin.Int
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-unflaggedCtor> visibility:public modality:FINAL returnType:kotlin.Int
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Counter
-        correspondingProperty: PROPERTY name:lazyCtor visibility:public modality:FINAL [var]
+        correspondingProperty: PROPERTY name:unflaggedCtor visibility:public modality:FINAL [var]
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun <get-lazyCtor> (): kotlin.Int declared in <root>.Counter'
-            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:lazyCtor type:kotlin.Int visibility:private' type=kotlin.Int origin=null
-              receiver: GET_VAR '<this>: <root>.Counter declared in <root>.Counter.<get-lazyCtor>' type=<root>.Counter origin=null
-      FUN DEFAULT_PROPERTY_ACCESSOR name:<set-lazyCtor> visibility:public modality:FINAL returnType:kotlin.Unit
+          RETURN type=kotlin.Nothing from='public final fun <get-unflaggedCtor> (): kotlin.Int declared in <root>.Counter'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:unflaggedCtor type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: <root>.Counter declared in <root>.Counter.<get-unflaggedCtor>' type=<root>.Counter origin=null
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<set-unflaggedCtor> visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Counter
         VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
-        correspondingProperty: PROPERTY name:lazyCtor visibility:public modality:FINAL [var]
+        correspondingProperty: PROPERTY name:unflaggedCtor visibility:public modality:FINAL [var]
         BLOCK_BODY
-          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:lazyCtor type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
-            receiver: GET_VAR '<this>: <root>.Counter declared in <root>.Counter.<set-lazyCtor>' type=<root>.Counter origin=null
-            value: GET_VAR '<set-?>: kotlin.Int declared in <root>.Counter.<set-lazyCtor>' type=kotlin.Int origin=null
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:unflaggedCtor type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Counter declared in <root>.Counter.<set-unflaggedCtor>' type=<root>.Counter origin=null
+            value: GET_VAR '<set-?>: kotlin.Int declared in <root>.Counter.<set-unflaggedCtor>' type=kotlin.Int origin=null
     CONSTRUCTOR visibility:private returnType:<root>.Counter [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -168,7 +168,7 @@ FILE fqName:<root> fileName:/test.kt
         CALL 'public final fun <set-eagerCtor> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Counter' type=kotlin.Unit origin=EQ
           ARG <this>: GET_VAR '<this>: <root>.Counter declared in <root>.Counter.reset' type=<root>.Counter origin=IMPLICIT_ARGUMENT
           ARG <set-?>: CONST Int type=kotlin.Int value=0
-        CALL 'public final fun <set-lazyCtor> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Counter' type=kotlin.Unit origin=EQ
+        CALL 'public final fun <set-unflaggedCtor> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Counter' type=kotlin.Unit origin=EQ
           ARG <this>: GET_VAR '<this>: <root>.Counter declared in <root>.Counter.reset' type=<root>.Counter origin=IMPLICIT_ARGUMENT
           ARG <set-?>: CONST Int type=kotlin.Int value=0
   FUN name:box visibility:public modality:FINAL returnType:kotlin.String
@@ -205,35 +205,42 @@ FILE fqName:<root> fileName:/test.kt
         BRANCH
           if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
             ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
-              ARG arg0: CALL 'public final fun <get-lazyCtor> (): kotlin.Int declared in <root>.Counter' type=kotlin.Int origin=GET_PROPERTY
+              ARG arg0: CALL 'public final fun <get-unflaggedCtor> (): kotlin.Int declared in <root>.Counter' type=kotlin.Int origin=GET_PROPERTY
                 ARG <this>: GET_OBJECT 'CLASS OBJECT name:Counter modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Counter
-              ARG arg1: CONST Int type=kotlin.Int value=0
+              ARG arg1: CONST Int type=kotlin.Int value=1
           then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
             STRING_CONCATENATION type=kotlin.String
-              CONST String type=kotlin.String value="FAIL: LazyService was eagerly initialized (lazyCtor="
-              CALL 'public final fun <get-lazyCtor> (): kotlin.Int declared in <root>.Counter' type=kotlin.Int origin=GET_PROPERTY
+              CONST String type=kotlin.String value="FAIL: UnflaggedService not eagerly initialized by its module (unflaggedCtor="
+              CALL 'public final fun <get-unflaggedCtor> (): kotlin.Int declared in <root>.Counter' type=kotlin.Int origin=GET_PROPERTY
                 ARG <this>: GET_OBJECT 'CLASS OBJECT name:Counter modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Counter
               CONST String type=kotlin.String value=")"
       VAR name:koin type:org.koin.core.Koin [val]
         CALL 'public final fun <get-koin> (): org.koin.core.Koin declared in org.koin.core.KoinApplication' type=org.koin.core.Koin origin=GET_PROPERTY
           ARG <this>: GET_VAR 'val app: org.koin.core.KoinApplication declared in <root>.box' type=org.koin.core.KoinApplication origin=null
-      TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
-        CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.Koin.get declared in org.koin.core.Koin' type=<root>.LazyService origin=null
-          TYPE_ARG T: <root>.LazyService
+      VAR name:unflaggedFromGet type:<root>.UnflaggedService [val]
+        CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.Koin.get declared in org.koin.core.Koin' type=<root>.UnflaggedService origin=null
+          TYPE_ARG T: <root>.UnflaggedService
           ARG <this>: GET_VAR 'val koin: org.koin.core.Koin declared in <root>.box' type=org.koin.core.Koin origin=null
       WHEN type=kotlin.Unit origin=IF
         BRANCH
           if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
             ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
-              ARG arg0: CALL 'public final fun <get-lazyCtor> (): kotlin.Int declared in <root>.Counter' type=kotlin.Int origin=GET_PROPERTY
+              ARG arg0: CALL 'public final fun <get-unflaggedCtor> (): kotlin.Int declared in <root>.Counter' type=kotlin.Int origin=GET_PROPERTY
                 ARG <this>: GET_OBJECT 'CLASS OBJECT name:Counter modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Counter
               ARG arg1: CONST Int type=kotlin.Int value=1
           then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
             STRING_CONCATENATION type=kotlin.String
-              CONST String type=kotlin.String value="FAIL: LazyService missing after get<>() (lazyCtor="
-              CALL 'public final fun <get-lazyCtor> (): kotlin.Int declared in <root>.Counter' type=kotlin.Int origin=GET_PROPERTY
+              CONST String type=kotlin.String value="FAIL: UnflaggedService re-instantiated on get<>() (unflaggedCtor="
+              CALL 'public final fun <get-unflaggedCtor> (): kotlin.Int declared in <root>.Counter' type=kotlin.Int origin=GET_PROPERTY
                 ARG <this>: GET_OBJECT 'CLASS OBJECT name:Counter modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.Counter
               CONST String type=kotlin.String value=")"
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQEQ
+            ARG arg0: GET_VAR 'val unflaggedFromGet: <root>.UnflaggedService declared in <root>.box' type=<root>.UnflaggedService origin=null
+            ARG arg1: CONST Null type=kotlin.Nothing? value=null
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+            CONST String type=kotlin.String value="FAIL: UnflaggedService get<>() returned null"
       VAR name:eagerFromGet type:<root>.EagerService [val]
         CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.Koin.get declared in org.koin.core.Koin' type=<root>.EagerService origin=null
           TYPE_ARG T: <root>.EagerService
@@ -269,7 +276,7 @@ FILE fqName:org.koin.plugin.hints fileName:/test.kt
       Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
     BLOCK_BODY
   FUN name:componentscan_testModule_single visibility:public modality:FINAL returnType:kotlin.Unit
-    VALUE_PARAMETER kind:Regular name:contributed index:0 type:<root>.LazyService
+    VALUE_PARAMETER kind:Regular name:contributed index:0 type:<root>.UnflaggedService
     annotations:
       Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
     BLOCK_BODY
@@ -298,14 +305,14 @@ FILE fqName:<root> fileName:/testModuleModule.kt
                           CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.EagerService' type=<root>.EagerService origin=null
                   ARG createdAtStart: CONST Boolean type=kotlin.Boolean value=true
                 CALL 'public final fun buildSingle <T> (<this>: org.koin.core.module.Module, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildSingle>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildSingle>, createdAtStart: kotlin.Boolean): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> origin=null
-                  TYPE_ARG T: <root>.LazyService
+                  TYPE_ARG T: <root>.UnflaggedService
                   ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in <root>.module.<anonymous>' type=org.koin.core.module.Module origin=null
-                  ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:LazyService modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.LazyService>
+                  ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:UnflaggedService modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.UnflaggedService>
                   ARG qualifier: CONST Null type=kotlin.Nothing? value=null
-                  ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, <root>.LazyService> origin=LAMBDA
-                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.LazyService
+                  ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, <root>.UnflaggedService> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.UnflaggedService
                       VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
                       VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
                       BLOCK_BODY
-                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.LazyService declared in <root>.module.<anonymous>'
-                          CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.LazyService' type=<root>.LazyService origin=null
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.UnflaggedService declared in <root>.module.<anonymous>'
+                          CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.UnflaggedService' type=<root>.UnflaggedService origin=null
