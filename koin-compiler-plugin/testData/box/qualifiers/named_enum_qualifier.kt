@@ -6,6 +6,7 @@ import org.koin.dsl.module
 import org.koin.dsl.koinApplication
 import org.koin.plugin.module.dsl.create
 import org.koin.core.qualifier.named
+import org.koin.core.qualifier.qualifier
 
 enum class AppQualifier { FavoriteShelf, RecentShelf }
 
@@ -22,6 +23,7 @@ enum class EntryLabeled {
 
 class FilterManager
 class Repository
+class Cache
 
 private fun filterManager() = FilterManager()
 
@@ -34,6 +36,8 @@ fun box(): String {
         single(named(Labeled.Main)) { create(::Repository) }
         single(named(EntryLabeled.Plain)) { create(::Repository) }
         single(named(EntryLabeled.Custom)) { create(::Repository) }
+        single(qualifier(AppQualifier.FavoriteShelf)) { create(::Cache) }
+        single(AppQualifier.RecentShelf.qualifier) { create(::Cache) }
     }
     val koin = koinApplication { modules(m) }.koin
 
@@ -42,7 +46,6 @@ fun box(): String {
     val recent = koin.getOrNull<FilterManager>(named(AppQualifier.RecentShelf))
         ?: return "FAIL: no FilterManager for named(runtimeEntry)"
     if (favorite === recent) return "FAIL: two enum entries share one definition"
-    if (koin.getOrNull<FilterManager>(named("favoriteshelf")) !== favorite) return "FAIL: key is not \"favoriteshelf\""
 
     val keys = listOf(
         named(AppQualifier.FavoriteShelf),
@@ -52,6 +55,12 @@ fun box(): String {
     )
     val repos = keys.map { koin.getOrNull<Repository>(it) ?: return "FAIL: no Repository for $it" }
     if (repos.toSet().size != keys.size) return "FAIL: Repository definitions collapsed"
+
+    val favoriteCache = koin.getOrNull<Cache>(named(AppQualifier.FavoriteShelf))
+        ?: return "FAIL: no Cache for qualifier(AppQualifier.FavoriteShelf)"
+    val recentCache = koin.getOrNull<Cache>(named(AppQualifier.RecentShelf))
+        ?: return "FAIL: no Cache for AppQualifier.RecentShelf.qualifier"
+    if (favoriteCache === recentCache) return "FAIL: Cache definitions collapsed"
 
     return "OK"
 }

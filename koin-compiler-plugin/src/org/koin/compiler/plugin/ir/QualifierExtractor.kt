@@ -218,6 +218,8 @@ class QualifierExtractor(private val context: IrPluginContext) {
      * - `named<MyQualifier>()`
      * - `typeQualifier(MyQualifier::class)`
      * - `typeQualifier<MyQualifier>()`
+     *
+     * For compile safety only: generated code keeps the user's own qualifier expression, never this value.
      */
     fun extractFromExpression(expression: IrExpression?): QualifierValue? {
         val unwrapped = unwrapExpression(expression) ?: return null
@@ -225,14 +227,14 @@ class QualifierExtractor(private val context: IrPluginContext) {
         val fqName = call.symbol.owner.fqNameWhenAvailable?.asString() ?: return null
 
         if (fqName == "org.koin.core.qualifier.named") {
-            val arg = unwrapExpression(call.getRegularArgument(0))
-            if (arg is IrConst && arg.value is String) {
-                return QualifierValue.StringQualifier(arg.value as String)
+            val stringArg = unwrapExpression(call.getRegularArgument(0))
+            if (stringArg is IrConst && stringArg.value is String) {
+                return QualifierValue.StringQualifier(stringArg.value as String)
             }
-            // Any other value, such as named(enum): koin-core builds the key at runtime, and that key
-            // changes between Koin versions and after R8 renames classes. Null keeps the user's own call.
-            if (arg != null) return null
 
+            // T for `named<T>()`, the enum's class for `named(enum)`. The class is not the enum's
+            // runtime key: it only tells compile safety that the definition is qualified. Null would
+            // mean "no qualifier" and merge it with the unqualified definition of the same type.
             val typeArgClass = call.getTypeArgumentCompat(0)?.classifierOrNull?.owner as? IrClass
             if (typeArgClass != null) {
                 return QualifierValue.TypeQualifier(typeArgClass)

@@ -1,0 +1,4 @@
+[Koin][KOIN-D001] Missing dependency: testpkg.Service
+  required by: dsl:testpkg.Consumer (parameter 'service')
+  in module: testpkg.appModule
+  Hint: Found similar binding: testpkg.Service with qualifier @Qualifier(Mode::class)

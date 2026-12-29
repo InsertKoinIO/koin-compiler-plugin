@@ -1,0 +1,54 @@
+FILE: test.kt
+    package testpkg
+
+    public final enum class Mode : R|kotlin/Enum<testpkg/Mode>| {
+        private constructor(): R|testpkg/Mode| {
+            super<R|kotlin/Enum<testpkg/Mode>|>()
+        }
+
+        public final static enum entry CACHED: R|testpkg/Mode|
+        public final static fun values(): R|kotlin/Array<testpkg/Mode>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|testpkg/Mode| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<testpkg/Mode>|
+            public get(): R|kotlin/enums/EnumEntries<testpkg/Mode>|
+
+    }
+    public abstract interface Repo : R|kotlin/Any| {
+    }
+    public final class RealRepo : R|testpkg/Repo| {
+        public constructor(): R|testpkg/RealRepo| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class CachedRepo : R|testpkg/Repo| {
+        public constructor(delegate: R|testpkg/Repo|): R|testpkg/CachedRepo| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val delegate: R|testpkg/Repo| = R|<local>/delegate|
+            public get(): R|testpkg/Repo|
+
+    }
+    public final val appModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|testpkg/Repo|>(R|org/koin/core/qualifier/named|<R|testpkg/Mode|>(Q|testpkg/Mode|.R|testpkg/Mode.CACHED|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|testpkg/Repo| <inline=NoInline>  {
+            ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|testpkg/CachedRepo|, R|@R|kotlin/ParameterName|(name = String(delegate))  testpkg/Repo|>(::R|testpkg/CachedRepo.CachedRepo|)
+        }
+        )
+        this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|testpkg/Repo|>(<L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|testpkg/Repo| <inline=NoInline>  {
+            ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|testpkg/RealRepo|>(::R|testpkg/RealRepo.RealRepo|)
+        }
+        )
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|testpkg/appModule|)
+        }
+        )
+    }

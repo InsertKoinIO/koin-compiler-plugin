@@ -462,6 +462,18 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("dsl_named_enum_decorator_no_false_d004.kt")
+    public void testDsl_named_enum_decorator_no_false_d004() {
+      runTest("koin-compiler-plugin/testData/diagnostics/dsl_named_enum_decorator_no_false_d004.kt");
+    }
+
+    @Test
+    @TestMetadata("dsl_named_enum_unqualified_consumer_d001.kt")
+    public void testDsl_named_enum_unqualified_consumer_d001() {
+      runTest("koin-compiler-plugin/testData/diagnostics/dsl_named_enum_unqualified_consumer_d001.kt");
+    }
+
+    @Test
     @TestMetadata("dsl_new_constructor_missing_dependency_d001.kt")
     public void testDsl_new_constructor_missing_dependency_d001() {
       runTest("koin-compiler-plugin/testData/diagnostics/dsl_new_constructor_missing_dependency_d001.kt");
@@ -1039,6 +1051,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     @TestMetadata("cross_module_dsl_module_helper_unloaded_no_false_d001.kt")
     public void testCross_module_dsl_module_helper_unloaded_no_false_d001() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_module_helper_unloaded_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_named_enum_unqualified_consumer_d001.kt")
+    public void testCross_module_dsl_named_enum_unqualified_consumer_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_named_enum_unqualified_consumer_d001.kt");
     }
 
     @Test

@@ -75,6 +75,12 @@ FILE: test.kt
         }
 
     }
+    public final class Cache : R|kotlin/Any| {
+        public constructor(): R|Cache| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
     private final fun filterManager(): R|FilterManager| {
         ^filterManager R|/FilterManager.FilterManager|()
     }
@@ -105,6 +111,14 @@ FILE: test.kt
                 ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|Repository|>(::R|/Repository.Repository|)
             }
             )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|Cache|>(R|org/koin/core/qualifier/qualifier|<R|AppQualifier|>(Q|AppQualifier|.R|/AppQualifier.FavoriteShelf|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Cache| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|Cache|>(::R|/Cache.Cache|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|Cache|>(Q|AppQualifier|.R|/AppQualifier.RecentShelf|.R|org/koin/core/qualifier/qualifier|<R|AppQualifier|>, <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Cache| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|Cache|>(::R|/Cache.Cache|)
+            }
+            )
         }
         )
         lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
@@ -119,12 +133,6 @@ FILE: test.kt
             }
         }
 
-        when () {
-            !==(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|FilterManager|>(R|org/koin/core/qualifier/named|(String(favoriteshelf))), R|<local>/favorite|) ->  {
-                ^box String(FAIL: key is not "favoriteshelf")
-            }
-        }
-
         lval keys: R|kotlin/collections/List<org/koin/core/qualifier/Qualifier>| = R|kotlin/collections/listOf|<R|org/koin/core/qualifier/Qualifier|>(vararg(R|org/koin/core/qualifier/named|<R|AppQualifier|>(Q|AppQualifier|.R|/AppQualifier.FavoriteShelf|), R|org/koin/core/qualifier/named|<R|Labeled|>(Q|Labeled|.R|/Labeled.Main|), R|org/koin/core/qualifier/named|<R|EntryLabeled|>(Q|EntryLabeled|.R|/EntryLabeled.Plain|), R|org/koin/core/qualifier/named|<R|EntryLabeled|>(Q|EntryLabeled|.R|/EntryLabeled.Custom|)))
         lval repos: R|kotlin/collections/List<Repository>| = R|<local>/keys|.R|kotlin/collections/map|<R|org/koin/core/qualifier/Qualifier|, R|Repository|>(<L> = map@fun <anonymous>(it: R|org/koin/core/qualifier/Qualifier|): R|Repository| <inline=Inline, kind=UNKNOWN>  {
             ^ R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|Repository|>(R|<local>/it|) ?: ^box <strcat>(String(FAIL: no Repository for ), R|<local>/it|)
@@ -133,6 +141,14 @@ FILE: test.kt
         when () {
             !=(R|<local>/repos|.R|kotlin/collections/toSet|<R|Repository|>().R|SubstitutionOverride<kotlin/collections/Set.size: R|kotlin/Int|>|, R|<local>/keys|.R|SubstitutionOverride<kotlin/collections/List.size: R|kotlin/Int|>|) ->  {
                 ^box String(FAIL: Repository definitions collapsed)
+            }
+        }
+
+        lval favoriteCache: R|Cache| = R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|Cache|>(R|org/koin/core/qualifier/named|<R|AppQualifier|>(Q|AppQualifier|.R|/AppQualifier.FavoriteShelf|)) ?: ^box String(FAIL: no Cache for qualifier(AppQualifier.FavoriteShelf))
+        lval recentCache: R|Cache| = R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|Cache|>(R|org/koin/core/qualifier/named|<R|AppQualifier|>(Q|AppQualifier|.R|/AppQualifier.RecentShelf|)) ?: ^box String(FAIL: no Cache for AppQualifier.RecentShelf.qualifier)
+        when () {
+            ===(R|<local>/favoriteCache|, R|<local>/recentCache|) ->  {
+                ^box String(FAIL: Cache definitions collapsed)
             }
         }
 

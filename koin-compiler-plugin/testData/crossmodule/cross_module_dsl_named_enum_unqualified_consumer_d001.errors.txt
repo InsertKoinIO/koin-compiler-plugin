@@ -1,0 +1,4 @@
+[Koin][KOIN-D001] Missing dependency: lib.Service
+  required by: dsl:app.Screen (parameter 'service')
+  in module: app.appModule
+  Hint: Found similar binding: lib.Service with qualifier @Qualifier(Mode::class)

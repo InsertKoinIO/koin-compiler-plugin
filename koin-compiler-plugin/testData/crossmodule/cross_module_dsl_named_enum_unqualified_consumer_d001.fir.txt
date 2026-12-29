@@ -1,0 +1,61 @@
+Module: lib
+FILE: Lib.kt
+    package lib
+
+    public final enum class Mode : R|kotlin/Enum<lib/Mode>| {
+        private constructor(): R|lib/Mode| {
+            super<R|kotlin/Enum<lib/Mode>|>()
+        }
+
+        public final static enum entry A: R|lib/Mode|
+        public final static fun values(): R|kotlin/Array<lib/Mode>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|lib/Mode| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<lib/Mode>|
+            public get(): R|kotlin/enums/EnumEntries<lib/Mode>|
+
+    }
+    public final class Service : R|kotlin/Any| {
+        public constructor(): R|lib/Service| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final val libModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|lib/Service|>(R|org/koin/core/qualifier/named|<R|lib/Mode|>(Q|lib/Mode|.R|lib/Mode.A|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|lib/Service| <inline=NoInline>  {
+            ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|lib/Service|>(::R|lib/Service.Service|)
+        }
+        )
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+Module: app
+FILE: App.kt
+    package app
+
+    public final class Screen : R|kotlin/Any| {
+        public constructor(service: R|lib/Service|): R|app/Screen| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val service: R|lib/Service| = R|<local>/service|
+            public get(): R|lib/Service|
+
+    }
+    public final val appModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|app/Screen|>(<L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|app/Screen| <inline=NoInline>  {
+            ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|app/Screen|, R|@R|kotlin/ParameterName|(name = String(service))  lib/Service|>(::R|app/Screen.Screen|)
+        }
+        )
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(vararg(R|lib/libModule|, R|app/appModule|))
+        }
+        )
+    }
