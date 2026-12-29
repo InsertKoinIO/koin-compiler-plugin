@@ -270,6 +270,13 @@ sealed class KoinDiagnostic(
         },
     )
 
+    /** Module collection must not make an unsupported module publishable on JVM alone. */
+    class NestedModule(module: String) : KoinDiagnostic(
+        code = "KOIN-D009",
+        severity = Severity.ERROR,
+        message = "Nested @Module '$module' is unsupported. Move the module to a top-level class or object.",
+    )
+
     /**
      * KOIN-W001 — A DSL module is not loaded at `startKoin`, so its definitions are unreachable.
      *

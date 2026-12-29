@@ -53,6 +53,7 @@ koinCompiler {
     skipDefaultValues = true   // Skip injection for params with Kotlin default values (non-null, unannotated)
     compileSafety = true       // Compile-time dependency graph validation (A3/A4) — keep it on
     strictSafety = null        // null = auto-detect; true forces it on
+    flattenModules = true      // JVM: construct each @Module once per start (default: true); false keeps one per include
 }
 ```
 

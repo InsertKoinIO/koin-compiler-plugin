@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.koin.compiler.adapter.KotlinAdapterLoader
 import org.koin.compiler.plugin.ir.KoinIrExtension
+import org.koin.compiler.plugin.ir.ModuleCodegenOptions
 
 /**
  * Centralized logger for the Koin compiler plugin.
@@ -483,14 +484,16 @@ class KoinPluginComponentRegistrar: CompilerPluginRegistrar() {
         // FIR extension for generating visible declarations (module extension property);
         // IR extension for transforming function bodies — captures messageCollector for the
         // trailing AI-assist CTA so a parallel daemon compilation can't redirect its output.
+        val flattenModules = configuration.get(KoinConfigurationKeys.FLATTEN_MODULES, true)
         adapter.registerCompilerExtensions(
             this,
-            KoinPluginRegistrar(),
+            KoinPluginRegistrar(flattenModules),
             KoinIrExtension(
                 lookupTracker,
                 expectActualTracker,
                 messageCollector,
                 KoinPluginLogger.captureFlags(),
+                moduleOptions = ModuleCodegenOptions(flattenModules),
                 kotzillaTracesMonitor = configuration.get(KoinConfigurationKeys.KOTZILLA_MONITOR, false),
             ),
         )

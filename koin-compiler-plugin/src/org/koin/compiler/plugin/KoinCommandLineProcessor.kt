@@ -20,6 +20,7 @@ object KoinConfigurationKeys {
     val MODULE_ID: CompilerConfigurationKey<String> = CompilerConfigurationKey.create("koin.moduleId")
     val LOG_SEVERITY: CompilerConfigurationKey<String> = CompilerConfigurationKey.create("koin.logSeverity")
     val VERSION_CHECK_SEVERITY: CompilerConfigurationKey<String> = CompilerConfigurationKey.create("koin.versionCheckSeverity")
+    val FLATTEN_MODULES: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create("koin.flattenModules")
     val KOTZILLA_MONITOR: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create("koin.kotzillaMonitor")
 }
 
@@ -97,6 +98,12 @@ class KoinCommandLineProcessor : CommandLineProcessor {
             required = false,
         ),
         CliOption(
+            optionName = "flattenModules",
+            valueDescription = "<true|false>",
+            description = "JVM: deduplicate modules per start, keeping the last registration (default: true)",
+            required = false,
+        ),
+        CliOption(
             optionName = KoinPluginConstants.OPTION_KOTZILLA_MONITOR,
             valueDescription = "<true|false>",
             description = "Set by the Gradle plugin: the Kotzilla Gradle plugin 3.1+ traces @Monitor in this module",
@@ -115,6 +122,7 @@ class KoinCommandLineProcessor : CommandLineProcessor {
             OPTION_MODULE_ID -> configuration.put(KoinConfigurationKeys.MODULE_ID, value)
             OPTION_LOG_SEVERITY -> configuration.put(KoinConfigurationKeys.LOG_SEVERITY, value)
             OPTION_VERSION_CHECK_SEVERITY -> configuration.put(KoinConfigurationKeys.VERSION_CHECK_SEVERITY, value)
+            "flattenModules" -> configuration.put(KoinConfigurationKeys.FLATTEN_MODULES, value.toBoolean())
             KoinPluginConstants.OPTION_KOTZILLA_MONITOR ->
                 configuration.put(KoinConfigurationKeys.KOTZILLA_MONITOR, value.toBoolean())
             else -> error("Unexpected config option: '${option.optionName}'")

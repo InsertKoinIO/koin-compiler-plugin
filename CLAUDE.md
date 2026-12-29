@@ -28,7 +28,8 @@ koin-compiler-plugin/
 │   └── sample-feature-module/      # Multi-module test
 ├── playground-apps/                # Compile-safety stress-test apps (PR Guard #3)
 ├── tools/abi-check/                # check-kotlin-abi.sh — gates a new Kotlin version
-├── tools/ic-check/                 # check-hint-ic.sh — hint files under real Kotlin IC (harness can't)
+├── tools/ic-check/                 # real Kotlin IC and Gradle boundaries (harness can't): check-hint-ic.sh (hint files),
+│                                   # check-collector-ic.sh and check-collector-boundaries.sh (flattenModules collectors)
 └── docs/                           # Documentation
 ```
 
@@ -67,7 +68,7 @@ koin-compiler-plugin/
 
 | File | Purpose |
 |------|---------|
-| `KoinModuleFirGenerator.kt` | Generates `fun T.module()` extensions and the FIR-declared hints (annotation definitions, qualifiers); emits D007 |
+| `KoinModuleFirGenerator.kt` | Generates `fun T.module()` extensions and the FIR-declared hints (annotation definitions, qualifiers); emits D007, and D009 for a nested module with `flattenModules` on JVM |
 | `FirKoinLookupRecorder.kt` | Records IC lookups from `@KoinApplication` to the `@Configuration` modules it discovers via hints |
 
 **IR codegen** (`ir/`)
@@ -258,6 +259,7 @@ Before opening (or approving) any PR, guards 1 and 2 must pass; guard 3 gates ev
 ### 1. Don't break the current API
 - **Plugin configuration surface** (`koinCompiler { }` options), **supported DSL functions**, and **annotation semantics** are public API — no removals or behavior changes without a deprecation/migration path.
 - **Generated-code behavior counts as API**: a change in what the plugin emits (binding selection, qualifier matching, default-value handling, eager creation) can silently change runtime behavior of every consumer app. Any intentional behavior change must be called out explicitly in the PR description and release notes.
+- **Collector ABI (`flattenModules`)**: libraries and apps compiled by different plugin versions must always start. Never change the meaning, kind (static or instance) or visibility of `__koinCollectModules(seen, modules)` or `__koinOwnModule` under the same name: a new mechanism takes a new name, so older callers skip it. Keep the protocol: the key (the class's fully qualified name) is added to `seen` before any include is visited, includes are visited in reverse, the class's own module is appended after them, and the start reverses the list. Keep the `IncompatibleClassChangeError` fallback around external collector calls (`ModuleCollector.optionalCollector`). `tools/ic-check/check-collector-boundaries.sh` runs a stale app against a library whose collector was removed, made static or made private.
 - Golden-file diffs (`*.fir.txt`, `*.fir.ir.txt`) are the review surface for this: an unexpected golden-file change in an unrelated test = a regression, not noise. Never blanket-regenerate golden files to make CI green.
 
 ### 2. New tests for every new case or fixed use-case
@@ -300,6 +302,7 @@ koinCompiler {
     logSeverity = "warning"           // Severity of informational output (default: "warning"; set "info" under allWarningsAsErrors)
     versionCheckSeverity = "warning"  // Severity of the Kotlin-version-compatibility warning (default: "warning"; independent of logSeverity)
     hiddenDependencyCheck = "none"    // Opt-in: entry module reaches Koin definitions only via the runtime classpath: "warning", "error", "none" (default)
+    flattenModules = true      // JVM: construct each @Module once per typed start, at its last position (default: true since 1.3)
 }
 ```
 

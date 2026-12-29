@@ -563,7 +563,15 @@ class KoinDSLTransformer(
         // would otherwise collide onto the same bare "module" id for every annotated class.
         if (function.extensionReceiverParam != null) return null
         if (function.returnType.classFqName?.asString() != KOIN_MODULE_FQNAME) return null
-        val ownerOk = when (function.parent) {
+        // A collector's own-body helper has no extension receiver. Keep user-written
+        // functions with similar names (including a name clash that disabled collection).
+        val owner = function.parent
+        if (owner is IrClass && function.startOffset == UNDEFINED_OFFSET &&
+            function.name == owner.collectorMemberName("__koinOwnModule")
+        ) {
+            return null
+        }
+        val ownerOk = when (owner) {
             is IrFile, is IrClass, is IrPackageFragment -> true
             else -> false
         }

@@ -1,12 +1,14 @@
 package org.koin.compiler.plugin
 
+import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.koin.compiler.plugin.fir.FirKoinLookupRecorder
 import org.koin.compiler.plugin.fir.KoinModuleFirGenerator
-import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 
-class KoinPluginRegistrar : FirExtensionRegistrar() {
+class KoinPluginRegistrar(private val flattenModules: Boolean = false) : FirExtensionRegistrar() {
     override fun ExtensionRegistrarContext.configurePlugin() {
-        +::KoinModuleFirGenerator
+        val generator = { session: FirSession -> KoinModuleFirGenerator(session, flattenModules) }
+        +generator
         +::FirKoinLookupRecorder
     }
 }

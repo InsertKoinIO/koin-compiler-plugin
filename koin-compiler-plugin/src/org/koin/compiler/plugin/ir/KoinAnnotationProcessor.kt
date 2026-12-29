@@ -4,8 +4,10 @@ import org.jetbrains.kotlin.DeprecatedForRemovalCompilerApi
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.descriptors.Modality
-import org.jetbrains.kotlin.fir.backend.FirMetadataSource
 import org.jetbrains.kotlin.fir.FirModuleData
+import org.jetbrains.kotlin.fir.backend.FirMetadataSource
+import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
+import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
@@ -25,15 +27,14 @@ import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.platform.jvm.isJvm
+import org.koin.compiler.plugin.GeneratedResolutionCallRegistry
 import org.koin.compiler.plugin.KoinAnnotationFqNames
 import org.koin.compiler.plugin.KoinDiagnostic
 import org.koin.compiler.plugin.KoinPluginConstants
 import org.koin.compiler.plugin.KoinPluginLogger
-import org.koin.compiler.plugin.GeneratedResolutionCallRegistry
-import org.koin.compiler.plugin.ProvidedTypeRegistry
 import org.koin.compiler.plugin.PropertyValueRegistry
-import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
-import org.jetbrains.kotlin.incremental.components.LookupTracker
+import org.koin.compiler.plugin.ProvidedTypeRegistry
 import org.koin.compiler.plugin.fir.KoinModuleFirGenerator
 
 /**
@@ -61,7 +62,9 @@ class KoinAnnotationProcessor(
     val hintClasses: HintClassResolver,
     private val lookupTracker: LookupTracker? = null,
     private val expectActualTracker: ExpectActualTracker? = null,
+    moduleOptions: ModuleCodegenOptions = ModuleCodegenOptions(),
 ) {
+    private val flattenModules = moduleOptions.flattenModules && context.platform.isJvm()
 
     // Parameter analyzer — used to attach requirements to definitions at collection time (A3
     // durable model, PR1). Same config (shared qualifierExtractor) as the validation-time analyzer,
@@ -791,9 +794,18 @@ class KoinAnnotationProcessor(
         }
 
         // Second pass: Fill all function bodies (now all functions exist for includes())
-        for ((moduleClass, function) in moduleFunctions) {
-            fillFunctionBody(function, moduleClass)
+        if (!flattenModules) {
+            for ((module, function) in moduleFunctions) fillFunctionBody(function, module)
+            return
         }
+        // A producer can emit a collector only after its children have emitted theirs.
+        val pending = moduleFunctions.keys.associateBy { it.irClass }.toMutableMap()
+        fun fill(type: IrClass) {
+            val module = pending.remove(type) ?: return
+            module.includedModules.forEach(::fill)
+            generateCollector(moduleFunctions.getValue(module), module)
+        }
+        moduleFunctions.keys.forEach { fill(it.irClass) }
     }
 
     /**
@@ -1889,15 +1901,20 @@ class KoinAnnotationProcessor(
      * Create the module extension function (without body).
      * The body is filled in a second pass.
      */
-    private fun createModuleFunction(moduleClass: ModuleClass, containingFile: IrFile): IrSimpleFunction? {
+    private fun createModuleFunction(
+        moduleClass: ModuleClass,
+        containingFile: IrFile,
+        member: Boolean = false,
+    ): IrSimpleFunction? {
         val moduleClassSymbol = koinModuleClassSymbol ?: return null
         val moduleType = moduleClassSymbol.owner.defaultType
 
+        val name = if (member) moduleClass.irClass.collectorMemberName("__koinOwnModule") else Name.identifier("module")
         val function = context.irFactory.createKoinHintFunction(
-            name = Name.identifier("module"),
+            name = name,
             returnType = moduleType,
         )
-        function.parent = containingFile
+        function.parent = if (member) moduleClass.irClass else containingFile
 
         // Extension receiver parameter (e.g., MyModule)
         val receiverType = moduleClass.irClass.defaultType
@@ -1909,11 +1926,11 @@ class KoinAnnotationProcessor(
             type = receiverType,
             isAssignable = false,
             symbol = IrValueParameterSymbolImpl(),
-            kind = IrParameterKind.ExtensionReceiver,
+            kind = if (member) IrParameterKind.DispatchReceiver else IrParameterKind.ExtensionReceiver,
             varargElementType = null,
             isCrossinline = false,
             isNoinline = false,
-            isHidden = false
+            isHidden = false,
         )
         extensionReceiverParam.parent = function
         function.parameters = listOf(extensionReceiverParam)
@@ -1945,7 +1962,8 @@ class KoinAnnotationProcessor(
      * This is used to avoid creating duplicate functions when test sources include main sources.
      */
     private fun findExistingModuleFunctionInDependencies(moduleClass: IrClass): IrSimpleFunction? {
-        val packageName = moduleClass.fqNameWhenAvailable?.parent() ?: return null
+        val packageName = if (flattenModules) moduleClass.packageFqName else moduleClass.fqNameWhenAvailable?.parent()
+        packageName ?: return null
 
         // Query existing module() functions in this package
         val candidates = context.referenceFunctions(
@@ -1971,7 +1989,51 @@ class KoinAnnotationProcessor(
         return null
     }
 
-    private fun fillFunctionBody(function: IrSimpleFunction, moduleClass: ModuleClass) {
+    internal val collector by lazy {
+        koinModuleClass?.takeIf { flattenModules }?.let { ModuleCollector(context, it.defaultType, lookupTracker) }
+    }
+
+    private fun generateCollector(function: IrSimpleFunction, moduleClass: ModuleClass) {
+        val type = moduleClass.irClass
+        val file = type.fileOrNull
+        // Interface bodies can be moved to DefaultImpls by JVM lowering.
+        // Oversized collectors use the existing module() fallback for the whole subtree.
+        // Without koin-core, the standard body reports KOIN-A003.
+        val supportsCollector =
+            !type.isExpect && !type.isInterface && koinModuleClassSymbol != null &&
+                moduleClass.includedModules.sumOf { it.edgeBytes() } <= MAX_COLLECTED_BYTES
+        if (!supportsCollector || file == null || type.hasCollectorNameClash()) {
+            fillFunctionBody(function, moduleClass)
+            return
+        }
+        val own = if (moduleClass.includedModules.isEmpty()) {
+            fillFunctionBody(function, moduleClass)
+            function
+        } else {
+            val local = createModuleFunction(moduleClass, file, member = true) ?: return
+            local.addDeprecatedHiddenAnnotation(context)
+            type.declarations.add(local)
+            fillFunctionBody(local, moduleClass, includeChildren = false)
+            val builder = DeclarationIrBuilder(context, function.symbol)
+            function.body = builder.irBlockBody {
+                val module = irTemporary(
+                    irCall(local.symbol).apply {
+                        dispatchReceiver = irGet(function.parameters.single())
+                    },
+                )
+                for (child in moduleClass.includedModules) {
+                    buildIncludesCall(child, module, builder)?.let { +it }
+                }
+                +irReturn(irGet(module))
+            }
+            local
+        }
+        createModuleFunction(moduleClass, file, member = true)?.let { collect ->
+            collector?.emit(collect, own, moduleClass.includedModules, ::buildIncludedModule)
+        }
+    }
+
+    private fun fillFunctionBody(function: IrSimpleFunction, moduleClass: ModuleClass, includeChildren: Boolean = true) {
         val definitions = collectAllDefinitions(moduleClass)
         KoinPluginLogger.debug { "  Filling body for ${moduleClass.irClass.name}.module(): ${definitions.size} definitions, ${moduleClass.includedModules.size} includes" }
 
@@ -2004,7 +2066,8 @@ class KoinAnnotationProcessor(
 
         val builder = DeclarationIrBuilder(context, function.symbol, UNDEFINED_OFFSET, UNDEFINED_OFFSET)
 
-        val moduleCall = buildModuleCall(moduleDslFunction, definitions, moduleClass, function, builder)
+        val content = if (includeChildren) moduleClass else moduleClass.copy(includedModules = emptyList())
+        val moduleCall = buildModuleCall(moduleDslFunction, definitions, content, function, builder)
         if (moduleCall == null) {
             // Generate error("Stub!") body to prevent backend crash
             generateErrorStubBody(function)
@@ -3260,8 +3323,8 @@ class KoinAnnotationProcessor(
      */
     private fun buildIncludesCall(
         includedModuleClass: IrClass,
-        moduleReceiver: IrValueParameter,
-        builder: DeclarationIrBuilder
+        moduleReceiver: IrValueDeclaration,
+        builder: DeclarationIrBuilder,
     ): IrExpression? {
         // Find the includes function: Module.includes(vararg Module)
         val includesFunction = cachedReferenceFunctions(
@@ -3269,26 +3332,7 @@ class KoinAnnotationProcessor(
         ).firstOrNull { it.owner.extensionReceiverParam?.type?.classFqName?.asString() == KoinAnnotationFqNames.KOIN_MODULE.asString() }?.owner
             ?: return null
 
-        // Get the constructor of the included module class (or object instance)
-        val instanceExpression = if (includedModuleClass.isObject) {
-            builder.irGetObject(includedModuleClass.symbol)
-        } else {
-            val constructor = includedModuleClass.primaryConstructor ?: return null
-            builder.irCallConstructor(constructor.symbol, emptyList())
-        }
-
-        // Find the extension function for .module()
-        // First try the module fragment (same compilation), then try context.referenceFunctions (cross-compilation)
-        val moduleFragment = currentModuleFragment ?: return null
-        val moduleFunction = findModuleFunction(moduleFragment, includedModuleClass)
-            ?: findModuleFunctionViaContext(includedModuleClass)
-            ?: return null
-
-        // Create: IncludedModule().module() (call the function with instance as receiver)
-        val moduleGetCall = builder.irCall(moduleFunction.symbol).apply {
-            setExtensionReceiverArgument(instanceExpression)
-        }
-
+        val moduleGetCall = buildIncludedModule(includedModuleClass, builder) ?: return null
         // Create: includes(IncludedModule().module())
         return builder.irCall(includesFunction.symbol).apply {
             setExtensionReceiverArgument(builder.irGet(moduleReceiver))
@@ -3296,11 +3340,32 @@ class KoinAnnotationProcessor(
         }
     }
 
+    internal fun buildIncludedModule(includedModuleClass: IrClass, builder: DeclarationIrBuilder): IrCall? {
+        // Get the constructor of the included module class (or object instance)
+        val instanceExpression = if (includedModuleClass.isObject) {
+            builder.irGetObject(includedModuleClass.symbol)
+        } else {
+            includedModuleClass.primaryConstructor?.let { builder.irCallConstructor(it.symbol, emptyList()) }
+        }
+
+        // Find the extension function for .module()
+        // First try the module fragment (same compilation), then try context.referenceFunctions (cross-compilation)
+        val moduleFunction = currentModuleFragment?.let { findModuleFunction(it, includedModuleClass) }
+            ?: findModuleFunctionViaContext(includedModuleClass)
+        if (moduleFunction == null || instanceExpression == null) return null
+
+        // Create: IncludedModule().module() (call the function with instance as receiver)
+        return builder.irCall(moduleFunction.symbol).apply {
+            setExtensionReceiverArgument(instanceExpression)
+        }
+    }
+
     /**
      * Find module() function via context.referenceFunctions for cross-compilation-unit lookup.
      */
     private fun findModuleFunctionViaContext(moduleClass: IrClass): IrSimpleFunction? {
-        val packageName = moduleClass.fqNameWhenAvailable?.parent() ?: return null
+        val packageName = if (flattenModules) moduleClass.packageFqName else moduleClass.fqNameWhenAvailable?.parent()
+        packageName ?: return null
         val functionCandidates = context.referenceFunctions(
             CallableId(packageName, Name.identifier("module"))
         )
