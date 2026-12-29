@@ -1,0 +1,130 @@
+FILE: test.kt
+    public abstract interface Repo : R|kotlin/Any| {
+    }
+    @R|org/koin/core/annotation/Named|(value = String(constructor)) public final class NamedRepo : R|Repo| {
+        public constructor(): R|NamedRepo| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Prod : R|kotlin/Any| {
+        public constructor(): R|Prod| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Qualifier|(value = <getClass>(Q|Prod|)) public final class TypedRepo : R|Repo| {
+        public constructor(): R|TypedRepo| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class PlainRepo : R|Repo| {
+        public constructor(): R|PlainRepo| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Named|(value = String(function)) public final fun provideRepo(): R|PlainRepo| {
+        ^provideRepo R|/PlainRepo.PlainRepo|()
+    }
+    public abstract interface Store<T> : R|kotlin/Any| {
+    }
+    @R|org/koin/core/annotation/Named|(value = String(generic)) public final class TextStore : R|Store<kotlin/String>| {
+        public constructor(): R|TextStore| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Session : R|kotlin/Any| {
+        public constructor(): R|Session| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Named|(value = String(undeclared)) public final class Undeclared : R|kotlin/Any| {
+        public constructor(): R|Undeclared| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval m: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|Repo|>(<L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Repo| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|NamedRepo|>(::R|/NamedRepo.NamedRepo|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|Repo|>(<L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Repo| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|TypedRepo|>(::R|/TypedRepo.TypedRepo|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.factory|<R|Repo|>(<L> = factory@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Repo| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|PlainRepo|>(::R|/provideRepo|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.scope|<R|Session|>(<L> = scope@fun R|org/koin/dsl/ScopeDSL|.<anonymous>(): R|kotlin/Unit| <inline=Inline, kind=UNKNOWN>  {
+                this@R|special/anonymous|.R|org/koin/dsl/ScopeDSL.scoped|<R|Repo|>(<L> = scoped@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Repo| <inline=NoInline>  {
+                    ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|NamedRepo|>(::R|/NamedRepo.NamedRepo|)
+                }
+                )
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|Store<kotlin/String>|>(<L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Store<kotlin/String>| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|TextStore|>(::R|/TextStore.TextStore|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|Undeclared|>(<L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|Undeclared| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|Undeclared|>(::R|/Undeclared.Undeclared|)
+            }
+            )
+        }
+        )
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|<local>/m|)
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        when () {
+            (R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|Repo|>(R|org/koin/core/qualifier/named|(String(constructor))) !is R|NamedRepo|) ->  {
+                ^box String(FAIL: no Repo for @Named class)
+            }
+        }
+
+        when () {
+            (R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|Repo|>(R|org/koin/core/qualifier/named|<R|Prod|>()) !is R|TypedRepo|) ->  {
+                ^box String(FAIL: no Repo for @Qualifier class)
+            }
+        }
+
+        when () {
+            (R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|Repo|>(R|org/koin/core/qualifier/named|(String(function))) !is R|PlainRepo|) ->  {
+                ^box String(FAIL: no Repo for @Named function)
+            }
+        }
+
+        when () {
+            (R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|Store<kotlin/String>|>(R|org/koin/core/qualifier/named|(String(generic))) !is R|TextStore|) ->  {
+                ^box String(FAIL: no generic Store)
+            }
+        }
+
+        when () {
+            !=(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|NamedRepo|>(R|org/koin/core/qualifier/named|(String(constructor))), Null(null)) ->  {
+                ^box String(FAIL: registered as NamedRepo)
+            }
+        }
+
+        lval scope: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|<R|Session|>(String(session))
+        when () {
+            (R|<local>/scope|.R|org/koin/core/scope/Scope.getOrNull|<R|Repo|>(R|org/koin/core/qualifier/named|(String(constructor))) !is R|NamedRepo|) ->  {
+                ^box String(FAIL: no scoped Repo)
+            }
+        }
+
+        when () {
+            ==(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|Undeclared|>(R|org/koin/core/qualifier/named|(String(undeclared))), Null(null)) ->  {
+                ^box String(FAIL: no Undeclared)
+            }
+        }
+
+        ^box String(OK)
+    }

@@ -152,7 +152,6 @@
     <ID>ArgumentListWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$(buildDslDef(providedClass, enclosingDefType, funcQualifier) { requirementsFor(referencedFunction) })</ID>
     <ID>ArgumentListWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$(buildDslDef(providedClass, enclosingDefType, qualifier) { requirementsFor(referencedFunction) })</ID>
     <ID>ArgumentListWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$(buildDslDef(targetClass, defType, qualifier) { parameterAnalyzer.requirementsForClass(targetClass) })</ID>
-    <ID>ArgumentListWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$(createQualifier = classQualifier, createReturnClass = targetClass)</ID>
     <ID>ArgumentListWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$(effectiveQualifier, builder)</ID>
     <ID>ArgumentListWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$(moduleFqName = null, filePath = file?.fileEntry?.name, line = line)</ID>
     <ID>ArgumentListWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$(param, scopeGet, paramsGet, lb)</ID>
@@ -241,7 +240,6 @@
     <ID>BinaryExpressionWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$qualifierExtractor.createQualifierCall(effectiveQualifier, builder) ?: builder.irNull()</ID>
     <ID>BinaryExpressionWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$receiverPackage == null || (!receiverPackage.startsWith("org.koin.core") &amp;&amp; !receiverPackage.startsWith("org.koin.dsl"))</ID>
     <ID>BinaryExpressionWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$referencedFunction.returnType.classFqName?.shortName() ?: referencedFunction.returnType.toString()</ID>
-    <ID>BinaryExpressionWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$transformContext = transformContext.copy(createQualifier = classQualifier, createReturnClass = targetClass)</ID>
     <ID>BinaryExpressionWrapping:KoinDSLTransformer.kt:KoinDSLTransformer$transformContext.definitionQualifier ?: qualifierExtractor.extractFromClass(targetClass)</ID>
     <ID>BinaryExpressionWrapping:KoinHintTransformer.kt:KoinHintTransformer$(isConfigurationHint || isDefinitionHint || isFunctionDefinitionHint || isModuleDefinitionHint || isQualifierHint) &amp;&amp; declaration.body == null</ID>
     <ID>BinaryExpressionWrapping:KoinHintTransformer.kt:KoinHintTransformer$declaration.body == null</ID>
@@ -652,7 +650,6 @@
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$KoinPluginLogger.debug { " includes: $currentModuleId has an UNRESOLVABLE argument — its edge set is partial" }</ID>
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$KoinPluginLogger.debug { " modules() at startKoin has an UNRESOLVABLE argument — loaded set unknown" }</ID>
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$KoinPluginLogger.debug { "$functionName target function not found for $receiverClassName (qualifier propagation)" }</ID>
-    <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$KoinPluginLogger.user { "Applying qualifier ${qualifier.debugString()} to $functionName { create(::${returnClass.name}) }" }</ID>
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$KoinPluginLogger.user { "Intercepting $enclosingDef { create(::${referencedFunction.name}) } -&gt; $returnTypeName" }</ID>
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$KoinPluginLogger.user { "Intercepting $enclosingDef { create(::${targetClass.name}) } -&gt; ${providedClass.name}" }</ID>
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$KoinPluginLogger.user { "Intercepting ${currentDefinitionCall?.asString()} { new(::${referencedFunction.name}) } -&gt; ${providedClass.name}" }</ID>
@@ -671,7 +668,6 @@
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$putRegularArgument</ID>
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$putRegularArgument(1, qualifierExtractor.createQualifierCall(effectiveQualifier, builder) ?: builder.irNull())</ID>
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$return handleTypeParameterCall(transformedCall, koinReceiver.extensionReceiver, receiverClassifier, functionName)</ID>
-    <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$transformContext = transformContext.copy(createQualifier = classQualifier, createReturnClass = targetClass)</ID>
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$val argument = argumentGenerator.generateKoinArgumentForParameter(param, scopeGet, paramsGet, lb)</ID>
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$val argument = argumentGenerator.generateKoinArgumentForParameter(param, scopeReceiver, null, builder)</ID>
     <ID>MaxLineLength:KoinDSLTransformer.kt:KoinDSLTransformer$val classQualifier = transformContext.definitionQualifier ?: qualifierExtractor.extractFromClass(targetClass)</ID>
@@ -1102,7 +1098,6 @@
     <ID>TrailingCommaOnCallSite:KoinDSLTransformer.kt:KoinDSLTransformer$( UNDEFINED_OFFSET, UNDEFINED_OFFSET, kClassClassOwner.typeWith(targetClass.defaultType), targetClass.symbol, targetClass.defaultType )</ID>
     <ID>TrailingCommaOnCallSite:KoinDSLTransformer.kt:KoinDSLTransformer$( bindings = lastDef.bindings + boundClass )</ID>
     <ID>TrailingCommaOnCallSite:KoinDSLTransformer.kt:KoinDSLTransformer$( bindings = lastDef.bindings + newBindings )</ID>
-    <ID>TrailingCommaOnCallSite:KoinDSLTransformer.kt:KoinDSLTransformer$( createQualifier = funcQualifier, createReturnClass = returnTypeClass )</ID>
     <ID>TrailingCommaOnCallSite:KoinDSLTransformer.kt:KoinDSLTransformer$( createQualifier = innerQualifier, createReturnClass = innerReturnClass )</ID>
     <ID>TrailingCommaOnCallSite:KoinDSLTransformer.kt:KoinDSLTransformer$( defName = lastDef.returnTypeClass.name.asString(), functionName = "bind" )</ID>
     <ID>TrailingCommaOnCallSite:KoinDSLTransformer.kt:KoinDSLTransformer$( irClass = providedClass, definitionType = defType, bindings = emptyList(), // DSL: only explicit bind() adds bindings scopeClass = if (defType == DefinitionType.SCOPED) transformContext.scopeTypeClass else null, modulePropertyId = transformContext.modulePropertyId, providerOnly = providerOnly, qualifier = qualifier, registrationSourceFile = currentFile )</ID>
@@ -1394,7 +1389,6 @@
     <ID>Wrapping:KoinArgumentGenerator.kt:KoinArgumentGenerator$"Could not find inject() function on scope class ${scopeClass.name} for type ${type.classFqName}"</ID>
     <ID>Wrapping:KoinArgumentGenerator.kt:KoinArgumentGenerator$(</ID>
     <ID>Wrapping:KoinArgumentGenerator.kt:KoinArgumentGenerator$(index, IrGetEnumValueImpl( UNDEFINED_OFFSET, UNDEFINED_OFFSET, paramType, synchronizedEntry.symbol ))</ID>
-    <ID>Wrapping:KoinDSLTransformer.kt:KoinDSLTransformer$"Applying qualifier ${qualifier.debugString()} to $functionName { create(::${returnClass.name}) }"</ID>
     <ID>Wrapping:KoinDSLTransformer.kt:KoinDSLTransformer$"Intercepting ${currentDefinitionCall?.asString()} { new(::${referencedFunction.name}) } -&gt; ${providedClass.name}"</ID>
     <ID>Wrapping:KoinDSLTransformer.kt:KoinDSLTransformer$"Intercepting ${currentDefinitionCall?.asString()} { new(::${targetClass.name}) } -&gt; ${providedClass.name}"</ID>
     <ID>Wrapping:KoinDSLTransformer.kt:KoinDSLTransformer$"Intercepting ${expression.symbol.owner.name}(::${targetClass.name}) (constructor-shorthand DSL)"</ID>

@@ -65,6 +65,16 @@ of function type, an anonymous function) fails the build with `KOIN-S002`: the c
 generated, and the stub it would leave in place throws at runtime. A project's own `create`
 extension on `Scope`, called with such an argument, does not get this error.
 
+**Qualifier on the enclosing definition.** With `@Named("a") class RealRepo : Repo`:
+
+| Input | Registered as | Definition call |
+|-------|---------------|-----------------|
+| `single<Repo> { create(::RealRepo) }` | `Repo`, `named("a")` | rewritten to `buildSingle(Repo::class, named("a")) { RealRepo() }` |
+| `single<Repo>(named("b")) { create(::RealRepo) }` | `Repo`, `named("b")` | kept as written, only the lambda body changes |
+
+A qualifier on the call always wins over the annotation, and is never read or rebuilt by the plugin:
+koin-core computes the key at runtime, for `named(enum)` or `named(variable)` too.
+
 This is the only place where constructor reference syntax is **rewritten into codegen**. Koin's own
 `singleOf(::T)`/`factoryOf(::T)`/`scopedOf(::T)`/`viewModelOf(::T)` and `Scope.new(::T)` also use
 constructor-reference syntax and are left untouched (they already resolve their own args at
