@@ -6,7 +6,9 @@ import org.koin.core.annotation.Scoped
 /**
  * No @ComponentScan covers this package, so each definition gets a hint for other modules.
  * A KLIB rejects two hints with the same signature, which JVM tolerates: `@Scope` + `@Scoped`
- * must still give one hint, and a scope marker none.
+ * must still give one hint, and `@Scope` with no argument none. A class that is its own scope gets
+ * none either in a default build; this project sets `debugLogs = true`, where it still gets one and
+ * the consumer drops it.
  */
 class OrphanSession
 
