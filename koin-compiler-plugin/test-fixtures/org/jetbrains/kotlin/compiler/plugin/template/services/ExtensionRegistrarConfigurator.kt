@@ -101,7 +101,8 @@ private class ExtensionRegistrarConfigurator(testServices: TestServices) : Envir
         }
         val flattenModules = KoinTestDirectives.DISABLE_FLATTEN_MODULES !in module.directives
         val options = ModuleCodegenOptions(flattenModules)
-        FirExtensionRegistrarAdapter.registerExtension(KoinPluginRegistrar(options.flattenModules))
+        val moduleName = configuration.get(CommonConfigurationKeys.MODULE_NAME)
+        FirExtensionRegistrarAdapter.registerExtension(KoinPluginRegistrar(options.flattenModules, moduleName))
         IrGenerationExtension.registerExtension(
             KoinIrExtension(
                 moduleOptions = options,

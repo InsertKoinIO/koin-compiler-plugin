@@ -115,7 +115,7 @@ private fun KtPsiSourceElement.psiOrNull(): PsiElement? = try {
 class KoinModuleFirGenerator(
     session: FirSession,
     private val flattenModules: Boolean = false,
-    private val moduleName: String? = null,
+    private val moduleName: String?,
 ) : FirDeclarationGenerationExtension(session) {
 
     companion object {
