@@ -1,0 +1,7 @@
+[Koin][KOIN-D001] Missing dependency: lib.Audit
+  required by: dsl:app.CheckoutService (parameter 'audit')
+  in module: app.appModule
+[Koin][KOIN-D002] Missing definition: lib.Audit
+  resolved by: get<Audit>()
+  No matching definition found in any loaded module.
+  Check your declaration with Annotation or DSL.

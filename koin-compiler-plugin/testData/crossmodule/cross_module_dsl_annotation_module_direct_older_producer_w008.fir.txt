@@ -1,0 +1,62 @@
+Module: lib
+FILE: Lib.kt
+    package lib
+
+    public abstract interface PaymentGateway : R|kotlin/Any| {
+    }
+    public final class Known : R|kotlin/Any| {
+        public constructor(): R|lib/Known| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class OtherModule : R|kotlin/Any| {
+        public constructor(): R|lib/OtherModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun known(): R|lib/Known| {
+            ^known R|lib/Known.Known|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib))) public final class PaymentsModule : R|kotlin/Any| {
+        public constructor(): R|lib/PaymentsModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: lib/libOtherModuleModule.kt
+    package lib
+
+    public final fun R|lib/OtherModule|.module(): R|org/koin/core/module/Module|
+FILE: lib/libPaymentsModuleModule.kt
+    package lib
+
+    public final fun R|lib/PaymentsModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/libOtherModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_lib_OtherModule__known(contributed: R|lib/Known|): R|kotlin/Unit|
+Module: app
+FILE: App.kt
+    package app
+
+    public final val appModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|app/Local|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final class Local : R|kotlin/Any| {
+        public constructor(): R|app/Local| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/core/context/startKoin|(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(vararg(R|app/appModule|, R|lib/PaymentsModule.PaymentsModule|().R|lib/module|(), R|lib/OtherModule.OtherModule|().R|lib/module|()))
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        R|<local>/koin|.R|org/koin/core/Koin.get|<R|lib/PaymentGateway|>()
+    }

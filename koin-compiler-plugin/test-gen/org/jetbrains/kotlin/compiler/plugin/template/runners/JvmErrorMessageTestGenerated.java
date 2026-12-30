@@ -910,6 +910,120 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("cross_module_dsl_annotation_module_direct_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_direct_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_direct_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_direct_older_producer_w008.kt")
+    public void testCross_module_dsl_annotation_module_direct_older_producer_w008() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_direct_older_producer_w008.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_function_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_function_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_function_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_hidden_nothing_missing_no_w008.kt")
+    public void testCross_module_dsl_annotation_module_hidden_nothing_missing_no_w008() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_hidden_nothing_missing_no_w008.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_hidden_w008.kt")
+    public void testCross_module_dsl_annotation_module_hidden_w008() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_hidden_w008.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_includes_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_includes_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_includes_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_library_call_site_no_false_d003.kt")
+    public void testCross_module_dsl_annotation_module_library_call_site_no_false_d003() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_library_call_site_no_false_d003.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_library_includes_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_library_includes_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_library_includes_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_listof_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_listof_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_listof_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_mixed_library_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_mixed_library_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_mixed_library_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_not_loaded_d001.kt")
+    public void testCross_module_dsl_annotation_module_not_loaded_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_not_loaded_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_older_producer_w008.kt")
+    public void testCross_module_dsl_annotation_module_older_producer_w008() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_older_producer_w008.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_relay_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_relay_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_relay_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_runtime_choice_w011.kt")
+    public void testCross_module_dsl_annotation_module_runtime_choice_w011() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_runtime_choice_w011.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_still_missing_d001.kt")
+    public void testCross_module_dsl_annotation_module_still_missing_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_still_missing_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_typed_entry_hidden_w008.kt")
+    public void testCross_module_dsl_annotation_module_typed_entry_hidden_w008() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_typed_entry_hidden_w008.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_typed_entry_local_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_typed_entry_local_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_typed_entry_local_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_typed_entry_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_typed_entry_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_typed_entry_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_val_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_val_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_val_no_false_d001.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_dsl_create_function_missing_d001.kt")
     public void testCross_module_dsl_create_function_missing_d001() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_create_function_missing_d001.kt");

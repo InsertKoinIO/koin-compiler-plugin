@@ -320,6 +320,8 @@ class BindingRegistry {
         // Set when [definitions] is a known-incomplete provider set (KOIN-W003 already reported) —
         // withholds KOIN-D001 instead of hard-failing. Cycle/@Property checks stay live.
         topologyUnknown: Boolean = false,
+        // Runs for each KOIN-D001 [topologyUnknown] withholds.
+        onWithheld: () -> Unit = {},
         // How the entry point loads a module, for a KOIN-D001 on a definition with no source location.
         loadTrace: (moduleId: String) -> LoadTrace? = { null },
     ): Int {
@@ -425,6 +427,7 @@ class BindingRegistry {
                 } else if (topologyUnknown) {
                     // Incomplete provider set — not found here doesn't mean not provided anywhere.
                     KoinPluginLogger.debug { "      WITHHELD '${req.paramName}': ${req.typeKey.render()} — topology unknown, not reported as KOIN-D001" }
+                    onWithheld()
                 } else {
                     KoinPluginLogger.debug { "      MISSING '${req.paramName}': ${req.typeKey.render()}  [culprit ${def.origin?.let { "${it.filePath?.substringAfterLast('/') ?: it.moduleFqName ?: "?"}:${it.line ?: "?"}" } ?: definitionDisplayName(def)}]" }
                     // Attribute to the definition's OWN owner, not the generic moduleName — otherwise

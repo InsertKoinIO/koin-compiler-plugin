@@ -100,6 +100,7 @@ class CallSiteValidator(private val context: IrPluginContext) {
         // don't pass it keep today's behavior.
         hasKoinEntryPoint: Boolean = true,
         globalContextBuiltHere: Boolean = true,
+        loadedAnnotationModules: LoadedAnnotationModules = LoadedAnnotationModules.none(),
     ) {
         val hasFullGraph = assembledGraphTypes.isNotEmpty()
 
@@ -122,12 +123,20 @@ class CallSiteValidator(private val context: IrPluginContext) {
         // `startKoin<MyApp>() { modules(dslModule) }` where dslModule lives in another source set).
         val dslHintTypes = dslHintGenerator.discoverDslDefinitionTypes()
 
+        // A type nobody provides may come from a loaded @Module this classpath can't see (KOIN-W008).
+        val hiddenDefinitions = hasKoinEntryPoint && !loadedAnnotationModules.isComplete
+        val graphUnverifiable = topologyUnverifiable || hiddenDefinitions
+
         // Build the set of all known provided types
         val allKnownTypes = buildSet {
             addAll(assembledGraphTypes)
             addAll(dslHintTypes)
             // Add DSL definition types + bindings
             for (def in dslDefinitions) addAll(def.providedTypeNames())
+            // With no entry point here nothing is loaded yet: the module that starts Koin judges.
+            if (hasKoinEntryPoint) {
+                for (def in loadedAnnotationModules.definitions) addAll(def.providedTypeNames())
+            }
             // When no startKoin/koinConfiguration in this compilation unit,
             // fall back to annotation definitions as known types
             if (!hasFullGraph && annotationProcessor != null) {
@@ -186,7 +195,7 @@ class CallSiteValidator(private val context: IrPluginContext) {
             }
 
             // Not resolved locally
-            if (!hasFullGraph || topologyUnverifiable || !judged) {
+            if (!hasFullGraph || graphUnverifiable || !judged) {
                 // Defer external types (from dependency JARs) — they may be defined in a downstream
                 // module. Also defer when this compilation has no Koin entry point at all: a leaf
                 // has no assembled graph to judge a local type against either, so treat it the same
@@ -197,9 +206,11 @@ class CallSiteValidator(private val context: IrPluginContext) {
                 // and it can't be written into a hint (#101) — KOIN-D002 right here instead.
                 val isExternalType = callSite.targetClass.origin == IrDeclarationOrigin.IR_EXTERNAL_DECLARATION_STUB
                 val isNameable = callSite.targetClass.isNameableCrossModule()
-                val isDeferrable = isNameable && (!hasFullGraph || topologyUnverifiable) &&
-                    (isExternalType || dslDefinitions.isEmpty() || !hasKoinEntryPoint || topologyUnverifiable)
+                val isDeferrable = isNameable && (!hasFullGraph || graphUnverifiable) &&
+                    (isExternalType || dslDefinitions.isEmpty() || !hasKoinEntryPoint || graphUnverifiable)
                 if (isDeferrable) {
+                    // An unreadable topology already has its own disclosure (KOIN-W003).
+                    if (hiddenDefinitions && judged && !topologyUnverifiable) loadedAnnotationModules.discloseHidden()
                     unresolvedCallSites.add(callSite)
                     if (injectedParamHints != null) validateInjectedParamShapeAtCallSite(callSite, injectedParamHints, createdWithParameters)
                     KoinPluginLogger.debug { "A4: Deferred ${callSite.callFunctionName}<${callSite.targetFqName}>() — will generate call-site hint (external=$isExternalType, hasEntryPoint=$hasKoinEntryPoint, topologyUnverifiable=$topologyUnverifiable)" }
@@ -353,7 +364,8 @@ class CallSiteValidator(private val context: IrPluginContext) {
         assembledGraphTypes: Set<String>,
         dslDefinitions: List<Definition>,
         annotationProcessor: KoinAnnotationProcessor?,
-        dslHintGenerator: DslHintGenerator
+        dslHintGenerator: DslHintGenerator,
+        loadedAnnotationModules: LoadedAnnotationModules = LoadedAnnotationModules.none(),
     ) {
         val hintsPackage = KoinModuleFirGenerator.HINTS_PACKAGE
         val hintFunctionName = Name.identifier(KoinPluginConstants.CALLSITE_HINT_NAME)
@@ -364,13 +376,12 @@ class CallSiteValidator(private val context: IrPluginContext) {
         // Build the set of all known provided types
         val allKnownTypes = buildSet {
             addAll(assembledGraphTypes)
-            // Add local DSL definitions
-            for (def in dslDefinitions) addAll(def.providedTypeNames())
             // Add DSL definition hints from dependencies
             addAll(dslHintGenerator.discoverDslDefinitionTypes())
-            // Add annotation definitions
-            if (annotationProcessor != null) {
-                for (def in annotationProcessor.getAllKnownDefinitions()) addAll(def.providedTypeNames())
+            // Add local DSL definitions and annotation definitions
+            val annotationDefinitions = annotationProcessor?.getAllKnownDefinitions().orEmpty()
+            for (def in dslDefinitions + loadedAnnotationModules.definitions + annotationDefinitions) {
+                addAll(def.providedTypeNames())
             }
         }
 
@@ -398,6 +409,9 @@ class CallSiteValidator(private val context: IrPluginContext) {
                 KoinPluginLogger.debug { "A4-deferred: OK callsite<$targetFqName> — found in known definitions" }
                 continue
             }
+
+            // It may come from a loaded @Module this classpath can't see.
+            if (loadedAnnotationModules.discloseHidden()) continue
 
             // Try to extract file info from the hint function's parent IrFile
             val hintFilePath = (hintFunc.parent as? IrFile)?.fileEntry?.name
@@ -458,6 +472,7 @@ class CallSiteValidator(private val context: IrPluginContext) {
         entryModulesUnreadable: UnreadableModuleArgument? = null,
         incompleteIncludesArguments: Map<String, UnreadableModuleArgument> = emptyMap(),
         moduleDeclarationOrigins: Map<String, SourceOrigin> = emptyMap(),
+        loadedAnnotationModules: LoadedAnnotationModules = LoadedAnnotationModules.none(),
     ) {
         val allDefinitions = mutableListOf<Definition>()
         allDefinitions.addAll(dslDefinitions)
@@ -495,6 +510,7 @@ class CallSiteValidator(private val context: IrPluginContext) {
 
         val providerDefinitions = mutableListOf<Definition>()
         providerDefinitions.addAll(reachableDefs)
+        providerDefinitions.addAll(loadedAnnotationModules.definitions)
         if (annotationProcessor != null) {
             providerDefinitions.addAll(annotationProcessor.getAllKnownDefinitions())
         }
@@ -521,7 +537,9 @@ class CallSiteValidator(private val context: IrPluginContext) {
             providerDefinitions,
             qualifierExtractor,
             defsToValidate,
-            topologyUnknown = resolvedReachable == null,
+            topologyUnknown = resolvedReachable == null || !loadedAnnotationModules.isComplete,
+            // An unreadable topology already has its own disclosure (KOIN-W003, above).
+            onWithheld = { if (resolvedReachable != null) loadedAnnotationModules.discloseHidden() },
             loadTrace = { moduleId -> LoadTrace.of(moduleId, includedBy, entryModuleOrigins) },
         )
 
@@ -682,15 +700,7 @@ class CallSiteValidator(private val context: IrPluginContext) {
         localModuleAlternatives: Map<String, ModuleChoice>,
         dslHintGenerator: DslHintGenerator,
     ) {
-        val loaded = linkedSetOf<String>()
-        val queue = ArrayDeque(entryModules)
-        while (queue.isNotEmpty()) {
-            val moduleId = queue.removeFirst()
-            if (!loaded.add(moduleId)) continue
-            queue.addAll(moduleIncludes[moduleId].orEmpty())
-            queue.addAll(dslHintGenerator.discoverModuleIncludesFromHints(moduleId).edges)
-        }
-        for (owner in loaded) {
+        for (owner in loadedModules(entryModules, moduleIncludes, dslHintGenerator)) {
             val choice = localModuleAlternatives[owner]
                 ?: dslHintGenerator.discoverModuleIncludesFromHints(owner).alternatives
                 ?: continue

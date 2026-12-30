@@ -283,6 +283,13 @@ object KoinPluginConstants {
     const val DSL_INCLUDES_INLINE_ALTERNATIVE_PREFIX = "altinline_"
 
     /**
+     * `annotated_<fqName>` on an includes-edge hint: a `@Module` class the owner loads through
+     * `X().module()`. Not a [DSL_MODULE_PARAM_PREFIX] edge, since X is no DSL module: its definitions come
+     * from the annotation hints. Consumers that predate it ignore it.
+     */
+    const val DSL_INCLUDES_ANNOTATION_MODULE_PREFIX = "annotated_"
+
+    /**
      * `relayedby_<sanitized module id>` on every relayed DSL hint: a module ignores hints it relayed
      * itself, which incremental compilation keeps on its classpath.
      */

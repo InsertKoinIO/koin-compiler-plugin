@@ -110,6 +110,7 @@ class KoinStartTransformer(
     private val expectActualTracker: ExpectActualTracker? = null,
     private val dslDefinitions: List<Definition> = emptyList(),
     private val dependencyDslProviders: List<Definition> = emptyList(),
+    private val loadedAnnotationModules: LoadedAnnotationModules = LoadedAnnotationModules.none(),
 ) : IrElementTransformerVoid() {
     private val hintClasses = annotationProcessor?.hintClasses ?: HintClassResolver(context, moduleFragment)
 
@@ -204,6 +205,7 @@ class KoinStartTransformer(
                 processor::getDefinitionsForDependencyModule,
                 dslDefinitions,
                 dependencyDslProviders,
+                loadedAnnotationModules,
             )
         }
     }
@@ -942,13 +944,6 @@ class KoinStartTransformer(
 
         for (i in 0 until call.regularArgumentsCount) visit(call.getRegularArgument(i))
         return LambdaModules(result.toList(), dynamic, dynamicArgument)
-    }
-
-    /** The `@Module` class behind `X().module()`, or null for any other call. */
-    private fun IrCall.annotationModuleClass(): IrClass? {
-        if (symbol.owner.name.asString() != KoinPluginConstants.MODULE_FUNCTION_NAME) return null
-        val receiver = extensionReceiverArgument as? IrConstructorCall
-        return receiver?.symbol?.owner?.constructedClass?.takeIf { it.hasAnnotation(KoinAnnotationFqNames.MODULE) }
     }
 
     /**

@@ -99,17 +99,30 @@ class KoinDSLTransformer(
 
     // ── Module loading graph (for DSL module loading validation) ──
     private val _moduleIncludes = mutableMapOf<String, MutableList<String>>()
-    val moduleIncludes: Map<String, List<String>>
-        get() {
-            val roots = privateHelpers.resolveRoots()
-            if (roots.isEmpty()) return _moduleIncludes
-            val merged = linkedMapOf<String, MutableList<String>>()
-            for ((owner, edges) in _moduleIncludes) {
-                val target = if (PrivateHelpers.isPlaceholder(owner)) roots[owner] ?: continue else owner
-                merged.getOrPut(target) { mutableListOf() }.addAll(edges)
-            }
-            return merged
+    val moduleIncludes: Map<String, List<String>> get() = attributedToModules(_moduleIncludes)
+
+    /**
+     * Per module, the `@Module` classes it loads through `X().module()`. Kept apart from [moduleIncludes]:
+     * X is no DSL module, so it must not count in KOIN-W001 or in "does this entry point load DSL modules".
+     */
+    private val _annotationModuleLoads = linkedMapOf<String, MutableList<String>>()
+    val annotationModuleLoads: Map<String, List<String>> get() = attributedToModules(_annotationModuleLoads)
+
+    /** The `@Module` classes an entry point's `modules(...)` loads through `X().module()`. */
+    private val _entryAnnotationModules = linkedSetOf<String>()
+    val entryAnnotationModules: Set<String> get() = _entryAnnotationModules
+
+    /** [edges] with the private helpers' entries moved to the module that calls them. */
+    private fun attributedToModules(edges: Map<String, List<String>>): Map<String, List<String>> {
+        val roots = privateHelpers.resolveRoots()
+        if (roots.isEmpty()) return edges
+        val merged = linkedMapOf<String, MutableList<String>>()
+        for ((owner, targets) in edges) {
+            val module = if (PrivateHelpers.isPlaceholder(owner)) roots[owner] ?: continue else owner
+            merged.getOrPut(module) { mutableListOf() }.addAll(targets)
         }
+        return merged
+    }
 
     /**
      * Every `module { }` val seen in this compilation, whether or not it declares definitions or
@@ -442,6 +455,7 @@ class KoinDSLTransformer(
             _moduleIncludes.getOrPut(functionModuleId) { mutableListOf() }.addAll(returned.moduleIds)
             KoinPluginLogger.debug { "  returned modules: $functionModuleId -> ${returned.moduleIds}" }
         }
+        recordAnnotationModules(functionModuleId, returned.annotationModules)
         val isChoice = returned.choiceCount >= 2
         if (returned.callerSupplied || (isChoice && returned.unreadableBranches > 0)) {
             _modulesWithIncompleteIncludes.add(functionModuleId)
@@ -451,7 +465,7 @@ class KoinDSLTransformer(
             KoinPluginLogger.debug { "  returned modules: $functionModuleId returns a module that can't be known here" }
         } else if (isChoice) {
             _moduleAlternatives[functionModuleId] =
-                ModuleChoice(returned.moduleIds.toList(), returned.ownModules.size)
+                ModuleChoice(returned.namedChoices.toList(), returned.ownModules.size)
             KoinPluginLogger.debug { "  returned modules: $functionModuleId, choice of ${returned.choiceCount}" }
         }
     }
@@ -460,12 +474,18 @@ class KoinDSLTransformer(
     private class ReturnedModules(val owner: String) {
         val moduleIds = linkedSetOf<String>()
 
+        // `X().module()`: loaded like the others, but X has no DSL module id.
+        val annotationModules = linkedSetOf<IrClass>()
+
+        // Both of the above, in source order.
+        val namedChoices = linkedSetOf<String>()
+
         // Its own `module { }` blocks, by identity: two inline branches are two choices.
         val ownModules = mutableSetOf<IrExpression>()
         var unreadableBranches = 0
         var callerSupplied = false
         var unreadable: IrExpression? = null
-        val choiceCount: Int get() = moduleIds.size + ownModules.size + unreadableBranches
+        val choiceCount: Int get() = namedChoices.size + ownModules.size + unreadableBranches
     }
 
     private fun collectReturnedModules(expression: IrExpression, returned: ReturnedModules) {
@@ -487,14 +507,17 @@ class KoinDSLTransformer(
     }
 
     private fun collectReturnedReference(expression: IrExpression, returned: ReturnedModules) {
-        val ids = mutableListOf<String>()
-        if (!resolveModuleRef(expression, ids)) {
+        val refs = ModuleRefs()
+        if (!resolveModuleRef(expression, refs)) {
             returned.unreadableBranches++
             if (returned.unreadable == null) returned.unreadable = expression
             return
         }
         // A recursive call loads nothing new.
-        returned.moduleIds += ids.filter { it != returned.owner && it != KOIN_MODULE_DSL_FQNAME }
+        val moduleIds = refs.ids.filter { it != returned.owner && it != KOIN_MODULE_DSL_FQNAME }
+        returned.moduleIds += moduleIds
+        returned.annotationModules += refs.annotationModules
+        returned.namedChoices += moduleIds + refs.annotationModules.mapNotNull { it.fqNameWhenAvailable?.asString() }
     }
 
     private fun collectReturnedValue(expression: IrGetValue, returned: ReturnedModules) {
@@ -517,6 +540,11 @@ class KoinDSLTransformer(
     override fun visitProperty(declaration: IrProperty): IrStatement {
         if (!compileSafetyEnabled) return super.visitProperty(declaration)
         val modulePropertyId = moduleIdForProperty(declaration) ?: return super.visitProperty(declaration)
+        declaration.backingField?.initializer?.expression?.let { initializer ->
+            // `val x = X().module()`: x is the module, X its content.
+            val stored = ReturnedModules(modulePropertyId).also { collectReturnedModules(initializer, it) }
+            recordAnnotationModules(modulePropertyId, stored.annotationModules)
+        }
         return withContext(transformContext.copy(modulePropertyId = modulePropertyId)) {
             super.visitProperty(declaration)
         }
@@ -579,11 +607,18 @@ class KoinDSLTransformer(
         return function.fqNameWhenAvailable?.asString()
     }
 
-    /** `X().module()` where `X` is a `@Module` class: the generated module function on a fresh instance. */
-    private fun IrCall.isAnnotationModuleLoad(): Boolean {
-        val receiver = extensionReceiverArgument as? IrConstructorCall
-        return symbol.owner.name.asString() == KoinPluginConstants.MODULE_FUNCTION_NAME &&
-            receiver?.symbol?.owner?.constructedClass?.hasAnnotation(KoinAnnotationFqNames.MODULE) == true
+    /** Records the `@Module` classes [owner] loads. Their hints feed the graph check, hence the IC links. */
+    private fun recordAnnotationModules(owner: String, modules: Collection<IrClass>) {
+        val names = trackedAnnotationModules(modules)
+        if (names.isEmpty()) return
+        _annotationModuleLoads.getOrPut(owner) { mutableListOf() }.addAll(names)
+        KoinPluginLogger.debug { "  annotation modules: $owner -> $names" }
+    }
+
+    private fun trackedAnnotationModules(modules: Collection<IrClass>): List<String> = modules.mapNotNull { module ->
+        trackClassLookup(lookupTracker, currentFile, module)
+        linkDeclarationsForIC(expectActualTracker, currentFile, module)
+        module.fqNameWhenAvailable?.asString()
     }
 
     /** True for `List<Module>` — the collection counterpart of [KOIN_MODULE_FQNAME]. */
@@ -594,7 +629,7 @@ class KoinDSLTransformer(
     }
 
     /** Follows a function whose body is a single `return <expr>` — never guesses on anything more. */
-    private fun resolveSimpleBodyReturn(function: IrSimpleFunction, result: MutableList<String>): Boolean {
+    private fun resolveSimpleBodyReturn(function: IrSimpleFunction, result: ModuleRefs): Boolean {
         val body = function.body as? IrBlockBody ?: return false
         val statement = body.statements.singleOrNull() as? IrReturn ?: return false
         return resolveModuleRef(statement.value, result)
@@ -1523,7 +1558,9 @@ class KoinDSLTransformer(
                     reportUntrackedIncludes(expression)
                     return
                 }
-                val (includedModules, complete, unreadable) = resolveModuleReferences(expression)
+                val references = resolveModuleReferences(expression)
+                val (includedModules, complete, unreadable) = references
+                recordAnnotationModules(currentModuleId, references.annotationModules)
                 if (!complete) {
                     _modulesWithIncompleteIncludes.add(currentModuleId)
                     unreadable?.let { _incompleteIncludesArguments.putIfAbsent(currentModuleId, it) }
@@ -1540,7 +1577,9 @@ class KoinDSLTransformer(
             val receiverType = (callee.extensionReceiverParam ?: callee.dispatchReceiverParameter)
                 ?.type?.classFqName?.asString()
             if (receiverType == "org.koin.core.KoinApplication") {
-                val (loadedModules, complete, unreadable) = resolveModuleReferences(expression)
+                val references = resolveModuleReferences(expression)
+                val (loadedModules, complete, unreadable) = references
+                _entryAnnotationModules += trackedAnnotationModules(references.annotationModules)
                 if (!complete) {
                     _entryModulesIncomplete = true
                     if (_entryModulesIncompleteOrigin == null) {
@@ -1615,7 +1654,7 @@ class KoinDSLTransformer(
      * `entry_modules_list_variable_ok.kt`.
      */
     private fun resolveModuleReferences(call: IrCall): ResolvedModules {
-        val result = mutableListOf<String>()
+        val result = ModuleRefs()
         var complete = true
         var unreadable: UnreadableModuleArgument? = null
         for (i in 0 until call.regularArgumentsCount) {
@@ -1628,7 +1667,7 @@ class KoinDSLTransformer(
                 }
             }
         }
-        return ResolvedModules(result, complete, unreadable)
+        return ResolvedModules(result.ids, complete, unreadable, result.annotationModules)
     }
 
     /** The operand of [argument] that defeated [resolveModuleRef], as KOIN-W003 should name it. */
@@ -1642,7 +1681,7 @@ class KoinDSLTransformer(
     private fun IrVararg.unreadableElement(): IrExpression? = elements.firstNotNullOfOrNull { element ->
         when {
             element is IrSpreadElement -> element.expression
-            element is IrExpression && !resolveModuleRef(element, mutableListOf()) -> element
+            element is IrExpression && !resolveModuleRef(element, ModuleRefs()) -> element
             else -> null
         }
     }
@@ -1666,7 +1705,7 @@ class KoinDSLTransformer(
      * 'plus()'", "a spread argument") sends the user to rewrite a shape that is already followed.
      */
     private fun unreadableLeaf(expression: IrExpression): IrExpression {
-        fun unresolved(e: IrExpression) = !resolveModuleRef(e, mutableListOf())
+        fun unresolved(e: IrExpression) = !resolveModuleRef(e, ModuleRefs())
         return when (expression) {
             is IrVararg -> expression.unreadableElement()?.let { unreadableLeaf(it) } ?: expression
             is IrCall -> readThroughOperands(expression).firstOrNull { unresolved(it) }
@@ -1684,16 +1723,23 @@ class KoinDSLTransformer(
         val ids: List<String>,
         val complete: Boolean,
         val unreadable: UnreadableModuleArgument? = null,
+        val annotationModules: List<IrClass> = emptyList(),
     )
 
+    /** What a module expression loads: DSL modules by id, `@Module` classes loaded through `X().module()`. */
+    private class ModuleRefs {
+        val ids = mutableListOf<String>()
+        val annotationModules = mutableListOf<IrClass>()
+    }
+
     /** @return true when this expression resolved to a `Module`-typed property (or all of them, for a vararg). */
-    private fun resolveModuleRef(expression: IrExpression, result: MutableList<String>): Boolean {
+    private fun resolveModuleRef(expression: IrExpression, result: ModuleRefs): Boolean {
         // The type guard is the point: without it ANY argument was recorded as a module, including a
         // `List<Module>` passed to Koin's `modules(modules: List<Module>)` overload.
         fun record(property: IrProperty?, isModuleTyped: Boolean): Boolean {
             if (!isModuleTyped || property == null) return false
             val propId = buildModulePropertyId(property) ?: return false
-            result.add(propId)
+            result.ids.add(propId)
             return true
         }
         return when (expression) {
@@ -1716,9 +1762,9 @@ class KoinDSLTransformer(
                 val calleeFqName = callee.fqNameWhenAvailable?.asString()
                 val isModuleTyped = expression.type.classFqName?.asString() == KOIN_MODULE_FQNAME
                 val property = callee.correspondingPropertySymbol?.owner
+                val annotationModule = expression.annotationModuleClass()
                 when {
-                    // `modules(X().module())` for a @Module class: same as `modules(X::class)` above.
-                    expression.isAnnotationModuleLoad() -> true
+                    annotationModule != null -> result.annotationModules.add(annotationModule)
                     property != null && isModuleTyped -> record(property, true)
                     // A List<Module>-typed property accessed via its getter call (not IrGetField, in
                     // this context) — same "look through to the initializer" as the IrGetField case.
@@ -1729,7 +1775,7 @@ class KoinDSLTransformer(
                         val fnId = buildModuleFunctionId(callee)
                         if (fnId != null) {
                             if (calleeFqName == KOIN_MODULE_DSL_FQNAME) directlyLoadedInlineModules += expression
-                            result.add(fnId)
+                            result.ids.add(fnId)
                             true
                         } else false
                     }
