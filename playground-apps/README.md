@@ -165,6 +165,11 @@ changed. **Treat the annotation-path fix as observed, not guaranteed — re-run 
 apps before relying on either claim for a release** (re-run 2026-09-09 on 1.2.1: the plain
 incremental build again caught it, 3 × `KOIN-D001`), this is not something to "fix" by editing further.
 
+> **2026-12-07, plugin 1.3.0-Beta1: the `app-dsl` gap depends on the Kotlin version.** On Kotlin 2.5.0 the
+> incremental build **fails** with `KOIN-D001` for `UserPreferencesDataSource` (the modules downstream of
+> `:core:datastore` recompile). On Kotlin 2.4.10 it still passes silently, with 1.3.0-Beta1 and with 1.2.4.
+> Observed on one true incremental run, cause not investigated: note the Kotlin version when you re-run it.
+
 | App | Edit | Expected without clean | Expected after full clean |
 |---|---|---|---|
 | `app-annotations` | Empty `core/database/…/di/DaosModule.kt` completely: drop `includes = [DatabaseModule::class]` and all three `@Singleton` functions | ⚠️ **Currently caught immediately** — incremental `./gradlew :app:compileDebugKotlin` **FAILS** `KOIN-D001` (no clean needed, as of 2026-08-28 verification) | `./gradlew clean :app:compileDebugKotlin --no-build-cache` **FAILS** identically |

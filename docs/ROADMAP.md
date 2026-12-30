@@ -129,24 +129,21 @@ Detect missing dependencies at compile time instead of runtime crashes.
 - [x] `@ScopeId` support — see §2.8
 - [x] `Scope` parameter injection — see §2.9
 
-### 2.4 `@Monitor` Annotation Support ✅
-Function interception for logging and performance capture:
-- [x] `@Monitor` annotation on class or function
-- [x] Generate wrapper code to intercept function calls
-- [x] Log function entry/exit with parameters
-- [x] Capture execution time and performance metrics
-- [x] Integration with Koin's logging/monitoring API
+### 2.4 `@Monitor` Annotation Support → moved to Kotzilla SDK 3.1+
+Up to 1.2.3 the plugin wrapped `@Monitor` bodies with Kotzilla trace calls. Since 1.2.4 Kotzilla
+SDK 3.1+ and its Gradle plugin process `@Monitor`; the Koin compiler plugin leaves it untouched.
+A module that uses `@Monitor` without the Kotzilla Gradle plugin 3.1+ gets `KOIN-M002`, since its code
+is no longer traced (to remove in 1.3.0).
 
 ```kotlin
 @Monitor
 class MyService {
-    fun fetchData(): Data { ... }  // Calls will be intercepted
+    fun fetchData(): Data { ... }  // every public function traced
 }
 
-// Or on specific functions
 class MyService {
     @Monitor
-    fun fetchData(): Data { ... }  // Only this function intercepted
+    fun fetchData(): Data { ... }  // only this function traced
 }
 ```
 
@@ -208,6 +205,7 @@ Compile safety validation automatically skips `Scope` parameters (can't statical
 - [x] Add tests (`scope_param_ok` box test)
 
 ```kotlin
+@Scope(SessionScope::class)
 @Scoped
 class ScopedService(val scope: Scope) {
     fun dynamicLookup() = scope.get<SomeDep>()  // Not validated at compile time
@@ -220,7 +218,7 @@ class ScopedService(val scope: Scope) {
 
 Kotlin compiler plugins bind to unstable compiler internals and aren't binary-compatible across
 minor versions by default. This is now solved via `koin-compiler-version-adapter`: one artifact
-spans a range of Kotlin minor lines (currently 2.3.20 → 2.4.20) through per-line adapter classes
+spans a range of Kotlin minor lines (currently 2.3.20 → 2.5.0) through per-line adapter classes
 selected at plugin load (`KotlinAdapterLoader`), instead of shipping version-aligned release
 artifacts. See CLAUDE.md's "Compatibility — verified range + version gate" section for the
 version-gate policy (known-broken vs. any unverified version).

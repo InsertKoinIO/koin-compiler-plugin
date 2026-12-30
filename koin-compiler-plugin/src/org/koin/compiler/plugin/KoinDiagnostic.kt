@@ -13,8 +13,16 @@ sealed class KoinDiagnostic(
     val severity: Severity,
     val message: String,
 ) {
-    /** INFO: a disclosure whose consequence cannot happen in this compilation; never fails `allWarningsAsErrors`. */
-    enum class Severity { ERROR, WARNING, INFO }
+    /**
+     * WARNING: a runtime risk in the user's code, or a graph left unchecked (KOIN-W008), always shown.
+     * DISCLOSURE: what compile safety could not follow, nothing to fix; shown under `userLogs`, INFO otherwise,
+     *   and at STRONG_WARNING when a Koin error fired in the compilation (it may explain the error).
+     * INFO: a disclosure whose consequence cannot happen in this compilation; never fails `allWarningsAsErrors`.
+     */
+    enum class Severity { ERROR, WARNING, DISCLOSURE, INFO }
+
+    /** A hidden compile-safety note can be why this warning fired, so a build showing it points at `userLogs`. */
+    open val notesMayExplain: Boolean get() = false
 
     /** KOIN-D001 — A definition parameter has no provider in the visible scope. */
     class MissingBinding(
@@ -262,6 +270,13 @@ sealed class KoinDiagnostic(
         },
     )
 
+    /** Module collection must not make an unsupported module publishable on JVM alone. */
+    class NestedModule(module: String) : KoinDiagnostic(
+        code = "KOIN-D009",
+        severity = Severity.ERROR,
+        message = "Nested @Module '$module' is unsupported. Move the module to a top-level class or object.",
+    )
+
     /**
      * KOIN-W001 — A DSL module is not loaded at `startKoin`, so its definitions are unreachable.
      *
@@ -269,6 +284,8 @@ sealed class KoinDiagnostic(
      * into `modules(...)` / `includes(...)`. Failing the build would force them to comment the
      * module out to keep working. The W prefix matches the catalog's warning convention
      * (KOIN-W*** / KOIN-M*** are warnings; KOIN-D*** / KOIN-E*** / KOIN-A*** are errors).
+     * Stays a warning without `userLogs` (1.2.4): a call site in the module's own compilation
+     * resolves its types there, so this is often the only sign of a module never loaded.
      */
     class UnreachableModule(
         module: String,
@@ -279,7 +296,10 @@ sealed class KoinDiagnostic(
         message = "Module '$module' is not loaded at startKoin — ${types.size} definitions unreachable: " +
             types.joinToString(", ") +
             "\n  Add it to modules() or includes() to make these definitions available",
-    )
+    ) {
+        // An includes() or a modules() list compile safety could not read (KOIN-W012, W003) also looks unloaded.
+        override val notesMayExplain: Boolean get() = true
+    }
 
     /**
      * KOIN-W003 — An entry point (`startKoin` / `koinApplication` / `koinConfiguration`) loads a
@@ -288,9 +308,9 @@ sealed class KoinDiagnostic(
      * runtime, or a dependency module whose own `includes()` was not readable. The loaded set then
      * depends on runtime values, so the graph cannot be assembled and verified for this root.
      *
-     * Warning, not error, and never silent: compile-time safety fundamentally cannot verify a
-     * runtime-decided graph, but hiding that would let a green build imply a guarantee it never made
-     * (the doctrine's worst failure class). Anchored at the argument that could not be read, and
+     * Not an error, and never dropped: compile-time safety fundamentally cannot verify a
+     * runtime-decided graph. A disclosure (1.2.4): the code works at runtime, so it is shown under
+     * `userLogs` and reported at INFO otherwise. Anchored at the argument that could not be read, and
      * naming it, so the user can choose a shape compile safety follows. Any statically-visible
      * modules in the call are still verified normally.
      */
@@ -301,7 +321,7 @@ sealed class KoinDiagnostic(
         fromParameter: Boolean = false,
     ) : KoinDiagnostic(
         code = "KOIN-W003",
-        severity = Severity.WARNING,
+        severity = Severity.DISCLOSURE,
         message = buildString {
             append("Graph not verifiable at compile time: ")
             append(subject)
@@ -341,7 +361,7 @@ sealed class KoinDiagnostic(
         entry: String,
     ) : KoinDiagnostic(
         code = "KOIN-W004",
-        severity = Severity.WARNING,
+        severity = Severity.DISCLOSURE,
         message = "Custom @Configuration label '$label' requested by $entry: cross-module discovery " +
             "for non-default labels is only relayed one 'implementation' dependency hop past a " +
             "module already on this compilation's classpath.\n" +
@@ -368,7 +388,7 @@ sealed class KoinDiagnostic(
         definitionName: String,
     ) : KoinDiagnostic(
         code = "KOIN-W005",
-        severity = Severity.WARNING,
+        severity = Severity.DISCLOSURE,
         message = "Definition '$definitionName' in dependency module '$owningModule' (reachable only " +
             "2+ 'implementation' hops away) is a function-based provider that cross-module relay " +
             "cannot re-publish yet — it stays invisible to this compilation's compile-time checks, " +
@@ -394,7 +414,7 @@ sealed class KoinDiagnostic(
         functionName: String,
     ) : KoinDiagnostic(
         code = "KOIN-W006",
-        severity = Severity.WARNING,
+        severity = Severity.DISCLOSURE,
         message = "$defName's $functionName(...) argument could not be resolved to a compile-time-known " +
             "type — this bound interface is invisible to compile-time dependency checks here, though " +
             "it still resolves correctly at runtime.\n" +
@@ -417,7 +437,8 @@ sealed class KoinDiagnostic(
      * not visible on this classpath. Its hints are missing (built by an older plugin, or KLIB hints
      * dropped on Kotlin 2.4.20 before 1.2.2), or its class is not on the classpath; these look the
      * same from here. An empty `@ComponentScan` counts as missing hints only when built before 1.2.2,
-     * which had no way to say "scanned, found nothing". Skipping must never be silent.
+     * which had no way to say "scanned, found nothing". Skipping must never be silent, so it is a
+     * warning without `userLogs`: the whole graph went unchecked, and the user can fix it.
      */
     class UnverifiableModuleHints(
         entry: String,
@@ -444,7 +465,7 @@ sealed class KoinDiagnostic(
         first: String,
     ) : KoinDiagnostic(
         code = "KOIN-W009",
-        severity = Severity.WARNING,
+        severity = Severity.DISCLOSURE,
         message = "$count call site(s) not validated at compile time (first: $first): their type is " +
             "not defined in this compilation, and they resolve on a Koin instance whose modules it " +
             "can't see. They are only checked at runtime.",
@@ -454,14 +475,15 @@ sealed class KoinDiagnostic(
      * KOIN-W010 — `activityViewModel<T>()` without `parametersOf`, for a T with `@InjectedParam`, and
      * no call site in this compilation creates T with `parametersOf` (#121). Reuse of the activity's
      * instance is fine; creating T here would crash. The creator may sit in another module, so this
-     * can't be KOIN-D006.
+     * can't be KOIN-D006. A disclosure (1.2.4): with the creator in another module, correct code gets
+     * it on every build.
      */
     class UnverifiedReusedInstanceParams(
         target: String,
         callFn: String,
     ) : KoinDiagnostic(
         code = "KOIN-W010",
-        severity = Severity.WARNING,
+        severity = Severity.DISCLOSURE,
         message = "$callFn<${target.substringAfterLast('.')}>() has no parametersOf(...) and no call site " +
             "in this module creates $target with parametersOf(...). Fine if the activity creates it first; " +
             "otherwise it is created here without its @InjectedParam values and fails at runtime.",
@@ -478,7 +500,7 @@ sealed class KoinDiagnostic(
         modules: List<String>,
     ) : KoinDiagnostic(
         code = "KOIN-W011",
-        severity = Severity.WARNING,
+        severity = Severity.DISCLOSURE,
         message = "$moduleFunction loads one of ${modules.joinToString(" / ")} at runtime (if/when). " +
             "Compile safety checked them as if all were loaded: a definition not provided by all of them " +
             "is not guaranteed at runtime.",
@@ -497,7 +519,7 @@ sealed class KoinDiagnostic(
         entryPointHere: Boolean = true,
     ) : KoinDiagnostic(
         code = "KOIN-W012",
-        severity = if (entryPointHere) Severity.WARNING else Severity.INFO,
+        severity = if (entryPointHere) Severity.DISCLOSURE else Severity.INFO,
         message = "includes() in $where is not followed by compile safety: ${consequence(entryPointHere)} " +
             "as not loaded (KOIN-W001) and the types they provide as missing (KOIN-D001).\n  $rewrite",
     ) {
@@ -520,7 +542,7 @@ sealed class KoinDiagnostic(
         entry: String,
     ) : KoinDiagnostic(
         code = "KOIN-W013",
-        severity = Severity.WARNING,
+        severity = Severity.DISCLOSURE,
         message = "DSL graph not validated at compile time for this $entry: this module declares no DSL " +
             "definition of its own, and the check only runs from a module that does. The definitions it " +
             "loads from other Gradle modules are not checked for missing dependencies here.\n  No rewrite " +
@@ -538,7 +560,7 @@ sealed class KoinDiagnostic(
         how: String,
     ) : KoinDiagnostic(
         code = "KOIN-W014",
-        severity = Severity.WARNING,
+        severity = Severity.DISCLOSURE,
         message = "Definitions declared in $helper are attributed to no module: $how. Compile safety counts " +
             "them as loaded whatever the entry point loads, so an unloaded module is never reported for " +
             "them.\n  Call $helper with no receiver inside the module { } that should own its definitions.",
@@ -555,7 +577,7 @@ sealed class KoinDiagnostic(
         advice: String = STORE_MODULE_ADVICE,
     ) : KoinDiagnostic(
         code = "KOIN-W015",
-        severity = if (entryPointHere) Severity.WARNING else Severity.INFO,
+        severity = if (entryPointHere) Severity.DISCLOSURE else Severity.INFO,
         message = "This module { } is not tracked by compile safety: ${consequence(entryPointHere)}\n  $advice",
     ) {
         companion object {
@@ -573,6 +595,28 @@ sealed class KoinDiagnostic(
             }
         }
     }
+
+    /** KOIN-W016 — `@Scope` with no definition annotation generates nothing; KSP made it `scoped`. */
+    class ScopeWithoutDefinition(
+        declaration: String,
+    ) : KoinDiagnostic(
+        code = "KOIN-W016",
+        severity = Severity.WARNING,
+        message = "$declaration has @Scope but no definition annotation: no definition is generated for it, " +
+            "and a future release makes @Scope alone a scoped definition.\n  Add @Scoped (or @Factory) next to " +
+            "@Scope to declare it now, or remove @Scope if Koin should not define it.",
+    )
+
+    /** KOIN-W017 — `@Scoped` with no scope: no `scope { }` block takes it and `Module` has no scoped builder. */
+    class ScopedWithoutScope(
+        declaration: String,
+    ) : KoinDiagnostic(
+        code = "KOIN-W017",
+        severity = Severity.WARNING,
+        message = "$declaration is @Scoped but has no scope, so no definition is generated and resolving it " +
+            "fails at runtime.\n  Add @Scope(MyScope::class) or @Scope(name = \"...\"), or use @Single or " +
+            "@Factory for a root definition.",
+    )
 
     /** KOIN-A001 — `@KoinViewModel` used without `io.insert-koin:koin-core-viewmodel`. */
     class MissingViewModelArtifact(
@@ -615,6 +659,16 @@ sealed class KoinDiagnostic(
             "To disable this check, set koinCompiler { unsafeDslChecks = false } in your build.gradle.kts",
     )
 
+    /** KOIN-S002 — `create(...)` without a `::constructor` / `::function` reference: the stub throws at runtime. */
+    class CreateWithoutReference : KoinDiagnostic(
+        code = "KOIN-S002",
+        severity = Severity.ERROR,
+        message = "create() needs a constructor or function reference, such as create(::MyService). " +
+            "This call cannot be generated and throws at runtime. " +
+            "If the argument is already a reference, this Kotlin version builds it in a form " +
+            "the plugin does not read: check for a koin-compiler-plugin update.",
+    )
+
     /** KOIN-P001 — `@Property` has no matching `@PropertyValue` default in the same module. */
     class MissingPropertyValue(
         key: String,
@@ -627,10 +681,22 @@ sealed class KoinDiagnostic(
             "$def in module $module. Property must be provided at runtime via properties().",
     )
 
-    /** KOIN-M001 — `@Monitor` used without the Kotzilla SDK on classpath. */
-    class MonitorNoSdk : KoinDiagnostic(
-        code = "KOIN-M001",
+    // KOIN-M001 (MonitorNoSdk) retired in 1.2.4: the plugin no longer processes `@Monitor`, Kotzilla
+    // SDK 3.1+ does. The code is not reused.
+
+    /**
+     * KOIN-M002 — `@Monitor` in a module the Kotzilla Gradle plugin 3.1+ doesn't instrument. Until 1.2.3
+     * this plugin traced it; since 1.2.4 nothing does, silently. Once per compilation. To remove in 1.3.0.
+     */
+    class UntracedMonitor(
+        firstDeclaration: String,
+        others: Int,
+    ) : KoinDiagnostic(
+        code = "KOIN-M002",
         severity = Severity.WARNING,
-        message = "@Monitor: Kotzilla SDK not found on classpath - monitoring disabled",
+        message = "@Monitor is no longer processed by the Koin compiler plugin (since 1.2.4), so this module's " +
+            "@Monitor code is not traced: $firstDeclaration${if (others > 0) ", and $others more" else ""}.\n" +
+            "  To keep tracing it, apply the Kotzilla Gradle plugin 3.1+ (id \"io.kotzilla.kotzilla-plugin\") " +
+            "to this module, with monitorInstrumentation left on.",
     )
 }

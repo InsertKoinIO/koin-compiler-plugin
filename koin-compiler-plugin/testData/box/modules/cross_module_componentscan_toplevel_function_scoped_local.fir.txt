@@ -1,0 +1,109 @@
+Module: lib
+FILE: Tracker.kt
+    package lib
+
+    public abstract interface Tracker : R|kotlin/Any| {
+    }
+    public abstract interface Counter : R|kotlin/Any| {
+    }
+    public final class RootTracker : R|lib/Tracker| {
+        public constructor(): R|lib/RootTracker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class RootCounter : R|lib/Counter| {
+        public constructor(): R|lib/RootCounter| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Singleton|() public final fun provideRootTracker(): R|lib/Tracker| {
+        ^provideRootTracker R|lib/RootTracker.RootTracker|()
+    }
+    @R|org/koin/core/annotation/Singleton|() public final fun provideRootCounter(): R|lib/Counter| {
+        ^provideRootCounter R|lib/RootCounter.RootCounter|()
+    }
+FILE: org/koin/plugin/hints/lib_provideRootTracker_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_single(contributed: R|lib/Tracker|, funcref_lib$2fprovideRootTracker: R|kotlin/Unit|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/lib_provideRootCounter_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_single(contributed: R|lib/Counter|, funcref_lib$2fprovideRootCounter: R|kotlin/Unit|): R|kotlin/Unit|
+Module: app
+FILE: Session.kt
+    package app
+
+    public final class Session : R|kotlin/Any| {
+        public constructor(): R|app/Session| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class SessionTracker : R|lib/Tracker| {
+        public constructor(): R|app/SessionTracker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class SessionCounter : R|lib/Counter| {
+        public constructor(): R|app/SessionCounter| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(name = String(session)) @R|org/koin/core/annotation/Scoped|() public final fun provideSessionTracker(): R|lib/Tracker| {
+        ^provideSessionTracker R|app/SessionTracker.SessionTracker|()
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|app/Session|)) @R|org/koin/core/annotation/Scoped|() public final fun provideSessionCounter(): R|lib/Counter| {
+        ^provideSessionCounter R|app/SessionCounter.SessionCounter|()
+    }
+FILE: appmodule.kt
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib), String(app))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: test.kt
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/AppModule.AppModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval rootTracker: R|lib/Tracker?| = R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|lib/Tracker|>()
+        when () {
+            (R|<local>/rootTracker| !is R|lib/RootTracker|) ->  {
+                ^box <strcat>(String(FAIL: root Tracker = ), R|<local>/rootTracker|)
+            }
+        }
+
+        lval rootCounter: R|lib/Counter?| = R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|lib/Counter|>()
+        when () {
+            (R|<local>/rootCounter| !is R|lib/RootCounter|) ->  {
+                ^box <strcat>(String(FAIL: root Counter = ), R|<local>/rootCounter|)
+            }
+        }
+
+        lval sessionTracker: R|lib/Tracker| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(s1), R|org/koin/core/qualifier/named|(String(session))).R|org/koin/core/scope/Scope.get|<R|lib/Tracker|>()
+        when () {
+            (R|<local>/sessionTracker| !is R|app/SessionTracker|) ->  {
+                ^box <strcat>(String(FAIL: session Tracker = ), R|<local>/sessionTracker|)
+            }
+        }
+
+        lval sessionCounter: R|lib/Counter| = R|<local>/koin|.R|org/koin/core/Koin.createScope|<R|app/Session|>(String(s2)).R|org/koin/core/scope/Scope.get|<R|lib/Counter|>()
+        ^box when () {
+            (R|<local>/sessionCounter| is R|app/SessionCounter|) ->  {
+                String(OK)
+            }
+            else ->  {
+                <strcat>(String(FAIL: session Counter = ), R|<local>/sessionCounter|)
+            }
+        }
+
+    }
+FILE: /appModuleModule.kt
+    public final fun R|AppModule|.module(): R|org/koin/core/module/Module|

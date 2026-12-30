@@ -1,0 +1,5 @@
+test.kt:19:1 [Koin][KOIN-W017] testpkg.OrphanCache is @Scoped but has no scope, so no definition is generated and resolving it fails at runtime.
+test.kt:22:1 [Koin][KOIN-W017] testpkg.BareScopeCache is @Scoped but has no scope, so no definition is generated and resolving it fails at runtime.
+test.kt:26:1 [Koin][KOIN-W017] testpkg.EmptyNameCache is @Scoped but has no scope, so no definition is generated and resolving it fails at runtime.
+test.kt:31:1 [Koin][KOIN-W017] testpkg.orphanTicker() is @Scoped but has no scope, so no definition is generated and resolving it fails at runtime.
+test.kt:37:5 [Koin][KOIN-W017] testpkg.AppModule.orphanClock() is @Scoped but has no scope, so no definition is generated and resolving it fails at runtime.

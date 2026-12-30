@@ -17,7 +17,6 @@
     <ID>ArgumentListWrapping:KoinDiagnosticTest.kt:KoinDiagnosticTest$(KoinDiagnostic.Severity.ERROR, KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null).severity)</ID>
     <ID>ArgumentListWrapping:KoinLogSeverityTest.kt:KoinLogSeverityTest$( MessageCollector.NONE, userLogs = false, debugLogs = false, aiAssist = false, logSeverity = KoinLogSeverity.WARNING, versionCheckSeverity = KoinLogSeverity.INFO, )</ID>
     <ID>ArgumentListWrapping:KoinLogSeverityTest.kt:KoinLogSeverityTest$(MessageCollector.NONE, userLogs = false, debugLogs = false, aiAssist = false, logSeverity = KoinLogSeverity.INFO)</ID>
-    <ID>ArgumentListWrapping:KoinLogSeverityTest.kt:KoinLogSeverityTest$(rec, userLogs = false, debugLogs = false, aiAssist = false, logSeverity = KoinLogSeverity.INFO)</ID>
     <ID>ArgumentListWrapping:KoinLogSeverityTest.kt:KoinLogSeverityTest$(rec, userLogs = false, debugLogs = false, aiAssist = true, logSeverity = KoinLogSeverity.INFO)</ID>
     <ID>ArgumentListWrapping:KoinLogSeverityTest.kt:KoinLogSeverityTest$(rec, userLogs = true, debugLogs = true, aiAssist = false, logSeverity = KoinLogSeverity.INFO)</ID>
     <ID>ArgumentListWrapping:ParameterAnalyzerTest.kt:ParameterAnalyzerTest.DefaultValueClassification$( "kotlin.String", "name", hasDefault = true, qualifier = QualifierValue.StringQualifier("appName") )</ID>
@@ -46,7 +45,6 @@
     <ID>MaxLineLength:KoinDiagnosticTest.kt:KoinDiagnosticTest.Recorder$Report</ID>
     <ID>MaxLineLength:KoinDiagnosticTest.kt:KoinDiagnosticTest.Recorder$override</ID>
     <ID>MaxLineLength:KoinLogSeverityTest.kt:KoinLogSeverityTest$KoinPluginLogger.init(MessageCollector.NONE, userLogs = false, debugLogs = false, aiAssist = false, logSeverity = KoinLogSeverity.INFO)</ID>
-    <ID>MaxLineLength:KoinLogSeverityTest.kt:KoinLogSeverityTest$KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = false, logSeverity = KoinLogSeverity.INFO)</ID>
     <ID>MaxLineLength:KoinLogSeverityTest.kt:KoinLogSeverityTest$KoinPluginLogger.init(rec, userLogs = false, debugLogs = false, aiAssist = true, logSeverity = KoinLogSeverity.INFO)</ID>
     <ID>MaxLineLength:KoinLogSeverityTest.kt:KoinLogSeverityTest$KoinPluginLogger.init(rec, userLogs = true, debugLogs = true, aiAssist = false, logSeverity = KoinLogSeverity.INFO)</ID>
     <ID>MaxLineLength:KoinLogSeverityTest.kt:KoinLogSeverityTest.Recorder$Report</ID>

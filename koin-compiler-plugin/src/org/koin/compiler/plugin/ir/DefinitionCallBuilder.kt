@@ -265,7 +265,7 @@ class DefinitionCallBuilder(
             return null
         }
 
-        val qualifier = qualifierExtractor.extractFromDeclaration(targetFunction)
+        val qualifier = definition.qualifier ?: qualifierExtractor.extractFromDeclaration(targetFunction)
 
         val definitionCall = builder.irCall(koinFunction.symbol).apply {
             setExtensionReceiverArgument(builder.irGet(moduleReceiver))
@@ -470,7 +470,7 @@ class DefinitionCallBuilder(
             return null
         }
 
-        val qualifier = qualifierExtractor.extractFromDeclaration(targetFunction)
+        val qualifier = definition.qualifier ?: qualifierExtractor.extractFromDeclaration(targetFunction)
 
         val definitionCall = builder.irCall(scopedFunction.symbol).apply {
             setExtensionReceiverArgument(builder.irGet(scopeDslReceiver))
@@ -614,7 +614,7 @@ class DefinitionCallBuilder(
         parentFunction: IrFunction,
         getterFunction: IrFunction
     ): IrExpression {
-        val moduleInstanceReceiver = getterFunction.extensionReceiverParam
+        val moduleInstanceReceiver = getterFunction.extensionReceiverParam ?: getterFunction.dispatchReceiverParameter
         if (moduleInstanceReceiver == null) {
             KoinPluginLogger.debug { "No extension receiver on getter for function ${targetFunction.name} - lambda skipped" }
             return builder.irNull()

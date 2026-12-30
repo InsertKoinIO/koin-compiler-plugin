@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.koin.compiler.adapter.KotlinAdapterLoader
 import org.koin.compiler.plugin.ir.KoinIrExtension
+import org.koin.compiler.plugin.ir.ModuleCodegenOptions
 
 /**
  * Centralized logger for the Koin compiler plugin.
@@ -28,8 +29,8 @@ import org.koin.compiler.plugin.ir.KoinIrExtension
  */
 /**
  * Severity for the Koin plugin's own informational/compatibility output — distinct from
- * [KoinDiagnostic.Severity], which governs real, actionable diagnostics (KOIN-Dxxx/Wxxx/etc.)
- * and is never affected by this setting.
+ * [KoinDiagnostic.Severity], which governs real diagnostics (KOIN-Dxxx/Wxxx/etc.). Only a
+ * [KoinDiagnostic.Severity.DISCLOSURE] shown under `userLogs` follows this setting.
  *
  * WARNING preserves today's behavior (visible in default Gradle output). INFO is safe under
  * `allWarningsAsErrors` / `-Werror` — confirmed via `CompilerMessageSeverity.isRegularWarning()`,
@@ -100,13 +101,16 @@ object KoinPluginLogger {
     )
 
     /**
-     * Highest diagnostic severity of one compilation, and the anchor of its "Fix with AI" line: the last
-     * located diagnostic at that severity, so a warning never anchors an error's line. Held in [Flags]
-     * so it is rebound with them on the IR thread and a parallel compilation's [init] cannot reset it.
+     * Highest diagnostic severity of one compilation, and the anchor of its trailing lines: the last
+     * located diagnostic at that severity, so a warning never anchors an error's line. Also holds the
+     * notes until [flushTrailingLines]. Held in [Flags] so it is rebound with them on the IR
+     * thread and a parallel compilation's [init] cannot reset it.
      */
     private class DiagnosticTally {
         private var highestRank = 0
         private var anchor: CompilerMessageLocation? = null
+        private val notes = mutableListOf<Note>()
+        private var noteMayExplainWarning = false
 
         @Synchronized
         fun record(rank: Int, location: CompilerMessageLocation?) {
@@ -120,10 +124,33 @@ object KoinPluginLogger {
         }
 
         @Synchronized
-        fun drain(): Pair<Int, CompilerMessageLocation?> = (highestRank to anchor).also {
+        fun recordNote(note: Note) {
+            notes += note
+        }
+
+        @Synchronized
+        fun recordWarningNotesMayExplain() {
+            noteMayExplainWarning = true
+        }
+
+        @Synchronized
+        fun drain(): Drained = Drained(highestRank, anchor, notes.toList(), noteMayExplainWarning).also {
             highestRank = 0
             anchor = null
+            notes.clear()
+            noteMayExplainWarning = false
         }
+    }
+
+    private data class Note(val message: String, val location: CompilerMessageLocation?)
+
+    private data class Drained(
+        val rank: Int,
+        val anchor: CompilerMessageLocation?,
+        val notes: List<Note>,
+        val noteMayExplainWarning: Boolean,
+    ) {
+        val notesMayExplainShownWarnings: Boolean get() = rank == 1 && noteMayExplainWarning && notes.isNotEmpty()
     }
 
     private val threadFlags: InheritableThreadLocal<Flags?> = InheritableThreadLocal()
@@ -150,7 +177,7 @@ object KoinPluginLogger {
     }
 
     /**
-     * Compiler severity to use for [user]/[debug]/[userFir]/[debugFir]/[warn] — the plugin's
+     * Compiler severity to use for [user]/[debug]/[userFir]/[debugFir] — the plugin's
      * "here's what I'm doing" output, as opposed to real diagnostics ([report]) or the
      * Kotlin-version compatibility check ([effectiveVersionCheckCompilerSeverity]), which have
      * their own, separate severity setting.
@@ -158,6 +185,11 @@ object KoinPluginLogger {
     @PublishedApi
     internal val effectiveLogCompilerSeverity: CompilerMessageSeverity
         get() = if (effectiveFlags.logSeverity == KoinLogSeverity.INFO) CompilerMessageSeverity.INFO else CompilerMessageSeverity.WARNING
+
+    /** A disclosure shows like userLogs output under `userLogs`; otherwise INFO, visible with Gradle's `--info`. */
+    @PublishedApi
+    internal val effectiveDisclosureCompilerSeverity: CompilerMessageSeverity
+        get() = if (userLogsEnabled) effectiveLogCompilerSeverity else CompilerMessageSeverity.INFO
 
     /**
      * Compiler severity for the Kotlin-version-compatibility gate. Deliberately a separate
@@ -270,16 +302,9 @@ object KoinPluginLogger {
         }
     }
 
-    /**
-     * Log a message that is always emitted regardless of userLogs/debugLogs settings.
-     *
-     * Despite the name, this is NOT "never-silenceable, critical" material — its only current
-     * caller ([org.koin.compiler.plugin.ir.KoinMonitorTransformer.logSummary]) is a "@Monitor
-     * tracing enabled" feature-status summary, the same class of output as [user]. It obeys the
-     * same severity setting so it doesn't reintroduce #73 on its own.
-     */
-    fun warn(message: String) {
-        effectiveCollector.report(effectiveLogCompilerSeverity, "[Koin] $message")
+    /** A disclosure with no code, e.g. "validation skipped"; see [effectiveDisclosureCompilerSeverity]. */
+    fun disclose(message: String) {
+        effectiveCollector.report(effectiveDisclosureCompilerSeverity, "[Koin] $message")
     }
 
     /**
@@ -329,52 +354,80 @@ object KoinPluginLogger {
      * Report a typed Koin diagnostic.
      *
      * Format: `[Koin][CODE] <message>`. The AI-assist CTA is emitted once at the tail
-     * of the compilation by [flushAiAssistCta], not per diagnostic.
+     * of the compilation by [flushTrailingLines], not per diagnostic.
      */
     fun report(diagnostic: KoinDiagnostic, filePath: String? = null, line: Int = -1, column: Int = -1) {
         val body = "[Koin][${diagnostic.code}] ${diagnostic.message}"
         val severity = when (diagnostic.severity) {
             KoinDiagnostic.Severity.ERROR -> CompilerMessageSeverity.ERROR
             KoinDiagnostic.Severity.WARNING -> CompilerMessageSeverity.WARNING
+            KoinDiagnostic.Severity.DISCLOSURE -> effectiveDisclosureCompilerSeverity
             KoinDiagnostic.Severity.INFO -> CompilerMessageSeverity.INFO
         }
-        val severityRank = when (diagnostic.severity) {
-            KoinDiagnostic.Severity.ERROR -> 2
-            KoinDiagnostic.Severity.WARNING -> 1
-            KoinDiagnostic.Severity.INFO -> 0
+        val severityRank = when (severity) {
+            CompilerMessageSeverity.ERROR -> 2
+            CompilerMessageSeverity.WARNING -> 1
+            else -> 0
         }
         // A known line always goes out with a column >= 1: Gradle's renderer drops the whole position otherwise.
         val location = if (filePath != null && line >= 0) {
             CompilerMessageLocation.create(filePath, line, column.coerceAtLeast(if (line >= 1) 1 else 0), null)
         } else null
         if (severityRank > 0) effectiveFlags.diagnostics.record(severityRank, location)
+        if (diagnostic.notesMayExplain) effectiveFlags.diagnostics.recordWarningNotesMayExplain()
+        if (diagnostic.severity == KoinDiagnostic.Severity.DISCLOSURE) {
+            // Its severity depends on whether the build fails, known only in flushTrailingLines.
+            effectiveFlags.diagnostics.recordNote(Note(body, location))
+            return
+        }
         effectiveCollector.report(severity, body, location)
     }
 
     /**
-     * Emit a single trailing CTA pointing developers to the Kotzilla MCP Server.
-     * No-op unless [aiAssistEnabled] is on and at least one diagnostic was reported
-     * during the current compilation. Emitted at the highest severity seen so it
-     * sorts with the other Koin messages in the build log.
+     * Emit the compilation's held notes ([KoinDiagnostic.Severity.DISCLOSURE]), then its trailing lines.
+     *
+     * Once an error fired, the compiler's GroupingMessageCollector keeps only errors and
+     * STRONG_WARNING, so the notes go out at STRONG_WARNING: a KOIN-W012 is often what explains a false
+     * KOIN-D001. Otherwise they go out at [effectiveDisclosureCompilerSeverity].
+     *
+     * Trailing lines, each at the highest severity seen so it sorts with the other Koin messages:
+     * - when only warnings fired, one a note may explain (KOIN-W001), and notes were hidden for lack of
+     *   `userLogs`, one line saying so;
+     * - when [aiAssistEnabled] and a diagnostic fired, the CTA pointing to the Kotzilla MCP Server.
      *
      * Caller passes its own captured [collector] to avoid a daemon-parallel race where
-     * another compilation's [init] swaps the singleton's collector mid-flight and the CTA
-     * lands in the wrong task's output stream. Anchored per [DiagnosticTally] so the CTA
-     * shares a per-file bucket with the error in Gradle's K2 renderer, preventing it from
+     * another compilation's [init] swaps the singleton's collector mid-flight and the lines
+     * land in the wrong task's output stream. Anchored per [DiagnosticTally] so they share
+     * a per-file bucket with the error in Gradle's K2 renderer, preventing them from
      * sorting ahead of file-anchored messages.
      *
      * Called once per compilation by [org.koin.compiler.plugin.ir.KoinIrExtension] at
      * the tail of IR processing.
      */
-    fun flushAiAssistCta(collector: MessageCollector = effectiveCollector) {
-        val (rank, anchor) = effectiveFlags.diagnostics.drain()
-        if (!aiAssistEnabled || rank == 0) return
+    fun flushTrailingLines(collector: MessageCollector = effectiveCollector) {
+        val drained = effectiveFlags.diagnostics.drain()
+        val (rank, anchor, notes) = drained
+        val noteSeverity =
+            if (rank >= 2) CompilerMessageSeverity.STRONG_WARNING else effectiveDisclosureCompilerSeverity
+        notes.forEach { collector.report(noteSeverity, it.message, it.location) }
+        if (rank == 0) return
         val severity = if (rank >= 2) CompilerMessageSeverity.ERROR else CompilerMessageSeverity.WARNING
+        if (drained.notesMayExplainShownWarnings && !userLogsEnabled) {
+            collector.report(severity, hiddenNotesLine(notes.size), anchor)
+        }
+        if (!aiAssistEnabled) return
         collector.report(
             severity,
             "[Koin] → Fix with AI: set up Kotzilla MCP at ${KoinPluginConstants.AI_ASSIST_CTA_URL}",
             anchor,
         )
+    }
+
+    private fun hiddenNotesLine(count: Int): String {
+        val notes = if (count == 1) "1 compile-safety note hidden: it" else "$count compile-safety notes hidden: they"
+        // Under logSeverity = "info", userLogs output is INFO too: Gradle prints it only with --info.
+        val andInfo = if (effectiveLogCompilerSeverity == CompilerMessageSeverity.INFO) " and Gradle's --info" else ""
+        return "[Koin] $notes may explain the KOIN-W001 above. Show them with koinCompiler { userLogs = true }$andInfo."
     }
 }
 
@@ -431,10 +484,18 @@ class KoinPluginComponentRegistrar: CompilerPluginRegistrar() {
         // FIR extension for generating visible declarations (module extension property);
         // IR extension for transforming function bodies — captures messageCollector for the
         // trailing AI-assist CTA so a parallel daemon compilation can't redirect its output.
+        val flattenModules = configuration.get(KoinConfigurationKeys.FLATTEN_MODULES, true)
         adapter.registerCompilerExtensions(
             this,
-            KoinPluginRegistrar(),
-            KoinIrExtension(lookupTracker, expectActualTracker, messageCollector, KoinPluginLogger.captureFlags()),
+            KoinPluginRegistrar(flattenModules),
+            KoinIrExtension(
+                lookupTracker,
+                expectActualTracker,
+                messageCollector,
+                KoinPluginLogger.captureFlags(),
+                moduleOptions = ModuleCodegenOptions(flattenModules),
+                kotzillaTracesMonitor = configuration.get(KoinConfigurationKeys.KOTZILLA_MONITOR, false),
+            ),
         )
     }
 }

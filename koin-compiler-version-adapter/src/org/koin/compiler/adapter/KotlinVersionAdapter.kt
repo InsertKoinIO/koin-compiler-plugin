@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.ir.declarations.IrExternalPackageFragment
+import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrMutableAnnotationContainer
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.name.FqName
@@ -73,12 +74,15 @@ interface KotlinVersionAdapter {
 
     /**
      * A detached external package fragment for [packageFqName], parent of a stand-in class for a type
-     * off the classpath.
+     * off the classpath. [compiledModule] is the module being compiled: Kotlin 2.5 fragments name a module.
      */
     @KotlinApiChange(
         inVersion = "2.5.0",
         kind = KotlinApiChange.Kind.SIGNATURE,
         note = "IrExternalPackageFragmentImpl's constructor gained an IrModuleFragment parameter (2.5.0-Beta2)",
     )
-    fun createExternalPackageFragment(packageFqName: FqName): IrExternalPackageFragment
+    fun createExternalPackageFragment(
+        packageFqName: FqName,
+        compiledModule: IrModuleFragment,
+    ): IrExternalPackageFragment
 }

@@ -131,10 +131,6 @@ META-INF/services/
 │  │   Phase 3.6: validateCallSiteHintsFromDependencies() (no tree walk)  │   │
 │  │     └── Validates deferred call-site hints from feature modules      │   │
 │  │         against all known definitions                                 │   │
-│  │                                                                       │   │
-│  │   Phase 4: KoinMonitorTransformer (full tree walk)                   │   │
-│  │     └── Processes @Monitor annotated functions                       │   │
-│  │         Wraps function bodies with trace calls                       │   │
 │  └──────────────────────────────────────────────────────────────────────┘   │
 │                              ↓                                               │
 │  ┌──────────────────────────────────────────────────────────────────────┐   │
@@ -180,7 +176,6 @@ This is why `.module` property is declared in FIR but its body is filled in IR.
 | `KoinAnnotationProcessor.kt` | Processes @Singleton/@Factory on classes, module functions, and top-level functions. Fills `.module` body. Collection only — no per-module (A1/A2) validation as of 1.1.0. |
 | `KoinDSLTransformer.kt` | Transforms `single<T>()` DSL calls. Collects `DslDef` definitions and `PendingCallSiteValidation` entries. |
 | `KoinStartTransformer.kt` | Transforms `startKoin<MyApp>()` calls. Runs A3 full-graph validation — the sole compile-safety verifier as of 1.1.0. |
-| `KoinMonitorTransformer.kt` | Processes `@Monitor` annotated functions, wraps bodies with trace calls. |
 | `CompileSafetyValidator.kt` | Orchestrates A3 full-graph safety validation (sole verifier, 1.1.0+). |
 | `DefinitionCallBuilder.kt` | Builds definition call IR (`buildSingle`, `buildFactory`, etc.) for annotation-based definitions. |
 | `AnnotationModels.kt` | `Definition` sealed class hierarchy (`ClassDef`, `FunctionDef`, `TopLevelFunctionDef`, `DslDef`, `ExternalFunctionDef`), plus `ModuleClass`, `DefinitionClass`, etc. |
@@ -350,10 +345,10 @@ See [PLUGIN_HINTS.md](PLUGIN_HINTS.md) for detailed documentation.
 
 ## Tree Walk Analysis
 
-The IR phase consists of 9 sub-phases. Five perform full tree walks (visiting every IR node),
+The IR phase consists of 8 sub-phases. Four perform full tree walks (visiting every IR node),
 and four iterate pre-collected lists with zero tree walking.
 
-### Full tree walks (5)
+### Full tree walks (4)
 
 | Phase | Transformer | Purpose |
 |-------|-------------|---------|
@@ -361,7 +356,6 @@ and four iterate pre-collected lists with zero tree walking.
 | 1 | `KoinAnnotationProcessor` | Collect annotations, fill `.module` bodies (no validation — see `docs/COMPILE_TIME_SAFETY.md`) |
 | 2 | `KoinDSLTransformer` | Transform DSL calls + collect `DslDef` + collect `PendingCallSiteValidation` |
 | 3 | `KoinStartTransformer` | Transform `startKoin<T>()`/`koinApplication<T>()` + A3 validation |
-| 4 | `KoinMonitorTransformer` | Process `@Monitor` annotations |
 
 ### Zero-walk phases (4)
 

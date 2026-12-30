@@ -8,6 +8,7 @@ import org.jetbrains.kotlin.fir.declarations.getDeprecationsProvider
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrarAdapter
 import org.jetbrains.kotlin.ir.declarations.IrExternalPackageFragment
+import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrMutableAnnotationContainer
 import org.jetbrains.kotlin.ir.declarations.impl.IrExternalPackageFragmentImpl
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
@@ -42,7 +43,10 @@ class Kotlin2320Adapter : KotlinVersionAdapter {
         target.annotations = annotations
     }
 
-    override fun createExternalPackageFragment(packageFqName: FqName): IrExternalPackageFragment =
+    override fun createExternalPackageFragment(
+        packageFqName: FqName,
+        compiledModule: IrModuleFragment,
+    ): IrExternalPackageFragment =
         IrExternalPackageFragmentImpl(IrExternalPackageFragmentSymbolImpl(), packageFqName)
 
     override fun refreshDeprecations(

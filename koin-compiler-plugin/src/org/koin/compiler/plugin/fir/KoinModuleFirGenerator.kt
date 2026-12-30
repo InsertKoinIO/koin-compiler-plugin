@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.extensions.predicate.LookupPredicate
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
 import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.plugin.createTopLevelFunction
+import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
@@ -106,7 +107,10 @@ private fun KtPsiSourceElement.psiOrNull(): PsiElement? = try {
 }
 
 @OptIn(SymbolInternals::class, ExperimentalTopLevelDeclarationsGenerationApi::class, org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess::class)
-class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExtension(session) {
+class KoinModuleFirGenerator(
+    session: FirSession,
+    private val flattenModules: Boolean = false,
+) : FirDeclarationGenerationExtension(session) {
 
     companion object {
         // Annotations from koin-annotations library - use centralized registry
@@ -879,9 +883,40 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
                         }
                     }
                 }
+                // Check source declarations in FIR, before any platform emits extensions or hints.
+                // JVM only: flattening runs on JVM only, and elsewhere a nested module compiles without the option.
+                val id = classSymbol.classId
+                if (flattenModules && id.isNestedClass && session.moduleData.platform.isJvm()) {
+                    val position = sourcePosition(classSymbol)
+                    KoinPluginLogger.report(
+                        org.koin.compiler.plugin.KoinDiagnostic.NestedModule(id.asSingleFqName().asString()),
+                        filePath = position?.path,
+                        line = position?.line ?: -1,
+                        column = position?.column ?: -1,
+                    )
+                    return@mapNotNull null
+                }
                 log { "  Found @Module class: ${classSymbol.classId} (sourceFile=$containingFileName, sourceType=$sourceType)" }
                 ModuleClassInfo(classSymbol, containingFileName)
             }
+    }
+
+    private class SourcePosition(val path: String, val line: Int, val column: Int)
+
+    // Null when the file, its line mapping or this Kotlin line's API is missing: the diagnostic has no position.
+    private fun sourcePosition(classSymbol: FirClassSymbol<*>): SourcePosition? = try {
+        val file = session.firProvider.getFirClassifierContainerFileIfAny(classSymbol)
+        val path = file?.sourceFile?.path
+        val offset = classSymbol.fir.source?.startOffset
+        val lines = file?.sourceFileLinesMapping
+        if (path == null || offset == null || lines == null) {
+            null
+        } else {
+            val (line, column) = lines.getLineAndColumnByOffset(offset)
+            SourcePosition(path, line + 1, column + 1)
+        }
+    } catch (_: LinkageError) {
+        null
     }
 
     // Cached list of module class symbols (extracted from moduleClassInfos)
@@ -1854,7 +1889,8 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
      * Cross-module top-level FUNCTION discovery hints. Function name format:
      * definition_function_<type> (e.g., definition_function_single). The hint carries the return
      * type as the parameter type (what the function provides), plus additional parameters
-     * encoding bindings, scope, and qualifier metadata.
+     * encoding bindings, scope, and qualifier metadata, and last the function itself (`funcref_`)
+     * so the scanning module can register it.
      */
     private fun generateDefinitionFunctionHintFunctions(callableId: CallableId, funcDefType: String): List<FirNamedFunctionSymbol> {
         val matchingFunctions = definitionFunctionInfos.filter { it.definitionType == funcDefType }
@@ -1896,6 +1932,10 @@ class KoinModuleFirGenerator(session: FirSession) : FirDeclarationGenerationExte
                     val sanitized = funcPackage.replace(".", "_")
                     valueParameter(Name.identifier("funcpkg_$sanitized"), session.builtinTypes.unitType.coneType)
                 }
+                valueParameter(
+                    KoinPluginConstants.functionRefHintParamName(funcInfo.functionSymbol.callableId),
+                    session.builtinTypes.unitType.coneType,
+                )
             }.apply { markAsDeprecatedHidden() }.symbol
         }
     }

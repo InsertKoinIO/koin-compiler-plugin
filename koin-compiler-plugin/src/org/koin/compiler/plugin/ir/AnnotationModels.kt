@@ -139,7 +139,11 @@ sealed class Definition {
         override val scopeClass: IrClass? = null,
         override val scopeName: String? = null,
         override val scopeArchetype: ScopeArchetype? = null,
-        override val createdAtStart: Boolean = false
+        override val createdAtStart: Boolean = false,
+        // From the cross-module hint, as for ClassDef.qualifier.
+        val qualifier: QualifierValue? = null,
+        // Another Gradle module's orphan, scanned here: re-published without its own funcreqs carrier.
+        val declaredInDependency: Boolean = false,
     ) : Definition()
 
     /**
@@ -170,9 +174,10 @@ sealed class Definition {
     }
 
     /**
-     * Provider-only definition discovered from cross-module function hints.
-     * Represents a tagged top-level function (@Singleton fun provide...()) from another Gradle module.
-     * Only contributes to the provided types set — its own requirements were validated in its source module.
+     * Provider-only: a top-level function definition (@Singleton fun provide...()) that another
+     * module's `module()` registers, read from that module's hints. Counted for compile safety,
+     * never generated here. An orphan function this module scans is a [TopLevelFunctionDef]
+     * instead, since nothing else registers it.
      *
      * The [qualifier] is propagated from the hint function's encoded parameters (C2 metadata).
      */

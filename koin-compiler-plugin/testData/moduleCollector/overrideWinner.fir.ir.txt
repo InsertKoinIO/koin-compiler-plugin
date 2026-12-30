@@ -1,0 +1,748 @@
+FILE fqName:<root> fileName:/deepModule.kt
+  FUN GENERATED[org.koin.compiler.plugin.fir.KoinModuleFirGenerator.Key] name:module visibility:public modality:FINAL returnType:org.koin.core.module.Module
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:<root>.Deep
+    BLOCK_BODY
+      VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:org.koin.core.module.Module [val]
+        CALL 'public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Deep' type=org.koin.core.module.Module origin=null
+          ARG <this>: GET_VAR '<this>: <root>.Deep declared in <root>.module' type=<root>.Deep origin=null
+      CALL 'public final fun includes (<this>: org.koin.core.module.Module, module: org.koin.core.module.Module): kotlin.Unit declared in org.koin.plugin.module.dsl' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val tmp_0: org.koin.core.module.Module declared in <root>.module' type=org.koin.core.module.Module origin=null
+        ARG module: CALL 'public final fun module (<this>: <root>.Shared): org.koin.core.module.Module declared in <root>' type=org.koin.core.module.Module origin=null
+          ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Shared' type=<root>.Shared origin=null
+      RETURN type=kotlin.Nothing from='public final fun module (<this>: <root>.Deep): org.koin.core.module.Module declared in <root>'
+        GET_VAR 'val tmp_0: org.koin.core.module.Module declared in <root>.module' type=org.koin.core.module.Module origin=null
+FILE fqName:<root> fileName:/leftModule.kt
+  FUN GENERATED[org.koin.compiler.plugin.fir.KoinModuleFirGenerator.Key] name:module visibility:public modality:FINAL returnType:org.koin.core.module.Module
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:<root>.Left
+    BLOCK_BODY
+      VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:org.koin.core.module.Module [val]
+        CALL 'public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Left' type=org.koin.core.module.Module origin=null
+          ARG <this>: GET_VAR '<this>: <root>.Left declared in <root>.module' type=<root>.Left origin=null
+      CALL 'public final fun includes (<this>: org.koin.core.module.Module, module: org.koin.core.module.Module): kotlin.Unit declared in org.koin.plugin.module.dsl' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val tmp_0: org.koin.core.module.Module declared in <root>.module' type=org.koin.core.module.Module origin=null
+        ARG module: CALL 'public final fun module (<this>: <root>.Shared): org.koin.core.module.Module declared in <root>' type=org.koin.core.module.Module origin=null
+          ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Shared' type=<root>.Shared origin=null
+      RETURN type=kotlin.Nothing from='public final fun module (<this>: <root>.Left): org.koin.core.module.Module declared in <root>'
+        GET_VAR 'val tmp_0: org.koin.core.module.Module declared in <root>.module' type=org.koin.core.module.Module origin=null
+FILE fqName:<root> fileName:/overrideWinner.kt
+  CLASS CLASS name:App modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      KoinApplication(configurations = <null>, modules = [CLASS_REFERENCE 'CLASS CLASS name:Root modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Root>] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.App
+    CONSTRUCTOR visibility:public returnType:<root>.App [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:App modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:Deep modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Module(includes = [CLASS_REFERENCE 'CLASS CLASS name:Shared modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Shared>] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, createdAtStart = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Deep
+    CONSTRUCTOR visibility:public returnType:<root>.Deep [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Deep modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:__koinCollectModules visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Deep
+      VALUE_PARAMETER kind:Regular name:seen index:1 type:kotlin.collections.MutableSet<kotlin.String>
+      VALUE_PARAMETER kind:Regular name:modules index:2 type:kotlin.collections.MutableList<org.koin.core.module.Module>
+      annotations:
+        Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+      BLOCK_BODY
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+              ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Deep.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+              ARG element: CONST String type=kotlin.String value="Deep"
+            then: BLOCK type=kotlin.Unit origin=null
+              WHEN type=kotlin.Unit origin=null
+                BRANCH
+                  if: CALL 'public abstract fun contains (element: E of kotlin.collections.Collection): kotlin.Boolean declared in kotlin.collections.Collection' type=kotlin.Boolean origin=null
+                    ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Deep.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                    ARG element: CONST String type=kotlin.String value="Shared"
+                  then: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: BLOCK type=kotlin.Unit origin=null
+                    CALL 'public final fun __koinCollectModules (seen: kotlin.collections.MutableSet<kotlin.String>, modules: kotlin.collections.MutableList<org.koin.core.module.Module>): kotlin.Unit declared in <root>.Shared' type=kotlin.Unit origin=null
+                      ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Shared' type=<root>.Shared origin=null
+                      ARG seen: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Deep.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                      ARG modules: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.Deep.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+              CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.Deep.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+                ARG element: CALL 'public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Deep' type=org.koin.core.module.Module origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Deep declared in <root>.Deep.__koinCollectModules' type=<root>.Deep origin=null
+              GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN name:__koinOwnModule visibility:public modality:FINAL returnType:org.koin.core.module.Module
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Deep
+      annotations:
+        Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Deep'
+          CALL 'public final fun module (createdAtStart: kotlin.Boolean, moduleDeclaration: @[ExtensionFunctionType] kotlin.Function1<org.koin.core.module.Module, kotlin.Unit>): org.koin.core.module.Module declared in org.koin.dsl' type=org.koin.core.module.Module origin=null
+            ARG moduleDeclaration: FUN_EXPR type=kotlin.Function1<org.koin.core.module.Module, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.module.Module
+                BLOCK_BODY
+                  CALL 'public final fun buildSingle <T> (<this>: org.koin.core.module.Module, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildSingle>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildSingle>, createdAtStart: kotlin.Boolean): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> origin=null
+                    TYPE_ARG T: <root>.Label
+                    ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in <root>.Deep.__koinOwnModule.<anonymous>' type=org.koin.core.module.Module origin=null
+                    ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:Label modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Label>
+                    ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                    ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, <root>.Label> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.Label
+                        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                        VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                        BLOCK_BODY
+                          RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.Label declared in <root>.Deep.__koinOwnModule.<anonymous>'
+                            CALL 'public final fun label (): <root>.Label declared in <root>.Deep' type=<root>.Label origin=null
+                              ARG <this>: GET_VAR '<this>: <root>.Deep declared in <root>.Deep.__koinOwnModule' type=<root>.Deep origin=null
+                  CALL 'public final fun buildSingle <T> (<this>: org.koin.core.module.Module, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildSingle>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildSingle>, createdAtStart: kotlin.Boolean): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> origin=null
+                    TYPE_ARG T: <root>.Tail
+                    ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in <root>.Deep.__koinOwnModule.<anonymous>' type=org.koin.core.module.Module origin=null
+                    ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:Tail modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Tail>
+                    ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                    ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, <root>.Tail> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.Tail
+                        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                        VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                        BLOCK_BODY
+                          RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.Tail declared in <root>.Deep.__koinOwnModule.<anonymous>'
+                            CALL 'public final fun tail (): <root>.Tail declared in <root>.Deep' type=<root>.Tail origin=null
+                              ARG <this>: GET_VAR '<this>: <root>.Deep declared in <root>.Deep.__koinOwnModule' type=<root>.Deep origin=null
+    FUN name:label visibility:public modality:FINAL returnType:<root>.Label
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Deep
+      annotations:
+        Singleton(binds = <null>, createdAtStart = <null>)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun label (): <root>.Label declared in <root>.Deep'
+          CONSTRUCTOR_CALL 'public constructor <init> (from: kotlin.String) declared in <root>.Label' type=<root>.Label origin=null
+            ARG from: CONST String type=kotlin.String value="deep"
+    FUN name:tail visibility:public modality:FINAL returnType:<root>.Tail
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Deep
+      annotations:
+        Singleton(binds = <null>, createdAtStart = <null>)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun tail (): <root>.Tail declared in <root>.Deep'
+          CONSTRUCTOR_CALL 'public constructor <init> (from: kotlin.String) declared in <root>.Tail' type=<root>.Tail origin=null
+            ARG from: CONST String type=kotlin.String value="deep"
+  CLASS CLASS name:Label modality:FINAL visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Label
+    PROPERTY name:from visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:from type:kotlin.String visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'from: kotlin.String declared in <root>.Label.<init>' type=kotlin.String origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-from> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Label
+        correspondingProperty: PROPERTY name:from visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-from> (): kotlin.String declared in <root>.Label'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:from type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: <root>.Label declared in <root>.Label.<get-from>' type=<root>.Label origin=null
+    CONSTRUCTOR visibility:public returnType:<root>.Label [primary]
+      VALUE_PARAMETER kind:Regular name:from index:0 type:kotlin.String
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Label modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:Left modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Module(includes = [CLASS_REFERENCE 'CLASS CLASS name:Shared modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Shared>] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, createdAtStart = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Left
+    CONSTRUCTOR visibility:public returnType:<root>.Left [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Left modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:__koinCollectModules visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Left
+      VALUE_PARAMETER kind:Regular name:seen index:1 type:kotlin.collections.MutableSet<kotlin.String>
+      VALUE_PARAMETER kind:Regular name:modules index:2 type:kotlin.collections.MutableList<org.koin.core.module.Module>
+      annotations:
+        Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+      BLOCK_BODY
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+              ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Left.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+              ARG element: CONST String type=kotlin.String value="Left"
+            then: BLOCK type=kotlin.Unit origin=null
+              WHEN type=kotlin.Unit origin=null
+                BRANCH
+                  if: CALL 'public abstract fun contains (element: E of kotlin.collections.Collection): kotlin.Boolean declared in kotlin.collections.Collection' type=kotlin.Boolean origin=null
+                    ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Left.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                    ARG element: CONST String type=kotlin.String value="Shared"
+                  then: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: BLOCK type=kotlin.Unit origin=null
+                    CALL 'public final fun __koinCollectModules (seen: kotlin.collections.MutableSet<kotlin.String>, modules: kotlin.collections.MutableList<org.koin.core.module.Module>): kotlin.Unit declared in <root>.Shared' type=kotlin.Unit origin=null
+                      ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Shared' type=<root>.Shared origin=null
+                      ARG seen: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Left.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                      ARG modules: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.Left.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+              CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.Left.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+                ARG element: CALL 'public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Left' type=org.koin.core.module.Module origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Left declared in <root>.Left.__koinCollectModules' type=<root>.Left origin=null
+              GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN name:__koinOwnModule visibility:public modality:FINAL returnType:org.koin.core.module.Module
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Left
+      annotations:
+        Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Left'
+          CALL 'public final fun module (createdAtStart: kotlin.Boolean, moduleDeclaration: @[ExtensionFunctionType] kotlin.Function1<org.koin.core.module.Module, kotlin.Unit>): org.koin.core.module.Module declared in org.koin.dsl' type=org.koin.core.module.Module origin=null
+            ARG moduleDeclaration: FUN_EXPR type=kotlin.Function1<org.koin.core.module.Module, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.module.Module
+                BLOCK_BODY
+                  CALL 'public final fun buildSingle <T> (<this>: org.koin.core.module.Module, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildSingle>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildSingle>, createdAtStart: kotlin.Boolean): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> origin=null
+                    TYPE_ARG T: <root>.Label
+                    ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in <root>.Left.__koinOwnModule.<anonymous>' type=org.koin.core.module.Module origin=null
+                    ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:Label modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Label>
+                    ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                    ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, <root>.Label> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.Label
+                        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                        VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                        BLOCK_BODY
+                          RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.Label declared in <root>.Left.__koinOwnModule.<anonymous>'
+                            CALL 'public final fun label (): <root>.Label declared in <root>.Left' type=<root>.Label origin=null
+                              ARG <this>: GET_VAR '<this>: <root>.Left declared in <root>.Left.__koinOwnModule' type=<root>.Left origin=null
+                  CALL 'public final fun buildSingle <T> (<this>: org.koin.core.module.Module, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildSingle>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildSingle>, createdAtStart: kotlin.Boolean): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> origin=null
+                    TYPE_ARG T: <root>.Pair
+                    ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in <root>.Left.__koinOwnModule.<anonymous>' type=org.koin.core.module.Module origin=null
+                    ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:Pair modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Pair>
+                    ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                    ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, <root>.Pair> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.Pair
+                        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                        VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                        BLOCK_BODY
+                          RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.Pair declared in <root>.Left.__koinOwnModule.<anonymous>'
+                            CALL 'public final fun pair (): <root>.Pair declared in <root>.Left' type=<root>.Pair origin=null
+                              ARG <this>: GET_VAR '<this>: <root>.Left declared in <root>.Left.__koinOwnModule' type=<root>.Left origin=null
+    FUN name:label visibility:public modality:FINAL returnType:<root>.Label
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Left
+      annotations:
+        Singleton(binds = <null>, createdAtStart = <null>)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun label (): <root>.Label declared in <root>.Left'
+          CONSTRUCTOR_CALL 'public constructor <init> (from: kotlin.String) declared in <root>.Label' type=<root>.Label origin=null
+            ARG from: CONST String type=kotlin.String value="left"
+    FUN name:pair visibility:public modality:FINAL returnType:<root>.Pair
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Left
+      annotations:
+        Singleton(binds = <null>, createdAtStart = <null>)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun pair (): <root>.Pair declared in <root>.Left'
+          CONSTRUCTOR_CALL 'public constructor <init> (from: kotlin.String) declared in <root>.Pair' type=<root>.Pair origin=null
+            ARG from: CONST String type=kotlin.String value="left"
+  CLASS CLASS name:Pair modality:FINAL visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Pair
+    PROPERTY name:from visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:from type:kotlin.String visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'from: kotlin.String declared in <root>.Pair.<init>' type=kotlin.String origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-from> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Pair
+        correspondingProperty: PROPERTY name:from visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-from> (): kotlin.String declared in <root>.Pair'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:from type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: <root>.Pair declared in <root>.Pair.<get-from>' type=<root>.Pair origin=null
+    CONSTRUCTOR visibility:public returnType:<root>.Pair [primary]
+      VALUE_PARAMETER kind:Regular name:from index:0 type:kotlin.String
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Pair modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:Right modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Module(includes = [CLASS_REFERENCE 'CLASS CLASS name:Deep modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Deep>] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, createdAtStart = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Right
+    CONSTRUCTOR visibility:public returnType:<root>.Right [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Right modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:__koinCollectModules visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Right
+      VALUE_PARAMETER kind:Regular name:seen index:1 type:kotlin.collections.MutableSet<kotlin.String>
+      VALUE_PARAMETER kind:Regular name:modules index:2 type:kotlin.collections.MutableList<org.koin.core.module.Module>
+      annotations:
+        Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+      BLOCK_BODY
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+              ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Right.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+              ARG element: CONST String type=kotlin.String value="Right"
+            then: BLOCK type=kotlin.Unit origin=null
+              WHEN type=kotlin.Unit origin=null
+                BRANCH
+                  if: CALL 'public abstract fun contains (element: E of kotlin.collections.Collection): kotlin.Boolean declared in kotlin.collections.Collection' type=kotlin.Boolean origin=null
+                    ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Right.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                    ARG element: CONST String type=kotlin.String value="Deep"
+                  then: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: BLOCK type=kotlin.Unit origin=null
+                    CALL 'public final fun __koinCollectModules (seen: kotlin.collections.MutableSet<kotlin.String>, modules: kotlin.collections.MutableList<org.koin.core.module.Module>): kotlin.Unit declared in <root>.Deep' type=kotlin.Unit origin=null
+                      ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Deep' type=<root>.Deep origin=null
+                      ARG seen: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Right.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                      ARG modules: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.Right.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+              CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.Right.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+                ARG element: CALL 'public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Right' type=org.koin.core.module.Module origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Right declared in <root>.Right.__koinCollectModules' type=<root>.Right origin=null
+              GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN name:__koinOwnModule visibility:public modality:FINAL returnType:org.koin.core.module.Module
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Right
+      annotations:
+        Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Right'
+          CALL 'public final fun module (createdAtStart: kotlin.Boolean, moduleDeclaration: @[ExtensionFunctionType] kotlin.Function1<org.koin.core.module.Module, kotlin.Unit>): org.koin.core.module.Module declared in org.koin.dsl' type=org.koin.core.module.Module origin=null
+            ARG moduleDeclaration: FUN_EXPR type=kotlin.Function1<org.koin.core.module.Module, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.module.Module
+                BLOCK_BODY
+                  CALL 'public final fun buildSingle <T> (<this>: org.koin.core.module.Module, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildSingle>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildSingle>, createdAtStart: kotlin.Boolean): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> origin=null
+                    TYPE_ARG T: <root>.Label
+                    ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in <root>.Right.__koinOwnModule.<anonymous>' type=org.koin.core.module.Module origin=null
+                    ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:Label modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Label>
+                    ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                    ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, <root>.Label> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.Label
+                        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                        VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                        BLOCK_BODY
+                          RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.Label declared in <root>.Right.__koinOwnModule.<anonymous>'
+                            CALL 'public final fun label (): <root>.Label declared in <root>.Right' type=<root>.Label origin=null
+                              ARG <this>: GET_VAR '<this>: <root>.Right declared in <root>.Right.__koinOwnModule' type=<root>.Right origin=null
+                  CALL 'public final fun buildSingle <T> (<this>: org.koin.core.module.Module, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildSingle>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildSingle>, createdAtStart: kotlin.Boolean): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> origin=null
+                    TYPE_ARG T: <root>.Pair
+                    ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in <root>.Right.__koinOwnModule.<anonymous>' type=org.koin.core.module.Module origin=null
+                    ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:Pair modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Pair>
+                    ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                    ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, <root>.Pair> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.Pair
+                        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                        VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                        BLOCK_BODY
+                          RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.Pair declared in <root>.Right.__koinOwnModule.<anonymous>'
+                            CALL 'public final fun pair (): <root>.Pair declared in <root>.Right' type=<root>.Pair origin=null
+                              ARG <this>: GET_VAR '<this>: <root>.Right declared in <root>.Right.__koinOwnModule' type=<root>.Right origin=null
+    FUN name:label visibility:public modality:FINAL returnType:<root>.Label
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Right
+      annotations:
+        Singleton(binds = <null>, createdAtStart = <null>)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun label (): <root>.Label declared in <root>.Right'
+          CONSTRUCTOR_CALL 'public constructor <init> (from: kotlin.String) declared in <root>.Label' type=<root>.Label origin=null
+            ARG from: CONST String type=kotlin.String value="right"
+    FUN name:pair visibility:public modality:FINAL returnType:<root>.Pair
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Right
+      annotations:
+        Singleton(binds = <null>, createdAtStart = <null>)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun pair (): <root>.Pair declared in <root>.Right'
+          CONSTRUCTOR_CALL 'public constructor <init> (from: kotlin.String) declared in <root>.Pair' type=<root>.Pair origin=null
+            ARG from: CONST String type=kotlin.String value="right"
+  CLASS CLASS name:Root modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Module(includes = [CLASS_REFERENCE 'CLASS CLASS name:Left modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Left>, CLASS_REFERENCE 'CLASS CLASS name:Right modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Right>] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, createdAtStart = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Root
+    CONSTRUCTOR visibility:public returnType:<root>.Root [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Root modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:__koinCollectModules visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Root
+      VALUE_PARAMETER kind:Regular name:seen index:1 type:kotlin.collections.MutableSet<kotlin.String>
+      VALUE_PARAMETER kind:Regular name:modules index:2 type:kotlin.collections.MutableList<org.koin.core.module.Module>
+      annotations:
+        Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+      BLOCK_BODY
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+              ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Root.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+              ARG element: CONST String type=kotlin.String value="Root"
+            then: BLOCK type=kotlin.Unit origin=null
+              WHEN type=kotlin.Unit origin=null
+                BRANCH
+                  if: CALL 'public abstract fun contains (element: E of kotlin.collections.Collection): kotlin.Boolean declared in kotlin.collections.Collection' type=kotlin.Boolean origin=null
+                    ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Root.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                    ARG element: CONST String type=kotlin.String value="Right"
+                  then: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: BLOCK type=kotlin.Unit origin=null
+                    CALL 'public final fun __koinCollectModules (seen: kotlin.collections.MutableSet<kotlin.String>, modules: kotlin.collections.MutableList<org.koin.core.module.Module>): kotlin.Unit declared in <root>.Right' type=kotlin.Unit origin=null
+                      ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Right' type=<root>.Right origin=null
+                      ARG seen: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Root.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                      ARG modules: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.Root.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+              WHEN type=kotlin.Unit origin=null
+                BRANCH
+                  if: CALL 'public abstract fun contains (element: E of kotlin.collections.Collection): kotlin.Boolean declared in kotlin.collections.Collection' type=kotlin.Boolean origin=null
+                    ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Root.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                    ARG element: CONST String type=kotlin.String value="Left"
+                  then: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: BLOCK type=kotlin.Unit origin=null
+                    CALL 'public final fun __koinCollectModules (seen: kotlin.collections.MutableSet<kotlin.String>, modules: kotlin.collections.MutableList<org.koin.core.module.Module>): kotlin.Unit declared in <root>.Left' type=kotlin.Unit origin=null
+                      ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Left' type=<root>.Left origin=null
+                      ARG seen: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Root.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                      ARG modules: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.Root.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+              CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.Root.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+                ARG element: CALL 'public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Root' type=org.koin.core.module.Module origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Root declared in <root>.Root.__koinCollectModules' type=<root>.Root origin=null
+              GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN name:__koinOwnModule visibility:public modality:FINAL returnType:org.koin.core.module.Module
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Root
+      annotations:
+        Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Root'
+          CALL 'public final fun module (createdAtStart: kotlin.Boolean, moduleDeclaration: @[ExtensionFunctionType] kotlin.Function1<org.koin.core.module.Module, kotlin.Unit>): org.koin.core.module.Module declared in org.koin.dsl' type=org.koin.core.module.Module origin=null
+            ARG moduleDeclaration: FUN_EXPR type=kotlin.Function1<org.koin.core.module.Module, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.module.Module
+                BLOCK_BODY
+                  CALL 'public final fun buildSingle <T> (<this>: org.koin.core.module.Module, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildSingle>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildSingle>, createdAtStart: kotlin.Boolean): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> origin=null
+                    TYPE_ARG T: <root>.Tail
+                    ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in <root>.Root.__koinOwnModule.<anonymous>' type=org.koin.core.module.Module origin=null
+                    ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:Tail modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Tail>
+                    ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                    ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, <root>.Tail> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.Tail
+                        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                        VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                        BLOCK_BODY
+                          RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.Tail declared in <root>.Root.__koinOwnModule.<anonymous>'
+                            CALL 'public final fun tail (): <root>.Tail declared in <root>.Root' type=<root>.Tail origin=null
+                              ARG <this>: GET_VAR '<this>: <root>.Root declared in <root>.Root.__koinOwnModule' type=<root>.Root origin=null
+    FUN name:tail visibility:public modality:FINAL returnType:<root>.Tail
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Root
+      annotations:
+        Singleton(binds = <null>, createdAtStart = <null>)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun tail (): <root>.Tail declared in <root>.Root'
+          CONSTRUCTOR_CALL 'public constructor <init> (from: kotlin.String) declared in <root>.Tail' type=<root>.Tail origin=null
+            ARG from: CONST String type=kotlin.String value="root"
+  CLASS CLASS name:Shared modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Module(includes = <null>, createdAtStart = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Shared
+    CONSTRUCTOR visibility:public returnType:<root>.Shared [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Shared modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:__koinCollectModules visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Shared
+      VALUE_PARAMETER kind:Regular name:seen index:1 type:kotlin.collections.MutableSet<kotlin.String>
+      VALUE_PARAMETER kind:Regular name:modules index:2 type:kotlin.collections.MutableList<org.koin.core.module.Module>
+      annotations:
+        Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+      BLOCK_BODY
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+              ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in <root>.Shared.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+              ARG element: CONST String type=kotlin.String value="Shared"
+            then: BLOCK type=kotlin.Unit origin=null
+              CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.Shared.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+                ARG element: CALL 'public final fun module (<this>: <root>.Shared): org.koin.core.module.Module declared in <root>' type=org.koin.core.module.Module origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Shared declared in <root>.Shared.__koinCollectModules' type=<root>.Shared origin=null
+              GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN name:label visibility:public modality:FINAL returnType:<root>.Label
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Shared
+      annotations:
+        Singleton(binds = <null>, createdAtStart = <null>)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun label (): <root>.Label declared in <root>.Shared'
+          CONSTRUCTOR_CALL 'public constructor <init> (from: kotlin.String) declared in <root>.Label' type=<root>.Label origin=null
+            ARG from: CONST String type=kotlin.String value="shared"
+  CLASS CLASS name:Tail modality:FINAL visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Tail
+    PROPERTY name:from visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:from type:kotlin.String visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'from: kotlin.String declared in <root>.Tail.<init>' type=kotlin.String origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-from> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Tail
+        correspondingProperty: PROPERTY name:from visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-from> (): kotlin.String declared in <root>.Tail'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:from type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: <root>.Tail declared in <root>.Tail.<get-from>' type=<root>.Tail origin=null
+    CONSTRUCTOR visibility:public returnType:<root>.Tail [primary]
+      VALUE_PARAMETER kind:Regular name:from index:0 type:kotlin.String
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Tail modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      VAR name:koin type:org.koin.core.Koin [val]
+        CALL 'public final fun <get-koin> (): org.koin.core.Koin declared in org.koin.core.KoinApplication' type=org.koin.core.Koin origin=GET_PROPERTY
+          ARG <this>: CALL 'public final fun koinApplicationWith (modules: kotlin.collections.List<org.koin.core.module.Module>, appDeclaration: @[ExtensionFunctionType] kotlin.Function1<org.koin.core.KoinApplication, kotlin.Unit>?): org.koin.core.KoinApplication declared in org.koin.plugin.module.dsl' type=org.koin.core.KoinApplication origin=null
+            ARG modules: BLOCK type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+              VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:kotlin.collections.MutableSet<kotlin.String> [val]
+                CALL 'public final fun mutableSetOf <T> (): kotlin.collections.MutableSet<T of kotlin.collections.mutableSetOf> declared in kotlin.collections' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                  TYPE_ARG T: kotlin.String
+              VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.collections.MutableList<org.koin.core.module.Module> [val]
+                CALL 'public final fun mutableListOf <T> (): kotlin.collections.MutableList<T of kotlin.collections.mutableListOf> declared in kotlin.collections' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+                  TYPE_ARG T: org.koin.core.module.Module
+              WHEN type=kotlin.Unit origin=null
+                BRANCH
+                  if: CALL 'public abstract fun contains (element: E of kotlin.collections.Collection): kotlin.Boolean declared in kotlin.collections.Collection' type=kotlin.Boolean origin=null
+                    ARG <this>: GET_VAR 'val tmp_0: kotlin.collections.MutableSet<kotlin.String> declared in <root>.box' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                    ARG element: CONST String type=kotlin.String value="Root"
+                  then: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: BLOCK type=kotlin.Unit origin=null
+                    CALL 'public final fun __koinCollectModules (seen: kotlin.collections.MutableSet<kotlin.String>, modules: kotlin.collections.MutableList<org.koin.core.module.Module>): kotlin.Unit declared in <root>.Root' type=kotlin.Unit origin=null
+                      ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Root' type=<root>.Root origin=null
+                      ARG seen: GET_VAR 'val tmp_0: kotlin.collections.MutableSet<kotlin.String> declared in <root>.box' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+                      ARG modules: GET_VAR 'val tmp_1: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.box' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+              CALL 'public final fun reverse <T> (<this>: kotlin.collections.MutableList<T of kotlin.collections.reverse>): kotlin.Unit declared in kotlin.collections' type=kotlin.Unit origin=null
+                TYPE_ARG T: org.koin.core.module.Module
+                ARG <this>: GET_VAR 'val tmp_1: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.box' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+              GET_VAR 'val tmp_1: kotlin.collections.MutableList<org.koin.core.module.Module> declared in <root>.box' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+      VAR name:winners type:kotlin.collections.List<kotlin.String> [val]
+        CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+          TYPE_ARG T: kotlin.String
+          ARG elements: VARARG type=kotlin.Array<out kotlin.String> varargElementType=kotlin.String
+            CALL 'public final fun <get-from> (): kotlin.String declared in <root>.Label' type=kotlin.String origin=GET_PROPERTY
+              ARG <this>: CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.Koin.get declared in org.koin.core.Koin' type=<root>.Label origin=null
+                TYPE_ARG T: <root>.Label
+                ARG <this>: GET_VAR 'val koin: org.koin.core.Koin declared in <root>.box' type=org.koin.core.Koin origin=null
+            CALL 'public final fun <get-from> (): kotlin.String declared in <root>.Pair' type=kotlin.String origin=GET_PROPERTY
+              ARG <this>: CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.Koin.get declared in org.koin.core.Koin' type=<root>.Pair origin=null
+                TYPE_ARG T: <root>.Pair
+                ARG <this>: GET_VAR 'val koin: org.koin.core.Koin declared in <root>.box' type=org.koin.core.Koin origin=null
+            CALL 'public final fun <get-from> (): kotlin.String declared in <root>.Tail' type=kotlin.String origin=GET_PROPERTY
+              ARG <this>: CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.Koin.get declared in org.koin.core.Koin' type=<root>.Tail origin=null
+                TYPE_ARG T: <root>.Tail
+                ARG <this>: GET_VAR 'val koin: org.koin.core.Koin declared in <root>.box' type=org.koin.core.Koin origin=null
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+        WHEN type=kotlin.String origin=IF
+          BRANCH
+            if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+              ARG arg0: GET_VAR 'val winners: kotlin.collections.List<kotlin.String> declared in <root>.box' type=kotlin.collections.List<kotlin.String> origin=null
+              ARG arg1: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+                TYPE_ARG T: kotlin.String
+                ARG elements: VARARG type=kotlin.Array<out kotlin.String> varargElementType=kotlin.String
+                  CONST String type=kotlin.String value="shared"
+                  CONST String type=kotlin.String value="right"
+                  CONST String type=kotlin.String value="deep"
+            then: CONST String type=kotlin.String value="OK"
+          BRANCH
+            if: CONST Boolean type=kotlin.Boolean value=true
+            then: STRING_CONCATENATION type=kotlin.String
+              CONST String type=kotlin.String value="FAIL "
+              GET_VAR 'val winners: kotlin.collections.List<kotlin.String> declared in <root>.box' type=kotlin.collections.List<kotlin.String> origin=null
+FILE fqName:org.koin.plugin.hints fileName:/overrideWinner.kt
+  annotations:
+    JvmName(name = "Koin_hints_Deep_d057077343d05c0fKt")
+  FUN name:annotationincludes_Deep visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:Regular name:module_Shared index:0 type:kotlin.Unit
+    annotations:
+      Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+    BLOCK_BODY
+FILE fqName:org.koin.plugin.hints fileName:/overrideWinner.kt
+  annotations:
+    JvmName(name = "Koin_hints_Left_a5c371b4bb75e590Kt")
+  FUN name:annotationincludes_Left visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:Regular name:module_Shared index:0 type:kotlin.Unit
+    annotations:
+      Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+    BLOCK_BODY
+FILE fqName:org.koin.plugin.hints fileName:/overrideWinner.kt
+  annotations:
+    JvmName(name = "Koin_hints_Right_366991b9c9287765Kt")
+  FUN name:annotationincludes_Right visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:Regular name:module_Deep index:0 type:kotlin.Unit
+    annotations:
+      Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+    BLOCK_BODY
+FILE fqName:org.koin.plugin.hints fileName:/overrideWinner.kt
+  annotations:
+    JvmName(name = "Koin_hints_Root_ca7cfe2bef51b2a5Kt")
+  FUN name:annotationincludes_Root visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:Regular name:module_Left index:0 type:kotlin.Unit
+    VALUE_PARAMETER kind:Regular name:module_Right index:1 type:kotlin.Unit
+    annotations:
+      Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+    BLOCK_BODY
+FILE fqName:<root> fileName:/rightModule.kt
+  FUN GENERATED[org.koin.compiler.plugin.fir.KoinModuleFirGenerator.Key] name:module visibility:public modality:FINAL returnType:org.koin.core.module.Module
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:<root>.Right
+    BLOCK_BODY
+      VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:org.koin.core.module.Module [val]
+        CALL 'public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Right' type=org.koin.core.module.Module origin=null
+          ARG <this>: GET_VAR '<this>: <root>.Right declared in <root>.module' type=<root>.Right origin=null
+      CALL 'public final fun includes (<this>: org.koin.core.module.Module, module: org.koin.core.module.Module): kotlin.Unit declared in org.koin.plugin.module.dsl' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val tmp_0: org.koin.core.module.Module declared in <root>.module' type=org.koin.core.module.Module origin=null
+        ARG module: CALL 'public final fun module (<this>: <root>.Deep): org.koin.core.module.Module declared in <root>' type=org.koin.core.module.Module origin=null
+          ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Deep' type=<root>.Deep origin=null
+      RETURN type=kotlin.Nothing from='public final fun module (<this>: <root>.Right): org.koin.core.module.Module declared in <root>'
+        GET_VAR 'val tmp_0: org.koin.core.module.Module declared in <root>.module' type=org.koin.core.module.Module origin=null
+FILE fqName:<root> fileName:/rootModule.kt
+  FUN GENERATED[org.koin.compiler.plugin.fir.KoinModuleFirGenerator.Key] name:module visibility:public modality:FINAL returnType:org.koin.core.module.Module
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:<root>.Root
+    BLOCK_BODY
+      VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:org.koin.core.module.Module [val]
+        CALL 'public final fun __koinOwnModule (): org.koin.core.module.Module declared in <root>.Root' type=org.koin.core.module.Module origin=null
+          ARG <this>: GET_VAR '<this>: <root>.Root declared in <root>.module' type=<root>.Root origin=null
+      CALL 'public final fun includes (<this>: org.koin.core.module.Module, module: org.koin.core.module.Module): kotlin.Unit declared in org.koin.plugin.module.dsl' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val tmp_0: org.koin.core.module.Module declared in <root>.module' type=org.koin.core.module.Module origin=null
+        ARG module: CALL 'public final fun module (<this>: <root>.Left): org.koin.core.module.Module declared in <root>' type=org.koin.core.module.Module origin=null
+          ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Left' type=<root>.Left origin=null
+      CALL 'public final fun includes (<this>: org.koin.core.module.Module, module: org.koin.core.module.Module): kotlin.Unit declared in org.koin.plugin.module.dsl' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'val tmp_0: org.koin.core.module.Module declared in <root>.module' type=org.koin.core.module.Module origin=null
+        ARG module: CALL 'public final fun module (<this>: <root>.Right): org.koin.core.module.Module declared in <root>' type=org.koin.core.module.Module origin=null
+          ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Right' type=<root>.Right origin=null
+      RETURN type=kotlin.Nothing from='public final fun module (<this>: <root>.Root): org.koin.core.module.Module declared in <root>'
+        GET_VAR 'val tmp_0: org.koin.core.module.Module declared in <root>.module' type=org.koin.core.module.Module origin=null
+FILE fqName:<root> fileName:/sharedModule.kt
+  FUN GENERATED[org.koin.compiler.plugin.fir.KoinModuleFirGenerator.Key] name:module visibility:public modality:FINAL returnType:org.koin.core.module.Module
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:<root>.Shared
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun module (<this>: <root>.Shared): org.koin.core.module.Module declared in <root>'
+        CALL 'public final fun module (createdAtStart: kotlin.Boolean, moduleDeclaration: @[ExtensionFunctionType] kotlin.Function1<org.koin.core.module.Module, kotlin.Unit>): org.koin.core.module.Module declared in org.koin.dsl' type=org.koin.core.module.Module origin=null
+          ARG moduleDeclaration: FUN_EXPR type=kotlin.Function1<org.koin.core.module.Module, kotlin.Unit> origin=LAMBDA
+            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+              VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.module.Module
+              BLOCK_BODY
+                CALL 'public final fun buildSingle <T> (<this>: org.koin.core.module.Module, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildSingle>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildSingle>, createdAtStart: kotlin.Boolean): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildSingle> origin=null
+                  TYPE_ARG T: <root>.Label
+                  ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in <root>.module.<anonymous>' type=org.koin.core.module.Module origin=null
+                  ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:Label modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<<root>.Label>
+                  ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                  ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, <root>.Label> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:<root>.Label
+                      VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                      VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): <root>.Label declared in <root>.module.<anonymous>'
+                          CALL 'public final fun label (): <root>.Label declared in <root>.Shared' type=<root>.Label origin=null
+                            ARG <this>: GET_VAR '<this>: <root>.Shared declared in <root>.module' type=<root>.Shared origin=null

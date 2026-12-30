@@ -10,7 +10,7 @@ import org.koin.core.annotation.Singleton
  * This module scans both "featureutil" (cross-module function hint) and "examples.crossmodule" (local),
  * and explicitly includes FeatureModule from sample-feature-module to validate cross-Gradle-module
  * provider function bindings.
- * The function hint from sample-feature-module should make FeatureConfig visible for safety checks.
+ * The scan registers featureutil.provideFeatureConfig(), which nothing in sample-feature-module registers.
  */
 @Module(includes = [feature.FeatureModule::class])
 @ComponentScan("featureutil", "examples.crossmodule")
@@ -18,7 +18,6 @@ class CrossModuleFunctionModule
 
 /**
  * A service that depends on FeatureConfig from the cross-module function.
- * This validates that the function hint makes FeatureConfig visible for safety checks.
  */
 @Singleton
 class CrossModuleConsumer(val config: featureutil.FeatureConfig)
