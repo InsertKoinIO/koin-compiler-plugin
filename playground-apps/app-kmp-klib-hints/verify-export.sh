@@ -4,16 +4,17 @@
 # "IrSimpleFunctionSymbolImpl is already bound". :app-export links two frameworks: RelayKit exports a module and the
 # module that includes it (relayed componentscan_ / configuration_default hints, #146), DslKit two libraries with the
 # same callsite and definition_function_ shapes (#149).
+# :lib-two-roots only compiles: a source set outside commonMain's hierarchy must not declare the KLIB marker twice.
 # Usage: ./verify-export.sh <koinPluginVersion> [kotlinVersion]   -> PASS per task, or CLASH / FAILED / NOT RUN
 set -u
 cd "$(dirname "$0")"
 PLUGIN=${1:?plugin version}; KOTLIN=${2:-2.4.20}
 log=$(mktemp)
-modules=":lib-export-core :lib-export-feature :lib-export-dsl-a :lib-export-dsl-b :app-export"
+modules=":lib-export-core :lib-export-feature :lib-export-dsl-a :lib-export-dsl-b :app-export :lib-two-roots"
 ../../gradlew --no-configuration-cache -q -PkoinPluginVersion="$PLUGIN" -PkotlinVersion="$KOTLIN" $(for m in $modules; do printf '%s:clean ' "$m"; done) >/dev/null 2>&1
 tasks=""
 for f in Relay Dsl; do for t in IosSimulatorArm64 IosArm64; do tasks="$tasks :app-export:link${f}DebugFramework$t"; done; done
-tasks="$tasks :app-export:compileDevelopmentExecutableKotlinWasmJs :app-export:compileKotlinJvm"
+tasks="$tasks :app-export:compileDevelopmentExecutableKotlinWasmJs :app-export:compileKotlinJvm :lib-two-roots:compileKotlinIosArm64"
 # --no-build-cache: a task restored from the cache did not run this compiler, and would print as PASS.
 ../../gradlew --no-configuration-cache --no-build-cache --console=plain --continue -PkoinPluginVersion="$PLUGIN" -PkotlinVersion="$KOTLIN" $tasks >"$log" 2>&1
 status=0

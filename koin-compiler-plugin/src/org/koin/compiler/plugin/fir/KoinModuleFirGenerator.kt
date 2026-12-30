@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
+import org.jetbrains.kotlin.fir.FirModuleData
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.deserialization.toQualifiedPropertyAccessExpression
@@ -1751,8 +1752,9 @@ class KoinModuleFirGenerator(
     }
 
     /**
-     * KLIB platforms only, root session only (one anchor per compilation). Its generated file is in
-     * the FIR output, so hints parented to it reach the KLIB metadata (KT-79565).
+     * KLIB platforms only, root sessions only: a source set with no `dependsOn`. A compilation has one,
+     * `commonMain`, unless an intermediate source set is left out of its hierarchy. The anchor's generated
+     * file is in the FIR output, so hints parented to it reach the KLIB metadata (KT-79565).
      */
     private val declaresHintAnchor: Boolean by lazy {
         !session.moduleData.platform.isJvm() && session.moduleData.dependsOnDependencies.isEmpty()
@@ -1761,14 +1763,19 @@ class KoinModuleFirGenerator(
     /**
      * KLIB platforms only: the interface every hint of this KLIB is generic over, FIR-built
      * ([bindToKlib]) and IR-built (`addHintFunctions`) alike. Named after the module, so it and with
-     * it every hint signature are this KLIB's own. Declared once, beside the anchor; internal, so
-     * never part of an exported API.
+     * it every hint signature are this KLIB's own. Declared beside the anchor, so once per root source
+     * set, and named after that root too: two roots must not declare one interface twice in one KLIB.
+     * Internal, so never part of an exported API.
      */
     private val klibMarkerClassId: ClassId? by lazy {
         moduleName?.takeIf { it.isNotBlank() && !session.moduleData.platform.isJvm() }?.let {
-            ClassId(HINTS_PACKAGE, Name.identifier(KoinPluginConstants.klibMarkerName(it)))
+            val rootSourceSet = rootModuleData.name.asString()
+            ClassId(HINTS_PACKAGE, Name.identifier(KoinPluginConstants.klibMarkerName(it, rootSourceSet)))
         }
     }
+
+    private val rootModuleData: FirModuleData
+        get() = generateSequence(session.moduleData) { it.dependsOnDependencies.firstOrNull() }.last()
 
     override fun getTopLevelClassIds(): Set<ClassId> = setOfNotNull(klibMarkerClassId?.takeIf { declaresHintAnchor })
 

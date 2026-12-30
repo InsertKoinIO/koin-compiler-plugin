@@ -249,12 +249,13 @@ object KoinPluginConstants {
 
     /**
      * The KLIB marker's name for [moduleName], the compilation's module name: the KLIB's
-     * `unique_name`, which one link never holds twice. The hash keeps apart two names that
-     * sanitize to the same identifier.
+     * `unique_name`, which one link never holds twice. [rootSourceSet] keeps apart the markers of one
+     * KLIB, which declares one per root source set. The hash covers both names, and keeps apart two
+     * module names that sanitize to the same identifier.
      */
-    fun klibMarkerName(moduleName: String): String {
+    fun klibMarkerName(moduleName: String, rootSourceSet: String): String {
         val identifier = moduleName.replace(NON_IDENTIFIER_CHAR, "_")
-        return KLIB_MARKER_PREFIX + identifier + "_" + Integer.toHexString(moduleName.hashCode())
+        return KLIB_MARKER_PREFIX + identifier + "_" + Integer.toHexString("$moduleName/$rootSourceSet".hashCode())
     }
 
     private val NON_IDENTIFIER_CHAR = Regex("[^A-Za-z0-9_]")

@@ -364,9 +364,10 @@ Separate compilations never notice, but the Native linker binds every declaratio
 a second KLIB declaring the same signature fails the framework link with
 `IrSimpleFunctionSymbolImpl is already bound` (#146, #149).
 
-On KLIB platforms, FIR therefore declares one internal interface per KLIB, `KoinHintsKlib_<module name>_<hash>`,
-named after the compilation's module name (the KLIB's `unique_name`), and every hint of that KLIB, FIR-built or IR-built,
-declares a type parameter bounded by it:
+On KLIB platforms, FIR therefore declares an internal interface, `KoinHintsKlib_<module name>_<hash>`, named after the
+compilation's module name (the KLIB's `unique_name`), and every hint of that KLIB, FIR-built or IR-built, declares a type
+parameter bounded by it. A KLIB has one such interface per root source set (no `dependsOn`), usually `commonMain` alone;
+the hash covers the root's name, so a second root never declares the same interface again:
 
 ```kotlin
 package org.koin.plugin.hints
