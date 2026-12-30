@@ -102,7 +102,7 @@ koin-compiler-plugin/
 | `KoinHintTransformer.kt` | Fills bodies of hint functions declared in FIR |
 | `DslHintGenerator.kt` | Batched per-module DSL hints (`koin_dsl_hints_<module>.kt` on JVM) + includes-edge relay; emits D008 |
 | `InjectedParamHintGenerator.kt` | `@InjectedParam` shape hints that carry D005/D006 across modules |
-| `HintFiles.kt` | Where IR-built hints land: on Native/JS/wasm they attach to a FIR anchor file or KLIB drops them (KT-79565, #105) |
+| `HintFiles.kt` | Where IR-built hints land: on Native/JS/wasm they attach to a FIR anchor file or KLIB drops them (KT-79565, #105), and take a type parameter bounded by the KLIB's marker interface so no two KLIBs share a hint signature (#146) |
 | `IncrementalTracking.kt` | `LookupTracker`/`ExpectActualTracker` wiring for Kotlin IC |
 
 ### IR pipeline (`KoinIrExtension.generateInternal`, one pass each, in order)

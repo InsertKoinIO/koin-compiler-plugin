@@ -381,6 +381,17 @@ Decoders read value parameters only, so the type parameter is invisible to every
 versions reading a newer KLIB. Within one KLIB, the `dup<n>_<position>` markers still keep hints of one shape apart
 (see `HintFiles.kt`). JVM hints are unchanged: each module's hints compile to their own facade classes.
 
+**Libraries already published.** A KLIB built with 1.2.2 to 1.2.4 or 1.3.0-Beta1 has no marker, and upgrading the
+application does not add one. Two such libraries that declare the same hint still fail to link when one framework
+`export()`s both. Rebuilding either of them with a fixed version is enough, and a single old library links fine once the
+modules built with the application are recompiled. Check with a Release framework: with `kotlin.incremental.native=true`,
+Debug links from per-library caches and can pass while Release fails.
+
+If the module name is missing, there is no marker: the plugin warns on Native ("no module name found"), at
+`versionCheckSeverity`. Every verified Kotlin version provides it.
+
+Regression check: `playground-apps/app-kmp-klib-hints` (`./verify-export.sh <plugin version> [kotlin version]`).
+
 ## Key Files
 
 | File | Purpose |
