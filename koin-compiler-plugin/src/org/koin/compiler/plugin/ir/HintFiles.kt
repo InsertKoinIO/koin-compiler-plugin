@@ -75,9 +75,6 @@ internal fun addHintFunctions(
             HintFileLocation(basePath, fileName, sourceBacked && firModuleData.platform.isJvm()),
         )
     val klibMarker = anchorFile?.let { moduleFragment.findKlibMarker() }
-    if (anchorFile != null && klibMarker == null) {
-        KoinPluginLogger.debug { "  WARN: no KLIB marker in the hints package, hints stay unique per KLIB file only" }
-    }
     val taken = hintFile.declarations.filterIsInstance<IrSimpleFunction>().mapTo(mutableSetOf()) { it.signatureKey() }
     for (function in functions) {
         klibMarker?.let { function.bindToKlib(it) }
@@ -123,6 +120,18 @@ private fun IrSimpleFunction.makeSignatureUniqueIn(context: IrPluginContext, tak
 private fun IrSimpleFunction.bindToKlib(marker: IrClass) {
     if (typeParameters.isEmpty()) {
         addTypeParameter(KoinPluginConstants.KLIB_MARKER_TYPE_PARAMETER, marker.symbol.defaultType)
+    }
+}
+
+/**
+ * True when this KLIB declares hints but no marker: the compiler gave no module name
+ * ([org.koin.compiler.adapter.KotlinVersionAdapter.moduleName]), so a framework that `export()`s it may
+ * not link. Always false on JVM (no anchor).
+ */
+internal fun IrModuleFragment.declaresHintsWithoutKlibMarker(): Boolean {
+    val hintFiles = files.filter { it.packageFqName == KoinModuleFirGenerator.HINTS_PACKAGE }
+    return findHintAnchorFile() != null && findKlibMarker() == null && hintFiles.any { file ->
+        file.declarations.any { it is IrSimpleFunction && it.name.asString() != KoinPluginConstants.HINT_ANCHOR_NAME }
     }
 }
 

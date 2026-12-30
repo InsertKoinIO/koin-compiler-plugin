@@ -3,9 +3,11 @@ package org.koin.compiler.plugin.ir
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
+import org.jetbrains.kotlin.config.KotlinCompilerVersion
 import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.platform.konan.isNative
 import org.koin.compiler.plugin.GeneratedResolutionCallRegistry
 import org.koin.compiler.plugin.KoinPluginLogger
 import org.koin.compiler.plugin.PropertyValueRegistry
@@ -54,6 +56,19 @@ class KoinIrExtension(
             KoinPluginLogger.unbindThreadFlags()
             KoinPluginLogger.unbindThreadCollector()
         }
+    }
+
+    // Not an error: only a framework that export()s this KLIB can fail, so Native only. At versionCheckSeverity:
+    // every verified Kotlin gives the name, so the cause is an unverified compiler that moved it, not the user's code.
+    private fun reportMissingKlibMarker(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
+        if (!pluginContext.platform.isNative() || !moduleFragment.declaresHintsWithoutKlibMarker()) return
+        messageCollector.report(
+            KoinPluginLogger.effectiveVersionCheckCompilerSeverity,
+            "Koin compiler plugin: no module name found with Kotlin ${KotlinCompilerVersion.VERSION}, so this KLIB's " +
+                "Koin hints are not unique to it, and a framework that export()s it may fail to link " +
+                "(IrSimpleFunctionSymbolImpl already bound). Use a verified Kotlin version " +
+                "(https://github.com/InsertKoinIO/koin-compiler-plugin/issues/146).",
+        )
     }
 
     private fun generateInternal(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
@@ -296,6 +311,7 @@ class KoinIrExtension(
         }
 
         if (!kotzillaTracesMonitor) reportUntracedMonitor(moduleFragment)
+        reportMissingKlibMarker(moduleFragment, pluginContext)
 
         // Final: the held notes, the hidden-notes line and the AI-assist CTA, at the tail of the log.
         // Pass our captured collector to dodge the parallel-daemon singleton race.

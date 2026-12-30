@@ -316,7 +316,9 @@ even though this output is purely informational. Set `logSeverity = "info"` to d
 The Kotlin-version-compatibility check ("you're on an unverified Kotlin version") has its own,
 **separate** `versionCheckSeverity` setting — deliberately not tied to `logSeverity`, since muting
 informational plugin noise shouldn't also hide a real compiler-compatibility risk. Set it to
-`"info"` only if you've already assessed that risk and it's blocking your `-Werror` build.
+`"info"` only if you've already assessed that risk and it's blocking your `-Werror` build. It also sets the
+severity of "no module name found" (`reportMissingKlibMarker`: Native hints without their KLIB marker), which
+only an unverified Kotlin can cause.
 
 Neither setting affects errors or runtime-risk warnings (`KOIN-Dxxx`, `W001`, `W008`, `W016`, `W017`, `P001`, `M002`) —
 those always report at their own severity (see [docs/COMPILE_TIME_SAFETY.md](docs/COMPILE_TIME_SAFETY.md#warnings-a-default-build-shows-124)).
