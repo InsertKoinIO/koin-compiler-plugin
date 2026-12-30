@@ -1,0 +1,10 @@
+[Koin][KOIN-D001] Missing dependency: testpkg.Implicit
+  required by: testpkg.Screen (parameter 'implicit')
+  in module: testpkg
+[Koin][KOIN-D001] Missing dependency: testpkg.Inherited
+  required by: testpkg.Screen (parameter 'inherited')
+  in module: testpkg
+[Koin][KOIN-W016] testpkg.AppModule.implicit() has @Scope but no definition annotation, and no definition is generated for it: its return type is not declared, so a module that includes this one could not see the definition.
+  Declare the return type, or add @Scoped next to @Scope.
+[Koin][KOIN-W016] testpkg.AppModule.inherited() has @Scope but no definition annotation, and no definition is generated for it: it is inherited from a base class, so a module that includes this one could not see the definition.
+  Add @Scoped next to @Scope, or declare the function in the @Module class itself.

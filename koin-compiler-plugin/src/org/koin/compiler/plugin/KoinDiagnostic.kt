@@ -634,6 +634,18 @@ sealed class KoinDiagnostic(
                 "@Scope names no scope.",
                 "Add @Scope(MyScope::class) or @Scope(name = \"...\").",
             ),
+
+            /** On a `@Module` function only: no hint tells an including module that it is a definition. */
+            UNDECLARED_RETURN_TYPE(
+                "its return type is not declared, so a module that includes this one could not see the definition.",
+                "Declare the return type, or add @Scoped next to @Scope.",
+            ),
+
+            /** On a function a `@Module` class inherits: same reason as [UNDECLARED_RETURN_TYPE]. */
+            INHERITED(
+                "it is inherited from a base class, so a module that includes this one could not see the definition.",
+                "Add @Scoped next to @Scope, or declare the function in the @Module class itself.",
+            ),
         }
     }
 

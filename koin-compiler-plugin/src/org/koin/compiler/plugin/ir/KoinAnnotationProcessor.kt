@@ -275,9 +275,12 @@ class KoinAnnotationProcessor(
             val scanPackages = if (hasComponentScan) getComponentScanPackages(declaration) else emptyList()
             val definitionFunctions = collectDefinitionFunctions(declaration)
             if (!declaration.isExpect) {
-                declaration.declarations.filterIsInstance<IrSimpleFunction>()
-                    .filterNot { it.isFakeOverride }
-                    .forEach(::warnOnScopeAnnotationMisuse)
+                val (inherited, declared) = declaration.declarations.filterIsInstance<IrSimpleFunction>()
+                    .partition { it.isFakeOverride }
+                declared.forEach(::warnOnScopeAnnotationMisuse)
+                // An inherited function has no source in this class: its KOIN-W016 points at the module
+                inherited.filter { getDefinitionType(it) == null }
+                    .forEach { function -> scopeWithoutDefinition(function)?.let { reportAt(it, declaration) } }
             }
             val includedModules = getModuleIncludes(declaration)
             val moduleCreatedAtStart = getModuleCreatedAtStart(declaration)
@@ -384,19 +387,26 @@ class KoinAnnotationProcessor(
     // A scope annotation that yields no definition must say so: otherwise it fails only at runtime.
     private fun warnOnScopeAnnotationMisuse(declaration: IrDeclaration) {
         val definitionType = getDefinitionType(declaration)
-        val described = describeForDiagnostic(declaration)
         val diagnostic = when {
-            definitionType == null -> {
-                val scopeOnly = scopeOnlyKind(declaration)
-                if (scopeOnly == ScopeOnly.MARKER) {
-                    KoinPluginLogger.user { "@Scope on $described: scope marker, no definition" }
-                }
-                scopeOnly?.cause?.let { KoinDiagnostic.ScopeWithoutDefinition(described, it) }
-            }
+            definitionType == null -> scopeWithoutDefinition(declaration)
             definitionType == DefinitionType.SCOPED && hasNoScope(declaration) ->
-                KoinDiagnostic.ScopedWithoutScope(described)
+                KoinDiagnostic.ScopedWithoutScope(describeForDiagnostic(declaration))
             else -> null
         } ?: return
+        reportAt(diagnostic, declaration)
+    }
+
+    /** KOIN-W016 when `@Scope` alone does not define [declaration]. A scope marker gets a `userLogs` line instead. */
+    private fun scopeWithoutDefinition(declaration: IrDeclaration): KoinDiagnostic? {
+        val described = describeForDiagnostic(declaration)
+        val scopeOnly = scopeOnlyKind(declaration)
+        if (scopeOnly == ScopeOnly.MARKER) {
+            KoinPluginLogger.user { "@Scope on $described: scope marker, no definition" }
+        }
+        return scopeOnly?.cause?.let { KoinDiagnostic.ScopeWithoutDefinition(described, it) }
+    }
+
+    private fun reportAt(diagnostic: KoinDiagnostic, declaration: IrDeclaration) {
         val origin = SourceOrigin.of(declaration)
         KoinPluginLogger.report(diagnostic, origin.filePath, origin.line ?: -1, origin.column ?: -1)
     }
@@ -555,6 +565,8 @@ class KoinAnnotationProcessor(
         WORKER(KoinDiagnostic.ScopeWithoutDefinition.Cause.WORKER),
         NOT_BUILDABLE(KoinDiagnostic.ScopeWithoutDefinition.Cause.NOT_BUILDABLE),
         NO_SCOPE(KoinDiagnostic.ScopeWithoutDefinition.Cause.NO_SCOPE),
+        UNDECLARED_RETURN_TYPE(KoinDiagnostic.ScopeWithoutDefinition.Cause.UNDECLARED_RETURN_TYPE),
+        INHERITED(KoinDiagnostic.ScopeWithoutDefinition.Cause.INHERITED),
     }
 
     /**
@@ -608,7 +620,26 @@ class KoinAnnotationProcessor(
             !namesScope -> ScopeOnly.NO_SCOPE
             returnClass == null || function.returnType.isUnit() || !callable -> ScopeOnly.NOT_BUILDABLE
             isSameClass(scopeClass, returnClass) -> ScopeOnly.MARKER
-            else -> viewModelOrWorker(returnClass) ?: ScopeOnly.DEFINITION
+            else -> viewModelOrWorker(returnClass) ?: unseenModuleFunction(function) ?: ScopeOnly.DEFINITION
+        }
+    }
+
+    /**
+     * Why a `@Scope`-only function of a `@Module` class is not a definition, or null when it is one.
+     * A module that includes this one counts the function only when its `moduledef_*` hint exists: it
+     * cannot tell otherwise (the return type may be a ViewModel through a class it does not see, or
+     * the module's plugin may predate the rule). FIR declares no hint for a return type that is not
+     * declared, nor for an inherited function, so the module's own compilation leaves them out too:
+     * both sides read the same hint and agree. Not asked of an annotation that decides the type
+     * (`@Scope` + `@Scoped`), which needs no proof.
+     */
+    private fun unseenModuleFunction(function: IrSimpleFunction): ScopeOnly? {
+        val moduleClass = function.parentClassOrNull
+            ?.takeIf { it.hasAnnotation(KoinAnnotationFqNames.MODULE) && !it.isExpect } ?: return null
+        return when {
+            hasModuleDefinitionHint(moduleClass, function) -> null
+            function.isFakeOverride -> ScopeOnly.INHERITED
+            else -> ScopeOnly.UNDECLARED_RETURN_TYPE
         }
     }
 
@@ -2668,16 +2699,7 @@ class KoinAnnotationProcessor(
         val moduleFunctions = collectDefinitionFunctions(moduleIrClass)
         KoinPluginLogger.debug { "      Module functions: ${moduleFunctions.size} (${moduleFunctions.joinToString { it.irFunction.name.asString() }})" }
         for (defFunc in moduleFunctions) {
-            // `@Scope` alone: only the module's own compilation knows whether the function is a
-            // definition (its return type may be a ViewModel through a class this compilation cannot
-            // see, or its plugin may predate the rule). It declared a `moduledef_*` hint if it is one.
-            // Only for `@Scope` alone: an annotation that decides the type (`@Factory` + `@Scope`)
-            // needs no proof, and FIR declares no hint for an implicit return type or an inherited function.
-            val scopeOnly = defFunc.definitionType == DefinitionType.SCOPED && isScopeOnly(defFunc.irFunction)
-            if (scopeOnly && !hasModuleDefinitionHint(moduleIrClass, defFunc.irFunction)) {
-                KoinPluginLogger.debug { "      Skipping ${defFunc.irFunction.name} - @Scope alone, no moduledef hint" }
-                continue
-            }
+            // A `@Scope`-only function is here only if its `moduledef_*` hint exists: see unseenModuleFunction
             val hintBindings = discoverModuleFunctionBindingsFromHint(moduleIrClass, defFunc)
             val bindings = if (hintBindings.isNotEmpty()) hintBindings else defFunc.bindings
             definitions.add(Definition.FunctionDef(

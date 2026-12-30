@@ -759,6 +759,12 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   }
 
   @Test
+  @TestMetadata("scope_only_module_function_undeclared_w016.kt")
+  public void testScope_only_module_function_undeclared_w016() {
+    runTest("koin-compiler-plugin/testData/diagnostics/scope_only_module_function_undeclared_w016.kt");
+  }
+
+  @Test
   @TestMetadata("scope_only_not_buildable_w016.kt")
   public void testScope_only_not_buildable_w016() {
     runTest("koin-compiler-plugin/testData/diagnostics/scope_only_not_buildable_w016.kt");

@@ -781,6 +781,12 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     public void testScope_only_marker() {
       runTest("koin-compiler-plugin/testData/box/scopes/scope_only_marker.kt");
     }
+
+    @Test
+    @TestMetadata("scope_only_module_function_undeclared.kt")
+    public void testScope_only_module_function_undeclared() {
+      runTest("koin-compiler-plugin/testData/box/scopes/scope_only_module_function_undeclared.kt");
+    }
   }
 
   @Nested

@@ -762,6 +762,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("scope_only_module_function_undeclared_w016.kt")
+    public void testScope_only_module_function_undeclared_w016() {
+      runTest("koin-compiler-plugin/testData/diagnostics/scope_only_module_function_undeclared_w016.kt");
+    }
+
+    @Test
     @TestMetadata("scope_only_not_buildable_w016.kt")
     public void testScope_only_not_buildable_w016() {
       runTest("koin-compiler-plugin/testData/diagnostics/scope_only_not_buildable_w016.kt");
@@ -1561,6 +1567,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     @TestMetadata("cross_module_scope_only_leaf_call_site_d003.kt")
     public void testCross_module_scope_only_leaf_call_site_d003() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_leaf_call_site_d003.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scope_only_module_function_undeclared_d001.kt")
+    public void testCross_module_scope_only_module_function_undeclared_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_module_function_undeclared_d001.kt");
     }
 
     @Test

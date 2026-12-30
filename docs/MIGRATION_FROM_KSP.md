@@ -159,7 +159,7 @@ class SessionData          // same as @Scope(MyScope::class) @Scoped
 
 `@Scope` + `@Scoped` keeps working and generates the same code. Before 1.3.0, `@Scope` alone declared nothing and the plugin reported `KOIN-W016`: add `@Scoped` there.
 
-The plugin does not turn every `@Scope` into a definition. It reports `KOIN-W016`, and generates nothing, for a ViewModel (add `@KoinViewModel`), a Worker (use `@KoinWorker`), a function whose `@Scope` names no scope, and a declaration Koin cannot build. A class that only marks a scope (`@Scope` with no argument, or `@Scope(X::class) class X`) is not a definition either, and gets no warning. The full table is in [TRANSFORMATIONS.md](TRANSFORMATIONS.md#51-scope-on-class), with two limits for functions read from another Gradle module.
+The plugin does not turn every `@Scope` into a definition. It reports `KOIN-W016`, and generates nothing, for a ViewModel (add `@KoinViewModel`), a Worker (use `@KoinWorker`), a function whose `@Scope` names no scope, a declaration Koin cannot build, and a function of a `@Module` class that has no declared return type or is inherited from a base class. A class that only marks a scope (`@Scope` with no argument, or `@Scope(X::class) class X`) is not a definition either, and gets no warning. The full table is in [TRANSFORMATIONS.md](TRANSFORMATIONS.md#51-scope-on-class).
 
 A library whose consumers still compile with a plugin before 1.3.0 keeps `@Scoped` next to `@Scope` on its functions: an older plugin reads a `@Scope`-only class of the library, not a `@Scope`-only function.
 

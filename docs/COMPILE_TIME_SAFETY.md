@@ -190,7 +190,7 @@ A default build shows the errors, the warnings that flag a runtime risk in your 
 |---|---|
 | `KOIN-W001` | A module nothing loads: its definitions are missing at runtime |
 | `KOIN-W008` | The graph of an entry point is not verified at all: rebuild the named module with this plugin version, or depend on it directly |
-| `KOIN-W016` | `@Scope` alone is a scoped definition (1.3.0+), except where it cannot be one: a ViewModel, a Worker, a function whose `@Scope` names no scope, a declaration Koin cannot build. No definition is generated for these |
+| `KOIN-W016` | `@Scope` alone is a scoped definition (1.3.0+), except where it cannot be one: a ViewModel, a Worker, a function whose `@Scope` names no scope, a declaration Koin cannot build, a `@Module` function with no declared return type or inherited from a base class. No definition is generated for these |
 | `KOIN-W017` | `@Scoped` with no scope generates no definition |
 | `KOIN-P001` | `@Property` with no `@PropertyValue` default fails unless `properties()` sets it |
 | `KOIN-M002` | `@Monitor` code is no longer traced: apply the Kotzilla Gradle plugin 3.1+, `monitorInstrumentation` on, to keep tracing it |
