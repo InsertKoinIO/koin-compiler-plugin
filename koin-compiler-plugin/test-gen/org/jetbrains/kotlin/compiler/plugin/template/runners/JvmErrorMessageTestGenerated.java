@@ -910,6 +910,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("cross_module_dsl_annotation_module_direct_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_direct_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_direct_no_false_d001.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_dsl_annotation_module_direct_older_producer_w008.kt")
     public void testCross_module_dsl_annotation_module_direct_older_producer_w008() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_direct_older_producer_w008.kt");
@@ -955,6 +961,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     @TestMetadata("cross_module_dsl_annotation_module_listof_no_false_d001.kt")
     public void testCross_module_dsl_annotation_module_listof_no_false_d001() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_listof_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_dsl_annotation_module_mixed_library_no_false_d001.kt")
+    public void testCross_module_dsl_annotation_module_mixed_library_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_dsl_annotation_module_mixed_library_no_false_d001.kt");
     }
 
     @Test
