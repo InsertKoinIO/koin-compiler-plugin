@@ -20,12 +20,18 @@ fun provideOrphanClock(): OrphanClock = OrphanClock()
 @Scoped
 class OrphanPair
 
-// Scope markers: no definition.
+// Scope markers: no definition, and no hint (check with `klib dump-abi`). The last two name their own
+// class as the scope.
 @Scope
 class OrphanMarker
 
 @Scope(OrphanSelf::class)
 class OrphanSelf
+
+class OrphanSelfProvided
+
+@Scope(OrphanSelfProvided::class)
+fun provideOrphanSelf(): OrphanSelfProvided = OrphanSelfProvided()
 
 // Implicit return type: read only by app/src/scopeImplicit (-PscopeImplicit=true).
 class OrphanImplicit

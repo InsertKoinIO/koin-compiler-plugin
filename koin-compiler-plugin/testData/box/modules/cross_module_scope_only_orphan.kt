@@ -5,8 +5,9 @@
 // (two predicates match it), ONE `definition_function_scoped`, and none for `@Scope` with no
 // argument or for a ViewModel. JVM tolerates a duplicated hint signature; KLIB does not.
 //
-// A class that is its own scope gets a hint: FIR declares hints before `SelfScope::class` resolves.
-// The app re-applies the rule on the resolved class and registers nothing for it.
+// A class that is its own scope gets a hint here: this harness declares hints before
+// `SelfScope::class` resolves (as `debugLogs = true` does). A default build exports none. Either
+// way the app re-applies the rule on the resolved class and registers nothing for it.
 
 // MODULE: lib
 // FILE: androidx/lifecycle/ViewModel.kt

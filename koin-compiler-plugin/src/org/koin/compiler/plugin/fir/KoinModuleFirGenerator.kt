@@ -549,7 +549,8 @@ class KoinModuleFirGenerator(
      * log line in `getTopLevelCallableIds` computes this list early), so this reads only what is
      * always there: the shape of the class, whether `@Scope` has an argument at all, the other
      * annotations, the supertypes. A class that is its own scope (`@Scope(X::class) class X`) needs
-     * `X::class` resolved: the IR reader of the hint re-applies the rule on the resolved class.
+     * `X::class` resolved: no hint when it is, and the IR reader of the hint re-applies the rule on
+     * the resolved class for when it is not.
      *
      * When in doubt, no hint: a downstream KOIN-D001 is fixed by writing `@Scoped`, while a hint for
      * what the IR does not define makes the downstream module register a definition nobody declared.
@@ -567,14 +568,16 @@ class KoinModuleFirGenerator(
             constructor.annotations.any { isAmong(it, INJECT_ANNOTATIONS) }
         }
         return constructors.any { it.isPrimary && !isOutOfReach(it.status.visibility) } && !injectConstructor &&
+            extractScopeClassId(classSymbol) != classSymbol.classId &&
             !inheritsViewModelOrWorker(classSymbol.classId)
     }
 
     /**
      * The class a `@Scope`-only function provides, or null when it is not a scoped definition: another
      * annotation decides, `@Scope` names no scope, the generated module cannot call it (private,
-     * suspend, extension), or it returns a ViewModel, a Worker or `Unit`. Null too when the return type
-     * is not resolved yet (implicit): no hint, rather than a compiler crash.
+     * suspend, extension), or it returns a ViewModel, a Worker, `Unit` or its own scope class
+     * (`@Scope(X::class) fun x(): X`, when `X::class` is resolved). Null too when the return type is
+     * not resolved yet (implicit): no hint, rather than a compiler crash.
      */
     private fun scopeOnlyReturnTypeClassId(functionSymbol: FirNamedFunctionSymbol): ClassId? {
         val function = functionSymbol.fir
@@ -593,7 +596,9 @@ class KoinModuleFirGenerator(
             log { "  Could not resolve return type for ${functionSymbol.callableId.callableName}: ${e.message}" }
             null
         }
-        return returnTypeClassId?.takeUnless { it == StandardClassIds.Unit || inheritsViewModelOrWorker(it) }
+        return returnTypeClassId?.takeUnless {
+            it == StandardClassIds.Unit || it == extractScopeClassId(functionSymbol) || inheritsViewModelOrWorker(it)
+        }
     }
 
     /** `@Scope` with an argument, and no annotation that decides the definition type before it. */
