@@ -887,8 +887,13 @@ The rule is the same on a class, a top-level function and a function of a `@Modu
 | A ViewModel | `KOIN-W016`: its scope would keep one instance. Add `@KoinViewModel`, or `@Scoped` to keep one instance per scope |
 | A Worker | `KOIN-W016`: WorkManager creates it, no scope resolves it. Use `@KoinWorker` and remove `@Scope` |
 | A function with `@Scope` and no argument | `KOIN-W016`: add `@Scope(MyScope::class)` or `@Scope(name = "...")` |
-| What Koin cannot build: a private, inner or local declaration, a class with no primary constructor, a `suspend` or extension function, a return type that is not a class | `KOIN-W016` |
+| What Koin cannot build: a private or protected declaration or constructor, an inner or local class, a class with no primary constructor, a `suspend` function, a function with a receiver or context parameters, a return type that is `Unit` or not a class | `KOIN-W016` |
 | An interface, an abstract class, an object, a `@Module` class | Nothing |
+
+Two limits across Gradle modules, both for functions. `@Scope` + `@Scoped` has neither:
+
+- A function of a `@Module` class with `@Scope` alone and an implicit return type (`fun clock() = Clock()`), or one the `@Module` class inherits from a base class, is registered by its module, but other Gradle modules do not see it and report a false `KOIN-D001`. Declare the return type in the `@Module` class, or add `@Scoped`.
+- A module compiled with a plugin before 1.3.0 does not see a `@Scope`-only function of a 1.3.0 library, top-level or in a `@Module` class. A library that such modules consume keeps `@Scoped` next to `@Scope` on its functions. A `@Scope`-only class is seen by every version.
 
 ### 5.2 Scope Archetypes
 
