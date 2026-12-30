@@ -1,0 +1,352 @@
+FILE fqName:testpkg fileName:/test.kt
+  CLASS CLASS name:Clock modality:FINAL visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:testpkg.Clock
+    CONSTRUCTOR visibility:public returnType:testpkg.Clock [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Clock modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:MyScope modality:FINAL visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:testpkg.MyScope
+    CONSTRUCTOR visibility:public returnType:testpkg.MyScope [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:MyScope modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:NamedThing modality:FINAL visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:testpkg.NamedThing
+    CONSTRUCTOR visibility:public returnType:testpkg.NamedThing [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:NamedThing modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:TestModule modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Module(includes = <null>, createdAtStart = <null>)
+      ComponentScan(value = ["testpkg"] type=kotlin.Array<out kotlin.String> varargElementType=kotlin.String)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:testpkg.TestModule
+    CONSTRUCTOR visibility:public returnType:testpkg.TestModule [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestModule modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:__koinCollectModules visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:testpkg.TestModule
+      VALUE_PARAMETER kind:Regular name:seen index:1 type:kotlin.collections.MutableSet<kotlin.String>
+      VALUE_PARAMETER kind:Regular name:modules index:2 type:kotlin.collections.MutableList<org.koin.core.module.Module>
+      annotations:
+        Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+      BLOCK_BODY
+        WHEN type=kotlin.Unit origin=null
+          BRANCH
+            if: CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+              ARG <this>: GET_VAR 'seen: kotlin.collections.MutableSet<kotlin.String> declared in testpkg.TestModule.__koinCollectModules' type=kotlin.collections.MutableSet<kotlin.String> origin=null
+              ARG element: CONST String type=kotlin.String value="testpkg.TestModule"
+            then: BLOCK type=kotlin.Unit origin=null
+              CALL 'public abstract fun add (element: E of kotlin.collections.MutableCollection): kotlin.Boolean declared in kotlin.collections.MutableCollection' type=kotlin.Boolean origin=null
+                ARG <this>: GET_VAR 'modules: kotlin.collections.MutableList<org.koin.core.module.Module> declared in testpkg.TestModule.__koinCollectModules' type=kotlin.collections.MutableList<org.koin.core.module.Module> origin=null
+                ARG element: CALL 'public final fun module (<this>: testpkg.TestModule): org.koin.core.module.Module declared in testpkg' type=org.koin.core.module.Module origin=null
+                  ARG <this>: GET_VAR '<this>: testpkg.TestModule declared in testpkg.TestModule.__koinCollectModules' type=testpkg.TestModule origin=null
+              GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN name:clock visibility:public modality:FINAL returnType:testpkg.Clock
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:testpkg.TestModule
+      annotations:
+        Scope(value = CLASS_REFERENCE 'CLASS CLASS name:MyScope modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<testpkg.MyScope>, name = <null>)
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun clock (): testpkg.Clock declared in testpkg.TestModule'
+          CONSTRUCTOR_CALL 'public constructor <init> () declared in testpkg.Clock' type=testpkg.Clock origin=null
+    FUN name:namedThing visibility:public modality:FINAL returnType:testpkg.NamedThing
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:testpkg.TestModule
+      annotations:
+        Scope(value = <null>, name = "named")
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun namedThing (): testpkg.NamedThing declared in testpkg.TestModule'
+          CONSTRUCTOR_CALL 'public constructor <init> () declared in testpkg.NamedThing' type=testpkg.NamedThing origin=null
+  CLASS CLASS name:Ticker modality:FINAL visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:testpkg.Ticker
+    PROPERTY name:clock visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:clock type:testpkg.Clock visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'clock: testpkg.Clock declared in testpkg.Ticker.<init>' type=testpkg.Clock origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-clock> visibility:public modality:FINAL returnType:testpkg.Clock
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:testpkg.Ticker
+        correspondingProperty: PROPERTY name:clock visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-clock> (): testpkg.Clock declared in testpkg.Ticker'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:clock type:testpkg.Clock visibility:private [final]' type=testpkg.Clock origin=null
+              receiver: GET_VAR '<this>: testpkg.Ticker declared in testpkg.Ticker.<get-clock>' type=testpkg.Ticker origin=null
+    CONSTRUCTOR visibility:public returnType:testpkg.Ticker [primary]
+      VALUE_PARAMETER kind:Regular name:clock index:0 type:testpkg.Clock
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Ticker modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      VAR name:koin type:org.koin.core.Koin [val]
+        CALL 'public final fun <get-koin> (): org.koin.core.Koin declared in org.koin.core.KoinApplication' type=org.koin.core.Koin origin=GET_PROPERTY
+          ARG <this>: CALL 'public final fun koinApplication (appDeclaration: @[ExtensionFunctionType] kotlin.Function1<org.koin.core.KoinApplication, kotlin.Unit>?): org.koin.core.KoinApplication declared in org.koin.dsl' type=org.koin.core.KoinApplication origin=null
+            ARG appDeclaration: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<org.koin.core.KoinApplication, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:ExtensionReceiver name:$this$koinApplication index:0 type:org.koin.core.KoinApplication
+                BLOCK_BODY
+                  TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
+                    CALL 'public final fun modules (modules: org.koin.core.module.Module): org.koin.core.KoinApplication declared in org.koin.core.KoinApplication' type=org.koin.core.KoinApplication origin=null
+                      ARG <this>: GET_VAR '$this$koinApplication: org.koin.core.KoinApplication declared in testpkg.box.<anonymous>' type=org.koin.core.KoinApplication origin=IMPLICIT_ARGUMENT
+                      ARG modules: CALL 'public final fun module (<this>: testpkg.TestModule): org.koin.core.module.Module declared in testpkg' type=org.koin.core.module.Module origin=null
+                        ARG <this>: CONSTRUCTOR_CALL 'public constructor <init> () declared in testpkg.TestModule' type=testpkg.TestModule origin=null
+      VAR name:scope1 type:org.koin.core.scope.Scope [val]
+        CALL 'public final fun createScope (scopeId: kotlin.String, qualifier: org.koin.core.qualifier.Qualifier, source: kotlin.Any?, scopeArchetype: org.koin.core.qualifier.TypeQualifier?): org.koin.core.scope.Scope declared in org.koin.core.Koin' type=org.koin.core.scope.Scope origin=null
+          ARG <this>: GET_VAR 'val koin: org.koin.core.Koin declared in testpkg.box' type=org.koin.core.Koin origin=null
+          ARG scopeId: CONST String type=kotlin.String value="scope1"
+          ARG qualifier: CALL 'public final fun named <T> (): org.koin.core.qualifier.TypeQualifier declared in org.koin.core.qualifier' type=org.koin.core.qualifier.TypeQualifier origin=null
+            TYPE_ARG T: testpkg.MyScope
+      VAR name:scope2 type:org.koin.core.scope.Scope [val]
+        CALL 'public final fun createScope (scopeId: kotlin.String, qualifier: org.koin.core.qualifier.Qualifier, source: kotlin.Any?, scopeArchetype: org.koin.core.qualifier.TypeQualifier?): org.koin.core.scope.Scope declared in org.koin.core.Koin' type=org.koin.core.scope.Scope origin=null
+          ARG <this>: GET_VAR 'val koin: org.koin.core.Koin declared in testpkg.box' type=org.koin.core.Koin origin=null
+          ARG scopeId: CONST String type=kotlin.String value="scope2"
+          ARG qualifier: CALL 'public final fun named <T> (): org.koin.core.qualifier.TypeQualifier declared in org.koin.core.qualifier' type=org.koin.core.qualifier.TypeQualifier origin=null
+            TYPE_ARG T: testpkg.MyScope
+      VAR name:namedScope type:org.koin.core.scope.Scope [val]
+        CALL 'public final fun createScope (scopeId: kotlin.String, qualifier: org.koin.core.qualifier.Qualifier, source: kotlin.Any?, scopeArchetype: org.koin.core.qualifier.TypeQualifier?): org.koin.core.scope.Scope declared in org.koin.core.Koin' type=org.koin.core.scope.Scope origin=null
+          ARG <this>: GET_VAR 'val koin: org.koin.core.Koin declared in testpkg.box' type=org.koin.core.Koin origin=null
+          ARG scopeId: CONST String type=kotlin.String value="n"
+          ARG qualifier: CALL 'public final fun named (name: kotlin.String): org.koin.core.qualifier.StringQualifier declared in org.koin.core.qualifier' type=org.koin.core.qualifier.StringQualifier origin=null
+            ARG name: CONST String type=kotlin.String value="named"
+      VAR name:clock type:testpkg.Clock [val]
+        CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.scope.Scope.get declared in org.koin.core.scope.Scope' type=testpkg.Clock origin=null
+          TYPE_ARG T: testpkg.Clock
+          ARG <this>: GET_VAR 'val scope1: org.koin.core.scope.Scope declared in testpkg.box' type=org.koin.core.scope.Scope origin=null
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQEQ
+            ARG <this>: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQEQ
+              ARG arg0: GET_VAR 'val clock: testpkg.Clock declared in testpkg.box' type=testpkg.Clock origin=null
+              ARG arg1: CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.scope.Scope.get declared in org.koin.core.scope.Scope' type=testpkg.Clock origin=null
+                TYPE_ARG T: testpkg.Clock
+                ARG <this>: GET_VAR 'val scope1: org.koin.core.scope.Scope declared in testpkg.box' type=org.koin.core.scope.Scope origin=null
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in testpkg'
+            CONST String type=kotlin.String value="FAIL: module function not scoped"
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQEQ
+            ARG arg0: GET_VAR 'val clock: testpkg.Clock declared in testpkg.box' type=testpkg.Clock origin=null
+            ARG arg1: CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.scope.Scope.get declared in org.koin.core.scope.Scope' type=testpkg.Clock origin=null
+              TYPE_ARG T: testpkg.Clock
+              ARG <this>: GET_VAR 'val scope2: org.koin.core.scope.Scope declared in testpkg.box' type=org.koin.core.scope.Scope origin=null
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in testpkg'
+            CONST String type=kotlin.String value="FAIL: module function shared across scopes"
+      VAR name:ticker type:testpkg.Ticker [val]
+        CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.scope.Scope.get declared in org.koin.core.scope.Scope' type=testpkg.Ticker origin=null
+          TYPE_ARG T: testpkg.Ticker
+          ARG <this>: GET_VAR 'val scope1: org.koin.core.scope.Scope declared in testpkg.box' type=org.koin.core.scope.Scope origin=null
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQEQ
+            ARG <this>: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQEQ
+              ARG arg0: GET_VAR 'val ticker: testpkg.Ticker declared in testpkg.box' type=testpkg.Ticker origin=null
+              ARG arg1: CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.scope.Scope.get declared in org.koin.core.scope.Scope' type=testpkg.Ticker origin=null
+                TYPE_ARG T: testpkg.Ticker
+                ARG <this>: GET_VAR 'val scope1: org.koin.core.scope.Scope declared in testpkg.box' type=org.koin.core.scope.Scope origin=null
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in testpkg'
+            CONST String type=kotlin.String value="FAIL: top-level function not scoped"
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQEQ
+            ARG <this>: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQEQ
+              ARG arg0: CALL 'public final fun <get-clock> (): testpkg.Clock declared in testpkg.Ticker' type=testpkg.Clock origin=GET_PROPERTY
+                ARG <this>: GET_VAR 'val ticker: testpkg.Ticker declared in testpkg.box' type=testpkg.Ticker origin=null
+              ARG arg1: GET_VAR 'val clock: testpkg.Clock declared in testpkg.box' type=testpkg.Clock origin=null
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in testpkg'
+            CONST String type=kotlin.String value="FAIL: parameter not resolved from the scope"
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQEQ
+            ARG <this>: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQEQ
+              ARG arg0: CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.scope.Scope.get declared in org.koin.core.scope.Scope' type=testpkg.NamedThing origin=null
+                TYPE_ARG T: testpkg.NamedThing
+                ARG <this>: GET_VAR 'val namedScope: org.koin.core.scope.Scope declared in testpkg.box' type=org.koin.core.scope.Scope origin=null
+              ARG arg1: CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.scope.Scope.get declared in org.koin.core.scope.Scope' type=testpkg.NamedThing origin=null
+                TYPE_ARG T: testpkg.NamedThing
+                ARG <this>: GET_VAR 'val namedScope: org.koin.core.scope.Scope declared in testpkg.box' type=org.koin.core.scope.Scope origin=null
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in testpkg'
+            CONST String type=kotlin.String value="FAIL: named scope function not scoped"
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+            ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+              ARG arg0: CALL 'public final fun getOrNull <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.Koin.getOrNull? declared in org.koin.core.Koin' type=testpkg.Clock? origin=null
+                TYPE_ARG T: testpkg.Clock
+                ARG <this>: GET_VAR 'val koin: org.koin.core.Koin declared in testpkg.box' type=org.koin.core.Koin origin=null
+              ARG arg1: CONST Null type=kotlin.Nothing? value=null
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in testpkg'
+            CONST String type=kotlin.String value="FAIL: visible from the root scope"
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in testpkg'
+        CONST String type=kotlin.String value="OK"
+  FUN name:ticker visibility:public modality:FINAL returnType:testpkg.Ticker
+    VALUE_PARAMETER kind:Regular name:clock index:0 type:testpkg.Clock
+    annotations:
+      Scope(value = CLASS_REFERENCE 'CLASS CLASS name:MyScope modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<testpkg.MyScope>, name = <null>)
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun ticker (clock: testpkg.Clock): testpkg.Ticker declared in testpkg'
+        CONSTRUCTOR_CALL 'public constructor <init> (clock: testpkg.Clock) declared in testpkg.Ticker' type=testpkg.Ticker origin=null
+          ARG clock: GET_VAR 'clock: testpkg.Clock declared in testpkg.ticker' type=testpkg.Clock origin=null
+FILE fqName:org.koin.plugin.hints fileName:/test.kt
+  annotations:
+    JvmName(name = "Koin_hints_testpkg_TestModule_2adabf7517c994d5Kt")
+  FUN name:componentscanfunc_testpkg_TestModule_scoped visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:Regular name:contributed index:0 type:testpkg.Ticker
+    VALUE_PARAMETER kind:Regular name:scope index:1 type:testpkg.MyScope
+    annotations:
+      Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+    BLOCK_BODY
+  FUN name:funcreqs_testpkg_Ticker visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:Regular name:r_clock index:0 type:testpkg.Clock
+    annotations:
+      Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+    BLOCK_BODY
+FILE fqName:org.koin.plugin.hints fileName:org/koin/plugin/hints/testpkgTestModuleModule.kt
+  FUN GENERATED[org.koin.compiler.plugin.fir.KoinModuleFirGenerator.Key] name:moduledef_testpkg_TestModule__clock visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER GENERATED[org.koin.compiler.plugin.fir.KoinModuleFirGenerator.Key] kind:Regular name:contributed index:0 type:testpkg.Clock
+    annotations:
+      Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+    BLOCK_BODY
+      CALL 'public final fun error (message: kotlin.Any): kotlin.Nothing declared in kotlin' type=kotlin.Nothing origin=null
+        ARG message: CONST String type=kotlin.String value="Stub!"
+  FUN GENERATED[org.koin.compiler.plugin.fir.KoinModuleFirGenerator.Key] name:moduledef_testpkg_TestModule__namedThing visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER GENERATED[org.koin.compiler.plugin.fir.KoinModuleFirGenerator.Key] kind:Regular name:contributed index:0 type:testpkg.NamedThing
+    annotations:
+      Deprecated(message = "Koin compiler plugin internal hint function", replaceWith = <null>, level = GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:HIDDEN' type=kotlin.DeprecationLevel)
+    BLOCK_BODY
+      CALL 'public final fun error (message: kotlin.Any): kotlin.Nothing declared in kotlin' type=kotlin.Nothing origin=null
+        ARG message: CONST String type=kotlin.String value="Stub!"
+FILE fqName:testpkg fileName:testpkg/testpkgTestModuleModule.kt
+  FUN GENERATED[org.koin.compiler.plugin.fir.KoinModuleFirGenerator.Key] name:module visibility:public modality:FINAL returnType:org.koin.core.module.Module
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:testpkg.TestModule
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun module (<this>: testpkg.TestModule): org.koin.core.module.Module declared in testpkg'
+        CALL 'public final fun module (createdAtStart: kotlin.Boolean, moduleDeclaration: @[ExtensionFunctionType] kotlin.Function1<org.koin.core.module.Module, kotlin.Unit>): org.koin.core.module.Module declared in org.koin.dsl' type=org.koin.core.module.Module origin=null
+          ARG moduleDeclaration: FUN_EXPR type=kotlin.Function1<org.koin.core.module.Module, kotlin.Unit> origin=LAMBDA
+            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+              VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.module.Module
+              BLOCK_BODY
+                CALL 'public final fun scope (<this>: org.koin.core.module.Module, qualifier: org.koin.core.qualifier.Qualifier, scopeSet: @[ExtensionFunctionType] kotlin.Function1<org.koin.dsl.ScopeDSL, kotlin.Unit>): kotlin.Unit declared in org.koin.plugin.module.dsl' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in testpkg.module.<anonymous>' type=org.koin.core.module.Module origin=null
+                  ARG qualifier: CALL 'public final fun typeQualifier <T> (kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.typeQualifier>): org.koin.core.qualifier.Qualifier declared in org.koin.plugin.module.dsl' type=org.koin.core.qualifier.Qualifier origin=null
+                    TYPE_ARG T: testpkg.MyScope
+                    ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:MyScope modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<testpkg.MyScope>
+                  ARG scopeSet: FUN_EXPR type=kotlin.Function1<org.koin.dsl.ScopeDSL, kotlin.Unit> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                      VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.dsl.ScopeDSL
+                      BLOCK_BODY
+                        CALL 'public final fun buildScoped <T> (<this>: org.koin.dsl.ScopeDSL, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildScoped>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildScoped>): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildScoped> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildScoped> origin=null
+                          TYPE_ARG T: testpkg.Clock
+                          ARG <this>: GET_VAR '<this>: org.koin.dsl.ScopeDSL declared in testpkg.module.<anonymous>.<anonymous>' type=org.koin.dsl.ScopeDSL origin=null
+                          ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:Clock modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<testpkg.Clock>
+                          ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                          ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, testpkg.Clock> origin=LAMBDA
+                            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:testpkg.Clock
+                              VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                              VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                              BLOCK_BODY
+                                RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): testpkg.Clock declared in testpkg.module.<anonymous>.<anonymous>'
+                                  CALL 'public final fun clock (): testpkg.Clock declared in testpkg.TestModule' type=testpkg.Clock origin=null
+                                    ARG <this>: GET_VAR '<this>: testpkg.TestModule declared in testpkg.module' type=testpkg.TestModule origin=null
+                        CALL 'public final fun buildScoped <T> (<this>: org.koin.dsl.ScopeDSL, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildScoped>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildScoped>): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildScoped> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildScoped> origin=null
+                          TYPE_ARG T: testpkg.Ticker
+                          ARG <this>: GET_VAR '<this>: org.koin.dsl.ScopeDSL declared in testpkg.module.<anonymous>.<anonymous>' type=org.koin.dsl.ScopeDSL origin=null
+                          ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:Ticker modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<testpkg.Ticker>
+                          ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                          ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, testpkg.Ticker> origin=LAMBDA
+                            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:testpkg.Ticker
+                              VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                              VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                              BLOCK_BODY
+                                RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): testpkg.Ticker declared in testpkg.module.<anonymous>.<anonymous>'
+                                  CALL 'public final fun ticker (clock: testpkg.Clock): testpkg.Ticker declared in testpkg' type=testpkg.Ticker origin=null
+                                    ARG clock: CALL 'public final fun get <T> (qualifier: org.koin.core.qualifier.Qualifier?, parameters: kotlin.Function0<org.koin.core.parameter.ParametersHolder>?): T of org.koin.core.scope.Scope.get declared in org.koin.core.scope.Scope' type=testpkg.Clock origin=null
+                                      TYPE_ARG T: testpkg.Clock
+                                      ARG <this>: GET_VAR '<this>: org.koin.core.scope.Scope declared in testpkg.module.<anonymous>.<anonymous>.<anonymous>' type=org.koin.core.scope.Scope origin=null
+                                      ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                                      ARG parameters: CONST Null type=kotlin.Nothing? value=null
+                CALL 'public final fun scope (<this>: org.koin.core.module.Module, qualifier: org.koin.core.qualifier.Qualifier, scopeSet: @[ExtensionFunctionType] kotlin.Function1<org.koin.dsl.ScopeDSL, kotlin.Unit>): kotlin.Unit declared in org.koin.plugin.module.dsl' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>: org.koin.core.module.Module declared in testpkg.module.<anonymous>' type=org.koin.core.module.Module origin=null
+                  ARG qualifier: CALL 'public final fun named (name: kotlin.String): org.koin.core.qualifier.StringQualifier declared in org.koin.core.qualifier' type=org.koin.core.qualifier.StringQualifier origin=null
+                    ARG name: CONST String type=kotlin.String value="named"
+                  ARG scopeSet: FUN_EXPR type=kotlin.Function1<org.koin.dsl.ScopeDSL, kotlin.Unit> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                      VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.dsl.ScopeDSL
+                      BLOCK_BODY
+                        CALL 'public final fun buildScoped <T> (<this>: org.koin.dsl.ScopeDSL, kclass: kotlin.reflect.KClass<T of org.koin.plugin.module.dsl.buildScoped>, qualifier: org.koin.core.qualifier.Qualifier?, definition: @[ExtensionFunctionType] kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, T of org.koin.plugin.module.dsl.buildScoped>): org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildScoped> declared in org.koin.plugin.module.dsl' type=org.koin.core.definition.KoinDefinition<T of org.koin.plugin.module.dsl.buildScoped> origin=null
+                          TYPE_ARG T: testpkg.NamedThing
+                          ARG <this>: GET_VAR '<this>: org.koin.dsl.ScopeDSL declared in testpkg.module.<anonymous>.<anonymous>' type=org.koin.dsl.ScopeDSL origin=null
+                          ARG kclass: CLASS_REFERENCE 'CLASS CLASS name:NamedThing modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<testpkg.NamedThing>
+                          ARG qualifier: CONST Null type=kotlin.Nothing? value=null
+                          ARG definition: FUN_EXPR type=kotlin.Function2<org.koin.core.scope.Scope, org.koin.core.parameter.ParametersHolder, testpkg.NamedThing> origin=LAMBDA
+                            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:testpkg.NamedThing
+                              VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:org.koin.core.scope.Scope
+                              VALUE_PARAMETER kind:Regular name:params index:1 type:org.koin.core.parameter.ParametersHolder
+                              BLOCK_BODY
+                                RETURN type=kotlin.Nothing from='local final fun <anonymous> (<this>: org.koin.core.scope.Scope, params: org.koin.core.parameter.ParametersHolder): testpkg.NamedThing declared in testpkg.module.<anonymous>.<anonymous>'
+                                  CALL 'public final fun namedThing (): testpkg.NamedThing declared in testpkg.TestModule' type=testpkg.NamedThing origin=null
+                                    ARG <this>: GET_VAR '<this>: testpkg.TestModule declared in testpkg.module' type=testpkg.TestModule origin=null

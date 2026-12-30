@@ -750,6 +750,36 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("scope_only_marker_no_w016.kt")
+    public void testScope_only_marker_no_w016() {
+      runTest("koin-compiler-plugin/testData/diagnostics/scope_only_marker_no_w016.kt");
+    }
+
+    @Test
+    @TestMetadata("scope_only_missing_dependency_d001.kt")
+    public void testScope_only_missing_dependency_d001() {
+      runTest("koin-compiler-plugin/testData/diagnostics/scope_only_missing_dependency_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("scope_only_not_buildable_w016.kt")
+    public void testScope_only_not_buildable_w016() {
+      runTest("koin-compiler-plugin/testData/diagnostics/scope_only_not_buildable_w016.kt");
+    }
+
+    @Test
+    @TestMetadata("scope_only_provider_no_false_d001.kt")
+    public void testScope_only_provider_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/diagnostics/scope_only_provider_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("scope_only_viewmodel_not_a_definition_d001.kt")
+    public void testScope_only_viewmodel_not_a_definition_d001() {
+      runTest("koin-compiler-plugin/testData/diagnostics/scope_only_viewmodel_not_a_definition_d001.kt");
+    }
+
+    @Test
     @TestMetadata("scope_without_definition_w016.kt")
     public void testScope_without_definition_w016() {
       runTest("koin-compiler-plugin/testData/diagnostics/scope_without_definition_w016.kt");
@@ -1513,6 +1543,36 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     @TestMetadata("cross_module_scanned_function_skipped_aggregator_no_false_d004.kt")
     public void testCross_module_scanned_function_skipped_aggregator_no_false_d004() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scanned_function_skipped_aggregator_no_false_d004.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scope_only_foreign_inject_no_false_d001.kt")
+    public void testCross_module_scope_only_foreign_inject_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_foreign_inject_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scope_only_module_function_viewmodel_d001.kt")
+    public void testCross_module_scope_only_module_function_viewmodel_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_module_function_viewmodel_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scope_only_not_a_definition_d001.kt")
+    public void testCross_module_scope_only_not_a_definition_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_not_a_definition_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scope_only_orphan_no_false_d001.kt")
+    public void testCross_module_scope_only_orphan_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_orphan_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scope_only_user_annotation_no_false_d001.kt")
+    public void testCross_module_scope_only_user_annotation_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_user_annotation_no_false_d001.kt");
     }
 
     @Test

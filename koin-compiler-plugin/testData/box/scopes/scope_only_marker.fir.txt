@@ -1,0 +1,62 @@
+FILE: test.kt
+    @R|org/koin/core/annotation/Scope|() public final class BareMarker : R|kotlin/Any| {
+        public constructor(): R|BareMarker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|SelfScope|)) public final class SelfScope : R|kotlin/Any| {
+        public constructor(): R|SelfScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class OtherScope : R|kotlin/Any| {
+        public constructor(): R|OtherScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|() public final class TestModule : R|kotlin/Any| {
+        public constructor(): R|TestModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|OtherScope|)) public final fun otherScope(): R|OtherScope| {
+            ^otherScope R|/OtherScope.OtherScope|()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/TestModule.TestModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval self: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(self), R|org/koin/core/qualifier/named|<R|SelfScope|>())
+        lval other: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(other), R|org/koin/core/qualifier/named|<R|OtherScope|>())
+        when () {
+            !=(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|BareMarker|>(), Null(null)) ->  {
+                ^box String(FAIL: @Scope with no argument became a definition)
+            }
+        }
+
+        when () {
+            !=(R|<local>/self|.R|org/koin/core/scope/Scope.getOrNull|<R|SelfScope|>(), Null(null)) ->  {
+                ^box String(FAIL: a class that is its own scope became a definition)
+            }
+        }
+
+        when () {
+            !=(R|<local>/other|.R|org/koin/core/scope/Scope.getOrNull|<R|OtherScope|>(), Null(null)) ->  {
+                ^box String(FAIL: a function returning its own scope became a definition)
+            }
+        }
+
+        ^box String(OK)
+    }
+FILE: /testModuleModule.kt
+    public final fun R|TestModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/testModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_testModule__otherScope(contributed: R|OtherScope|): R|kotlin/Unit|

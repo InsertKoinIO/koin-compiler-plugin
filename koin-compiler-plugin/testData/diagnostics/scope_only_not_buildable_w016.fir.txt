@@ -1,0 +1,74 @@
+FILE: test.kt
+    package testpkg
+
+    public final class MyScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/MyScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Prefix : R|kotlin/Any| {
+        public constructor(): R|testpkg/Prefix| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Label : R|kotlin/Any| {
+        public constructor(): R|testpkg/Label| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Session : R|kotlin/Any| {
+        public constructor(): R|testpkg/Session| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Secret : R|kotlin/Any| {
+        public constructor(): R|testpkg/Secret| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Counter : R|kotlin/Any| {
+        public constructor(): R|testpkg/Counter| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun R|testpkg/Prefix|.label(): R|testpkg/Label| {
+        ^label R|testpkg/Label.Label|()
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final suspend fun loadSession(): R|testpkg/Session| {
+        ^loadSession R|testpkg/Session.Session|()
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) private final fun secret(): R|testpkg/Secret| {
+        ^secret R|testpkg/Secret.Secret|()
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final class Hidden : R|kotlin/Any| {
+        private constructor(): R|testpkg/Hidden| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) private final class Local : R|kotlin/Any| {
+        public constructor(): R|testpkg/Local| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|() public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) private final fun counter(): R|testpkg/Counter| {
+            ^counter R|testpkg/Counter.Counter|()
+        }
+
+    }
+FILE: testpkg/testpkgAppModuleModule.kt
+    package testpkg
+
+    public final fun R|testpkg/AppModule|.module(): R|org/koin/core/module/Module|

@@ -1,0 +1,100 @@
+Module: lib
+FILE: ViewModel.kt
+    package androidx.lifecycle
+
+    public abstract class ViewModel : R|kotlin/Any| {
+        public constructor(): R|androidx/lifecycle/ViewModel| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: Lib.kt
+    package lib
+
+    public final class LibScope : R|kotlin/Any| {
+        public constructor(): R|lib/LibScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|() public final class BareMarker : R|kotlin/Any| {
+        public constructor(): R|lib/BareMarker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/SelfScope|)) public final class SelfScope : R|kotlin/Any| {
+        public constructor(): R|lib/SelfScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public abstract class BaseViewModel : R|androidx/lifecycle/ViewModel| {
+        public constructor(): R|lib/BaseViewModel| {
+            super<R|androidx/lifecycle/ViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final class LibViewModel : R|lib/BaseViewModel| {
+        public constructor(): R|lib/LibViewModel| {
+            super<R|lib/BaseViewModel|>()
+        }
+
+    }
+FILE: org/koin/plugin/hints/libSelfScopeDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_scoped(contributed: R|lib/SelfScope|): R|kotlin/Unit|
+Module: app
+FILE: App.kt
+    package app
+
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib), String(app))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|app/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Single|() public final class NeedsMarker : R|kotlin/Any| {
+        public constructor(marker: R|lib/BareMarker|): R|app/NeedsMarker| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val marker: R|lib/BareMarker| = R|<local>/marker|
+            public get(): R|lib/BareMarker|
+
+    }
+    @R|org/koin/core/annotation/Single|() public final class NeedsSelf : R|kotlin/Any| {
+        public constructor(self: R|lib/SelfScope|): R|app/NeedsSelf| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val self: R|lib/SelfScope| = R|<local>/self|
+            public get(): R|lib/SelfScope|
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) @R|org/koin/core/annotation/Scoped|() public final class NeedsViewModel : R|kotlin/Any| {
+        public constructor(viewModel: R|lib/LibViewModel|): R|app/NeedsViewModel| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val viewModel: R|lib/LibViewModel| = R|<local>/viewModel|
+            public get(): R|lib/LibViewModel|
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|app/AppModule|))) public final object MyApp : R|kotlin/Any| {
+        private constructor(): R|app/MyApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/plugin/module/dsl/startKoin|<R|app/MyApp|>(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@startKoin Unit
+        }
+        )
+    }
+FILE: app/appAppModuleModule.kt
+    package app
+
+    public final fun R|app/AppModule|.module(): R|org/koin/core/module/Module|

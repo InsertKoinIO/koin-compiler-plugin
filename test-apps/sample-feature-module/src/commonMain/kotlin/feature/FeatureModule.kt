@@ -5,6 +5,7 @@ import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Factory
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Named
+import org.koin.core.annotation.Scope
 import org.koin.core.annotation.Singleton
 
 /**
@@ -18,7 +19,13 @@ class FeatureModule {
 
     @Singleton(binds = [FeatureLogger::class])
     internal fun provideFeatureLogger(): FeatureLoggerImpl = FeatureLoggerImpl()
+
+    /** `@Scope` alone on a @Module function: a scoped definition of FeatureSession. */
+    @Scope(featureutil.FeatureSession::class)
+    fun provideFeatureSessionLedger(): FeatureSessionLedger = FeatureSessionLedger()
 }
+
+class FeatureSessionLedger
 
 // --- Definitions in this module ---
 

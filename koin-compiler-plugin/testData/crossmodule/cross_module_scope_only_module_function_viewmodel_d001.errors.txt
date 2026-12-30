@@ -1,0 +1,5 @@
+[Koin][KOIN-D001] Missing dependency: lib.LibViewModel
+  required by: app.NeedsViewModel (parameter 'viewModel')
+  in module: app
+[Koin][KOIN-W016] lib.LibModule.libViewModel() has @Scope but no definition annotation, and no definition is generated for it: @Scope alone would keep one ViewModel instance for the whole scope.
+  Add @KoinViewModel next to @Scope, or @Scoped to keep one instance per scope.

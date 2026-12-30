@@ -1,0 +1,85 @@
+Module: lib
+FILE: Lib.kt
+    package lib
+
+    public final class LibScope : R|kotlin/Any| {
+        public constructor(): R|lib/LibScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final class LibData : R|kotlin/Any| {
+        public constructor(): R|lib/LibData| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(name = String(lib_named)) public final class LibNamed : R|kotlin/Any| {
+        public constructor(): R|lib/LibNamed| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class LibClock : R|kotlin/Any| {
+        public constructor(): R|lib/LibClock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final fun libClock(data: R|lib/LibData|): R|lib/LibClock| {
+        ^libClock R|lib/LibClock.LibClock|()
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib))) public final class LibModule : R|kotlin/Any| {
+        public constructor(): R|lib/LibModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: lib/libLibModuleModule.kt
+    package lib
+
+    public final fun R|lib/LibModule|.module(): R|org/koin/core/module/Module|
+Module: app
+FILE: App.kt
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|lib/LibModule|))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/AppModule.AppModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval scope: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(lib-1), R|org/koin/core/qualifier/named|<R|lib/LibScope|>())
+        lval data: R|lib/LibData| = R|<local>/scope|.R|org/koin/core/scope/Scope.getOrNull|<R|lib/LibData|>() ?: ^box String(FAIL: LibData not defined in LibScope)
+        when () {
+            !==(R|<local>/data|, R|<local>/scope|.R|org/koin/core/scope/Scope.get|<R|lib/LibData|>()) ->  {
+                ^box String(FAIL: LibData is not scoped)
+            }
+        }
+
+        when () {
+            ==(R|<local>/scope|.R|org/koin/core/scope/Scope.getOrNull|<R|lib/LibClock|>(), Null(null)) ->  {
+                ^box String(FAIL: LibClock not defined in LibScope)
+            }
+        }
+
+        when () {
+            !=(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|lib/LibData|>(), Null(null)) ->  {
+                ^box String(FAIL: LibData visible from the root)
+            }
+        }
+
+        lval named: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(named-1), R|org/koin/core/qualifier/named|(String(lib_named)))
+        when () {
+            ==(R|<local>/named|.R|org/koin/core/scope/Scope.getOrNull|<R|lib/LibNamed|>(), Null(null)) ->  {
+                ^box String(FAIL: LibNamed not defined in its named scope)
+            }
+        }
+
+        ^box String(OK)
+    }
+FILE: /appModuleModule.kt
+    public final fun R|AppModule|.module(): R|org/koin/core/module/Module|

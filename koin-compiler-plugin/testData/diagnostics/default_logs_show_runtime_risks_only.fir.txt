@@ -7,6 +7,15 @@ FILE: stub.kt
         }
         )
     }
+FILE: viewmodel.kt
+    package androidx.lifecycle
+
+    public abstract class ViewModel : R|kotlin/Any| {
+        public constructor(): R|androidx/lifecycle/ViewModel| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
 FILE: test.kt
     package testpkg
 
@@ -49,9 +58,9 @@ FILE: test.kt
             public get(): R|kotlin/String|
 
     }
-    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final class SessionCache : R|kotlin/Any| {
-        public constructor(): R|testpkg/SessionCache| {
-            super<R|kotlin/Any|>()
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final class SessionViewModel : R|androidx/lifecycle/ViewModel| {
+        public constructor(): R|testpkg/SessionViewModel| {
+            super<R|androidx/lifecycle/ViewModel|>()
         }
 
     }

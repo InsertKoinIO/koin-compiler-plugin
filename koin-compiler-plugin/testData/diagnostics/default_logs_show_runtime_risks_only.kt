@@ -4,7 +4,7 @@
 // safety could not follow is a note for userLogs: a module stored `by lazy` (KOIN-W015), a module
 // function choosing a module at runtime (W011), activityViewModel with no creator in view (W010).
 //
-// koin-android isn't on the test classpath: the stub below has the real function's FqName and shape.
+// koin-android and androidx aren't on the test classpath: the stubs below have the real FqNames.
 //
 // EXPECTED: KOIN-W016, W017 shown; W010, W011, W015 at INFO (.locations.txt). No "notes hidden" line.
 
@@ -17,9 +17,15 @@ inline fun <reified T : Any> activityViewModel(
     noinline parameters: (() -> ParametersHolder)? = null,
 ): Lazy<T> = lazy { TODO() }
 
+// FILE: viewmodel.kt
+package androidx.lifecycle
+
+abstract class ViewModel
+
 // FILE: test.kt
 package testpkg
 
+import androidx.lifecycle.ViewModel
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Factory
@@ -44,8 +50,9 @@ class TestModule
 @Factory
 class MyViewModel(@InjectedParam val url: String)
 
+// `@Scope` alone is a scoped definition, but not on a ViewModel: that stays a runtime risk.
 @Scope(SessionScope::class)
-class SessionCache
+class SessionViewModel : ViewModel()
 
 @Scoped
 class OrphanCache

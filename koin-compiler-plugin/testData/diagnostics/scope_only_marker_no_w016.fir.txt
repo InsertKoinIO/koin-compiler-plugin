@@ -1,0 +1,60 @@
+FILE: test.kt
+    package testpkg
+
+    @R|org/koin/core/annotation/Scope|() public final class BareMarker : R|kotlin/Any| {
+        public constructor(): R|testpkg/BareMarker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SelfScope|)) public final class SelfScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/SelfScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class OtherScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/OtherScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(testpkg))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/OtherScope|)) public final fun otherScope(): R|testpkg/OtherScope| {
+            ^otherScope R|testpkg/OtherScope.OtherScope|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Single|() public final class NeedsMarker : R|kotlin/Any| {
+        public constructor(marker: R|testpkg/BareMarker|): R|testpkg/NeedsMarker| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val marker: R|testpkg/BareMarker| = R|<local>/marker|
+            public get(): R|testpkg/BareMarker|
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|testpkg/AppModule|))) public final object MyApp : R|kotlin/Any| {
+        private constructor(): R|testpkg/MyApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/plugin/module/dsl/startKoin|<R|testpkg/MyApp|>(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@startKoin Unit
+        }
+        )
+    }
+FILE: testpkg/testpkgAppModuleModule.kt
+    package testpkg
+
+    public final fun R|testpkg/AppModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/testpkgAppModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_testpkg_AppModule__otherScope(contributed: R|testpkg/OtherScope|): R|kotlin/Unit|

@@ -1,0 +1,64 @@
+Module: lib
+FILE: Inject.kt
+    package legacy.di
+
+    public final annotation class Inject : R|kotlin/Annotation| {
+        public constructor(): R|legacy/di/Inject| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: Lib.kt
+    package lib
+
+    public final class LibScope : R|kotlin/Any| {
+        public constructor(): R|lib/LibScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final class LibData : R|kotlin/Any| {
+        @R|legacy/di/Inject|() public constructor(): R|lib/LibData| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: org/koin/plugin/hints/libLibDataDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_scoped(contributed: R|lib/LibData|): R|kotlin/Unit|
+Module: app
+FILE: App.kt
+    package app
+
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib), String(app))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|app/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) @R|org/koin/core/annotation/Scoped|() public final class NeedsLib : R|kotlin/Any| {
+        public constructor(data: R|lib/LibData|): R|app/NeedsLib| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val data: R|lib/LibData| = R|<local>/data|
+            public get(): R|lib/LibData|
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|app/AppModule|))) public final object MyApp : R|kotlin/Any| {
+        private constructor(): R|app/MyApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/plugin/module/dsl/startKoin|<R|app/MyApp|>(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@startKoin Unit
+        }
+        )
+    }
+FILE: app/appAppModuleModule.kt
+    package app
+
+    public final fun R|app/AppModule|.module(): R|org/koin/core/module/Module|

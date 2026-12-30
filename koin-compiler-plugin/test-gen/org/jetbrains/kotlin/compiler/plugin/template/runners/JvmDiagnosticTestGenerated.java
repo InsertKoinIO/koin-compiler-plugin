@@ -747,6 +747,36 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   }
 
   @Test
+  @TestMetadata("scope_only_marker_no_w016.kt")
+  public void testScope_only_marker_no_w016() {
+    runTest("koin-compiler-plugin/testData/diagnostics/scope_only_marker_no_w016.kt");
+  }
+
+  @Test
+  @TestMetadata("scope_only_missing_dependency_d001.kt")
+  public void testScope_only_missing_dependency_d001() {
+    runTest("koin-compiler-plugin/testData/diagnostics/scope_only_missing_dependency_d001.kt");
+  }
+
+  @Test
+  @TestMetadata("scope_only_not_buildable_w016.kt")
+  public void testScope_only_not_buildable_w016() {
+    runTest("koin-compiler-plugin/testData/diagnostics/scope_only_not_buildable_w016.kt");
+  }
+
+  @Test
+  @TestMetadata("scope_only_provider_no_false_d001.kt")
+  public void testScope_only_provider_no_false_d001() {
+    runTest("koin-compiler-plugin/testData/diagnostics/scope_only_provider_no_false_d001.kt");
+  }
+
+  @Test
+  @TestMetadata("scope_only_viewmodel_not_a_definition_d001.kt")
+  public void testScope_only_viewmodel_not_a_definition_d001() {
+    runTest("koin-compiler-plugin/testData/diagnostics/scope_only_viewmodel_not_a_definition_d001.kt");
+  }
+
+  @Test
   @TestMetadata("scope_without_definition_w016.kt")
   public void testScope_without_definition_w016() {
     runTest("koin-compiler-plugin/testData/diagnostics/scope_without_definition_w016.kt");

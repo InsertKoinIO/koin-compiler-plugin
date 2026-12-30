@@ -1,3 +1,21 @@
+FILE: viewmodel.kt
+    package androidx.lifecycle
+
+    public abstract class ViewModel : R|kotlin/Any| {
+        public constructor(): R|androidx/lifecycle/ViewModel| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: worker.kt
+    package androidx.work
+
+    public abstract class ListenableWorker : R|kotlin/Any| {
+        public constructor(): R|androidx/work/ListenableWorker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
 FILE: test.kt
     package testpkg
 
@@ -13,9 +31,71 @@ FILE: test.kt
         }
 
     }
-    public final class SessionTicker : R|kotlin/Any| {
-        public constructor(): R|testpkg/SessionTicker| {
+    public final class Dep : R|kotlin/Any| {
+        public constructor(): R|testpkg/Dep| {
             super<R|kotlin/Any|>()
+        }
+
+    }
+    public abstract class BaseViewModel : R|androidx/lifecycle/ViewModel| {
+        public constructor(): R|testpkg/BaseViewModel| {
+            super<R|androidx/lifecycle/ViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final class DirectViewModel : R|androidx/lifecycle/ViewModel| {
+        public constructor(): R|testpkg/DirectViewModel| {
+            super<R|androidx/lifecycle/ViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(name = String(session)) public final class InheritedViewModel : R|testpkg/BaseViewModel| {
+        public constructor(): R|testpkg/InheritedViewModel| {
+            super<R|testpkg/BaseViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final class SessionWorker : R|androidx/work/ListenableWorker| {
+        public constructor(): R|testpkg/SessionWorker| {
+            super<R|androidx/work/ListenableWorker|>()
+        }
+
+    }
+    public final class ProvidedViewModel : R|testpkg/BaseViewModel| {
+        public constructor(): R|testpkg/ProvidedViewModel| {
+            super<R|testpkg/BaseViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final fun providedViewModel(): R|testpkg/ProvidedViewModel| {
+        ^providedViewModel R|testpkg/ProvidedViewModel.ProvidedViewModel|()
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final class NoPrimaryConstructor : R|kotlin/Any| {
+        public constructor(dep: R|testpkg/Dep|): R|testpkg/NoPrimaryConstructor| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Outer : R|kotlin/Any| {
+        public constructor(): R|testpkg/Outer| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final inner class Inner : R|kotlin/Any| {
+            public testpkg/Outer.constructor(): R|testpkg/Outer.Inner| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|() public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|() public final fun noScope(): R|testpkg/Dep| {
+            ^noScope R|testpkg/Dep.Dep|()
         }
 
     }
@@ -25,30 +105,8 @@ FILE: test.kt
         }
 
     }
-    @R|org/koin/core/annotation/Scope|(name = String(session)) public final class NamedSessionData : R|kotlin/Any| {
-        public constructor(): R|testpkg/NamedSessionData| {
-            super<R|kotlin/Any|>()
-        }
-
-    }
-    @R|org/koin/core/annotation/Scope|() public final class BareScopeData : R|kotlin/Any| {
-        public constructor(): R|testpkg/BareScopeData| {
-            super<R|kotlin/Any|>()
-        }
-
-    }
-    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final fun sessionTicker(): R|testpkg/SessionTicker| {
-        ^sessionTicker R|testpkg/SessionTicker.SessionTicker|()
-    }
-    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|() public final class AppModule : R|kotlin/Any| {
-        public constructor(): R|testpkg/AppModule| {
-            super<R|kotlin/Any|>()
-        }
-
-        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final fun sessionClock(): R|testpkg/SessionClock| {
-            ^sessionClock R|testpkg/SessionClock.SessionClock|()
-        }
-
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) public final fun sessionClock(): R|testpkg/SessionClock| {
+        ^sessionClock R|testpkg/SessionClock.SessionClock|()
     }
     @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) @R|org/koin/core/annotation/Scoped|() public final class ScopedSessionData : R|kotlin/Any| {
         public constructor(): R|testpkg/ScopedSessionData| {

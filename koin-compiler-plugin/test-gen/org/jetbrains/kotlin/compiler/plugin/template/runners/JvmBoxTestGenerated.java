@@ -241,6 +241,18 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     }
 
     @Test
+    @TestMetadata("cross_module_scope_only_orphan.kt")
+    public void testCross_module_scope_only_orphan() {
+      runTest("koin-compiler-plugin/testData/box/modules/cross_module_scope_only_orphan.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scope_only_scanned_library.kt")
+    public void testCross_module_scope_only_scanned_library() {
+      runTest("koin-compiler-plugin/testData/box/modules/cross_module_scope_only_scanned_library.kt");
+    }
+
+    @Test
     @TestMetadata("module_extension.kt")
     public void testModule_extension() {
       runTest("koin-compiler-plugin/testData/box/modules/module_extension.kt");
@@ -726,6 +738,36 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     @TestMetadata("scope_name.kt")
     public void testScope_name() {
       runTest("koin-compiler-plugin/testData/box/scopes/scope_name.kt");
+    }
+
+    @Test
+    @TestMetadata("scope_only_class_named.kt")
+    public void testScope_only_class_named() {
+      runTest("koin-compiler-plugin/testData/box/scopes/scope_only_class_named.kt");
+    }
+
+    @Test
+    @TestMetadata("scope_only_class_typed.kt")
+    public void testScope_only_class_typed() {
+      runTest("koin-compiler-plugin/testData/box/scopes/scope_only_class_typed.kt");
+    }
+
+    @Test
+    @TestMetadata("scope_only_explicit_annotation_wins.kt")
+    public void testScope_only_explicit_annotation_wins() {
+      runTest("koin-compiler-plugin/testData/box/scopes/scope_only_explicit_annotation_wins.kt");
+    }
+
+    @Test
+    @TestMetadata("scope_only_functions.kt")
+    public void testScope_only_functions() {
+      runTest("koin-compiler-plugin/testData/box/scopes/scope_only_functions.kt");
+    }
+
+    @Test
+    @TestMetadata("scope_only_marker.kt")
+    public void testScope_only_marker() {
+      runTest("koin-compiler-plugin/testData/box/scopes/scope_only_marker.kt");
     }
   }
 

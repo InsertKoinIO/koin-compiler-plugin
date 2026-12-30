@@ -44,6 +44,14 @@ object KoinPluginConstants {
         "androidx.lifecycle.AndroidViewModel",
     )
 
+    /**
+     * Base types `@Scope` alone never makes a scoped definition of, direct or inherited: see
+     * `KoinDiagnostic.ScopeWithoutDefinition`. Read by the IR rule and by the FIR hint producer, which
+     * must agree: a hint for one of them makes a downstream module register the definition.
+     */
+    const val VIEW_MODEL_FQ_NAME: String = "androidx.lifecycle.ViewModel"
+    const val WORKER_FQ_NAME: String = "androidx.work.ListenableWorker"
+
     // ================================================================================
     // Plugin Options - These names must match between compiler and Gradle plugins
     // ================================================================================

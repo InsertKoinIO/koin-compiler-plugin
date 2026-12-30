@@ -1,0 +1,60 @@
+FILE: test.kt
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|() public final class TestModule : R|kotlin/Any| {
+        public constructor(): R|TestModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public abstract interface UserRepository : R|kotlin/Any| {
+    }
+    @R|org/koin/core/annotation/Scope|(name = String(session)) public final class UserRepositoryImpl : R|UserRepository| {
+        public constructor(): R|UserRepositoryImpl| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(name = String(session)) public final class SessionData : R|kotlin/Any| {
+        public constructor(repository: R|UserRepository|): R|SessionData| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val repository: R|UserRepository| = R|<local>/repository|
+            public get(): R|UserRepository|
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/TestModule.TestModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval session1: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(s1), R|org/koin/core/qualifier/named|(String(session)))
+        lval session2: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(s2), R|org/koin/core/qualifier/named|(String(session)))
+        lval data: R|SessionData| = R|<local>/session1|.R|org/koin/core/scope/Scope.get|<R|SessionData|>()
+        when () {
+            !==(R|<local>/data|, R|<local>/session1|.R|org/koin/core/scope/Scope.get|<R|SessionData|>()) ->  {
+                ^box String(FAIL: not one instance per scope)
+            }
+        }
+
+        when () {
+            ===(R|<local>/data|, R|<local>/session2|.R|org/koin/core/scope/Scope.get|<R|SessionData|>()) ->  {
+                ^box String(FAIL: shared across scopes)
+            }
+        }
+
+        when () {
+            !==(R|<local>/data|.R|/SessionData.repository|, R|<local>/session1|.R|org/koin/core/scope/Scope.get|<R|UserRepository|>()) ->  {
+                ^box String(FAIL: interface not bound in the scope)
+            }
+        }
+
+        when () {
+            !=(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|SessionData|>(), Null(null)) ->  {
+                ^box String(FAIL: visible from the root scope)
+            }
+        }
+
+        ^box String(OK)
+    }
+FILE: /testModuleModule.kt
+    public final fun R|TestModule|.module(): R|org/koin/core/module/Module|

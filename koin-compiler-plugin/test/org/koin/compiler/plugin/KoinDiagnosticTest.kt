@@ -440,7 +440,7 @@ class KoinDiagnosticTest {
         val warnings = listOf(
             KoinDiagnostic.UnreachableModule("m", listOf("T")),
             KoinDiagnostic.UnverifiableModuleHints("MyApp", listOf("m")),
-            KoinDiagnostic.ScopeWithoutDefinition("a.T"),
+            KoinDiagnostic.ScopeWithoutDefinition("a.T", KoinDiagnostic.ScopeWithoutDefinition.Cause.VIEW_MODEL),
             KoinDiagnostic.ScopedWithoutScope("a.T"),
             KoinDiagnostic.MissingPropertyValue("k", "D", "M"),
             KoinDiagnostic.UntracedMonitor("a.T", 0),

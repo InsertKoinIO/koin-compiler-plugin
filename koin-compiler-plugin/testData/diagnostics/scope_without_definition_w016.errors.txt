@@ -1,10 +1,14 @@
-[Koin][KOIN-W016] testpkg.AppModule.sessionClock() has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
-  Add @Scoped (or @Factory) next to @Scope to declare it now, or remove @Scope if Koin should not define it.
-[Koin][KOIN-W016] testpkg.BareScopeData has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
-  Add @Scoped (or @Factory) next to @Scope to declare it now, or remove @Scope if Koin should not define it.
-[Koin][KOIN-W016] testpkg.NamedSessionData has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
-  Add @Scoped (or @Factory) next to @Scope to declare it now, or remove @Scope if Koin should not define it.
-[Koin][KOIN-W016] testpkg.SessionCache has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
-  Add @Scoped (or @Factory) next to @Scope to declare it now, or remove @Scope if Koin should not define it.
-[Koin][KOIN-W016] testpkg.sessionTicker() has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
-  Add @Scoped (or @Factory) next to @Scope to declare it now, or remove @Scope if Koin should not define it.
+[Koin][KOIN-W016] testpkg.AppModule.noScope() has @Scope but no definition annotation, and no definition is generated for it: @Scope names no scope.
+  Add @Scope(MyScope::class) or @Scope(name = "...").
+[Koin][KOIN-W016] testpkg.DirectViewModel has @Scope but no definition annotation, and no definition is generated for it: @Scope alone would keep one ViewModel instance for the whole scope.
+  Add @KoinViewModel next to @Scope, or @Scoped to keep one instance per scope.
+[Koin][KOIN-W016] testpkg.InheritedViewModel has @Scope but no definition annotation, and no definition is generated for it: @Scope alone would keep one ViewModel instance for the whole scope.
+  Add @KoinViewModel next to @Scope, or @Scoped to keep one instance per scope.
+[Koin][KOIN-W016] testpkg.NoPrimaryConstructor has @Scope but no definition annotation, and no definition is generated for it: Koin cannot build it (a private, inner or local declaration, no primary constructor, a suspend or extension function, or a return type that is not a class).
+  Fix the declaration, or remove @Scope if Koin should not define it.
+[Koin][KOIN-W016] testpkg.Outer.Inner has @Scope but no definition annotation, and no definition is generated for it: Koin cannot build it (a private, inner or local declaration, no primary constructor, a suspend or extension function, or a return type that is not a class).
+  Fix the declaration, or remove @Scope if Koin should not define it.
+[Koin][KOIN-W016] testpkg.SessionWorker has @Scope but no definition annotation, and no definition is generated for it: a Worker is created by WorkManager, not resolved from a scope.
+  Use @KoinWorker and remove @Scope.
+[Koin][KOIN-W016] testpkg.providedViewModel() has @Scope but no definition annotation, and no definition is generated for it: @Scope alone would keep one ViewModel instance for the whole scope.
+  Add @KoinViewModel next to @Scope, or @Scoped to keep one instance per scope.

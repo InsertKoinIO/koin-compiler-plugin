@@ -51,6 +51,25 @@ class UserSessionViewModel(val data: UserSessionData) : ViewModel()
 class DetailedUserSessionViewModel(val data: UserSessionData, val cache: UserSessionCache) : ViewModel()
 
 // ============================================================================
+// Test: @Scope alone, no @Scoped -> buildScoped on ScopeDSL
+// ============================================================================
+
+@Scope(UserSession::class)
+class UserSessionPrefs(val data: UserSessionData)
+
+@Scope(name = "scope_only_named")
+class NamedScopeOnlyData
+
+class UserSessionTicker(val data: UserSessionData)
+
+@Scope(UserSession::class)
+fun provideUserSessionTicker(data: UserSessionData): UserSessionTicker = UserSessionTicker(data)
+
+// @Scope alone on a ViewModel defines nothing (KOIN-W016): its scope would keep it after onCleared
+@Scope(UserSession::class)
+class ScopeOnlyUserSessionViewModel(val data: UserSessionData) : ViewModel()
+
+// ============================================================================
 // Test: Multiple scope types with different definitions
 // ============================================================================
 
@@ -99,6 +118,7 @@ class FeatureConsumer(
 class ScopedApiClient
 class ScopedLogger
 class ScopedAnalytics
+class ScopedAudit
 
 // ============================================================================
 // Module with function-based scoped definitions
@@ -128,6 +148,10 @@ class ScopeFunctionsModule {
     @Scope(AdminSession::class)
     @Scoped
     fun adminApiClient(): ScopedApiClient = ScopedApiClient()
+
+    // @Scope alone on a function -> buildScoped on ScopeDSL
+    @Scope(AdminSession::class)
+    fun adminAudit(): ScopedAudit = ScopedAudit()
 }
 
 // ============================================================================

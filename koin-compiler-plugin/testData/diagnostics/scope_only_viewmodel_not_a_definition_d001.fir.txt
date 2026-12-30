@@ -1,0 +1,113 @@
+FILE: viewmodel.kt
+    package androidx.lifecycle
+
+    public abstract class ViewModel : R|kotlin/Any| {
+        public constructor(): R|androidx/lifecycle/ViewModel| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: worker.kt
+    package androidx.work
+
+    public abstract class ListenableWorker : R|kotlin/Any| {
+        public constructor(): R|androidx/work/ListenableWorker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: test.kt
+    package testpkg
+
+    public final class ScreenScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/ScreenScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public abstract class BaseViewModel : R|androidx/lifecycle/ViewModel| {
+        public constructor(): R|testpkg/BaseViewModel| {
+            super<R|androidx/lifecycle/ViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/ScreenScope|)) public final class HomeViewModel : R|testpkg/BaseViewModel| {
+        public constructor(): R|testpkg/HomeViewModel| {
+            super<R|testpkg/BaseViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/ScreenScope|)) public final class SyncWorker : R|androidx/work/ListenableWorker| {
+        public constructor(): R|testpkg/SyncWorker| {
+            super<R|androidx/work/ListenableWorker|>()
+        }
+
+    }
+    public final class DetailViewModel : R|testpkg/BaseViewModel| {
+        public constructor(): R|testpkg/DetailViewModel| {
+            super<R|testpkg/BaseViewModel|>()
+        }
+
+    }
+    public final class ListViewModel : R|testpkg/BaseViewModel| {
+        public constructor(): R|testpkg/ListViewModel| {
+            super<R|testpkg/BaseViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/ScreenScope|)) public final fun detailViewModel(): R|testpkg/DetailViewModel| {
+        ^detailViewModel R|testpkg/DetailViewModel.DetailViewModel|()
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(testpkg))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/ScreenScope|)) public final fun listViewModel(): R|testpkg/ListViewModel| {
+            ^listViewModel R|testpkg/ListViewModel.ListViewModel|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/ScreenScope|)) @R|org/koin/core/annotation/Scoped|() public final class ExplicitViewModel : R|testpkg/BaseViewModel| {
+        public constructor(): R|testpkg/ExplicitViewModel| {
+            super<R|testpkg/BaseViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/ScreenScope|)) @R|org/koin/core/annotation/Scoped|() public final class Screen : R|kotlin/Any| {
+        public constructor(home: R|testpkg/HomeViewModel|, worker: R|testpkg/SyncWorker|, detail: R|testpkg/DetailViewModel|, list: R|testpkg/ListViewModel|, explicit: R|testpkg/ExplicitViewModel|): R|testpkg/Screen| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val home: R|testpkg/HomeViewModel| = R|<local>/home|
+            public get(): R|testpkg/HomeViewModel|
+
+        public final val worker: R|testpkg/SyncWorker| = R|<local>/worker|
+            public get(): R|testpkg/SyncWorker|
+
+        public final val detail: R|testpkg/DetailViewModel| = R|<local>/detail|
+            public get(): R|testpkg/DetailViewModel|
+
+        public final val list: R|testpkg/ListViewModel| = R|<local>/list|
+            public get(): R|testpkg/ListViewModel|
+
+        public final val explicit: R|testpkg/ExplicitViewModel| = R|<local>/explicit|
+            public get(): R|testpkg/ExplicitViewModel|
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|testpkg/AppModule|))) public final object MyApp : R|kotlin/Any| {
+        private constructor(): R|testpkg/MyApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/plugin/module/dsl/startKoin|<R|testpkg/MyApp|>(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@startKoin Unit
+        }
+        )
+    }
+FILE: testpkg/testpkgAppModuleModule.kt
+    package testpkg
+
+    public final fun R|testpkg/AppModule|.module(): R|org/koin/core/module/Module|

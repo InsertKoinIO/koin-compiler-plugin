@@ -1,0 +1,78 @@
+FILE: test.kt
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|() public final class TestModule : R|kotlin/Any| {
+        public constructor(): R|TestModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class MyScope : R|kotlin/Any| {
+        public constructor(): R|MyScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public abstract interface Greeter : R|kotlin/Any| {
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|MyScope|)) public final class ScopedService : R|kotlin/Any| {
+        public constructor(): R|ScopedService| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|MyScope|)) public final class ScopedGreeter : R|Greeter| {
+        public constructor(): R|ScopedGreeter| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|MyScope|)) public final class ScopedConsumer : R|kotlin/Any| {
+        public constructor(service: R|ScopedService|): R|ScopedConsumer| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val service: R|ScopedService| = R|<local>/service|
+            public get(): R|ScopedService|
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/TestModule.TestModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval scope1: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(scope1), R|org/koin/core/qualifier/named|<R|MyScope|>())
+        lval scope2: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(scope2), R|org/koin/core/qualifier/named|<R|MyScope|>())
+        lval service: R|ScopedService| = R|<local>/scope1|.R|org/koin/core/scope/Scope.get|<R|ScopedService|>()
+        when () {
+            !==(R|<local>/service|, R|<local>/scope1|.R|org/koin/core/scope/Scope.get|<R|ScopedService|>()) ->  {
+                ^box String(FAIL: not one instance per scope)
+            }
+        }
+
+        when () {
+            ===(R|<local>/service|, R|<local>/scope2|.R|org/koin/core/scope/Scope.get|<R|ScopedService|>()) ->  {
+                ^box String(FAIL: shared across scopes)
+            }
+        }
+
+        when () {
+            !==(R|<local>/scope1|.R|org/koin/core/scope/Scope.get|<R|Greeter|>(), R|<local>/scope1|.R|org/koin/core/scope/Scope.get|<R|ScopedGreeter|>()) ->  {
+                ^box String(FAIL: interface not bound)
+            }
+        }
+
+        when () {
+            !==(R|<local>/scope1|.R|org/koin/core/scope/Scope.get|<R|ScopedConsumer|>().R|/ScopedConsumer.service|, R|<local>/service|) ->  {
+                ^box String(FAIL: dependency not from the scope)
+            }
+        }
+
+        when () {
+            !=(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|ScopedService|>(), Null(null)) ->  {
+                ^box String(FAIL: visible from the root scope)
+            }
+        }
+
+        ^box String(OK)
+    }
+FILE: /testModuleModule.kt
+    public final fun R|TestModule|.module(): R|org/koin/core/module/Module|

@@ -1,0 +1,104 @@
+FILE: test.kt
+    package testpkg
+
+    public final class MyScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/MyScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Clock : R|kotlin/Any| {
+        public constructor(): R|testpkg/Clock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Ticker : R|kotlin/Any| {
+        public constructor(clock: R|testpkg/Clock|): R|testpkg/Ticker| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val clock: R|testpkg/Clock| = R|<local>/clock|
+            public get(): R|testpkg/Clock|
+
+    }
+    public final class NamedThing : R|kotlin/Any| {
+        public constructor(): R|testpkg/NamedThing| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(testpkg))) public final class TestModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/TestModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun clock(): R|testpkg/Clock| {
+            ^clock R|testpkg/Clock.Clock|()
+        }
+
+        @R|org/koin/core/annotation/Scope|(name = String(named)) public final fun namedThing(): R|testpkg/NamedThing| {
+            ^namedThing R|testpkg/NamedThing.NamedThing|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun ticker(clock: R|testpkg/Clock|): R|testpkg/Ticker| {
+        ^ticker R|testpkg/Ticker.Ticker|(R|<local>/clock|)
+    }
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|testpkg/TestModule.TestModule|().R|testpkg/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval scope1: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(scope1), R|org/koin/core/qualifier/named|<R|testpkg/MyScope|>())
+        lval scope2: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(scope2), R|org/koin/core/qualifier/named|<R|testpkg/MyScope|>())
+        lval namedScope: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(n), R|org/koin/core/qualifier/named|(String(named)))
+        lval clock: R|testpkg/Clock| = R|<local>/scope1|.R|org/koin/core/scope/Scope.get|<R|testpkg/Clock|>()
+        when () {
+            !==(R|<local>/clock|, R|<local>/scope1|.R|org/koin/core/scope/Scope.get|<R|testpkg/Clock|>()) ->  {
+                ^box String(FAIL: module function not scoped)
+            }
+        }
+
+        when () {
+            ===(R|<local>/clock|, R|<local>/scope2|.R|org/koin/core/scope/Scope.get|<R|testpkg/Clock|>()) ->  {
+                ^box String(FAIL: module function shared across scopes)
+            }
+        }
+
+        lval ticker: R|testpkg/Ticker| = R|<local>/scope1|.R|org/koin/core/scope/Scope.get|<R|testpkg/Ticker|>()
+        when () {
+            !==(R|<local>/ticker|, R|<local>/scope1|.R|org/koin/core/scope/Scope.get|<R|testpkg/Ticker|>()) ->  {
+                ^box String(FAIL: top-level function not scoped)
+            }
+        }
+
+        when () {
+            !==(R|<local>/ticker|.R|testpkg/Ticker.clock|, R|<local>/clock|) ->  {
+                ^box String(FAIL: parameter not resolved from the scope)
+            }
+        }
+
+        when () {
+            !==(R|<local>/namedScope|.R|org/koin/core/scope/Scope.get|<R|testpkg/NamedThing|>(), R|<local>/namedScope|.R|org/koin/core/scope/Scope.get|<R|testpkg/NamedThing|>()) ->  {
+                ^box String(FAIL: named scope function not scoped)
+            }
+        }
+
+        when () {
+            !=(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|testpkg/Clock|>(), Null(null)) ->  {
+                ^box String(FAIL: visible from the root scope)
+            }
+        }
+
+        ^box String(OK)
+    }
+FILE: testpkg/testpkgTestModuleModule.kt
+    package testpkg
+
+    public final fun R|testpkg/TestModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/testpkgTestModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_testpkg_TestModule__clock(contributed: R|testpkg/Clock|): R|kotlin/Unit|
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_testpkg_TestModule__namedThing(contributed: R|testpkg/NamedThing|): R|kotlin/Unit|

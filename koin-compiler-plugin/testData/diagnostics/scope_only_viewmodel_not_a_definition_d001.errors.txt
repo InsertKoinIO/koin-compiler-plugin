@@ -1,0 +1,20 @@
+[Koin][KOIN-D001] Missing dependency: testpkg.DetailViewModel
+  required by: testpkg.Screen (parameter 'detail')
+  in module: testpkg
+[Koin][KOIN-D001] Missing dependency: testpkg.HomeViewModel
+  required by: testpkg.Screen (parameter 'home')
+  in module: testpkg
+[Koin][KOIN-D001] Missing dependency: testpkg.ListViewModel
+  required by: testpkg.Screen (parameter 'list')
+  in module: testpkg
+[Koin][KOIN-D001] Missing dependency: testpkg.SyncWorker
+  required by: testpkg.Screen (parameter 'worker')
+  in module: testpkg
+[Koin][KOIN-W016] testpkg.AppModule.listViewModel() has @Scope but no definition annotation, and no definition is generated for it: @Scope alone would keep one ViewModel instance for the whole scope.
+  Add @KoinViewModel next to @Scope, or @Scoped to keep one instance per scope.
+[Koin][KOIN-W016] testpkg.HomeViewModel has @Scope but no definition annotation, and no definition is generated for it: @Scope alone would keep one ViewModel instance for the whole scope.
+  Add @KoinViewModel next to @Scope, or @Scoped to keep one instance per scope.
+[Koin][KOIN-W016] testpkg.SyncWorker has @Scope but no definition annotation, and no definition is generated for it: a Worker is created by WorkManager, not resolved from a scope.
+  Use @KoinWorker and remove @Scope.
+[Koin][KOIN-W016] testpkg.detailViewModel() has @Scope but no definition annotation, and no definition is generated for it: @Scope alone would keep one ViewModel instance for the whole scope.
+  Add @KoinViewModel next to @Scope, or @Scoped to keep one instance per scope.
