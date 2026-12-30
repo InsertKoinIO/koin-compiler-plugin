@@ -115,6 +115,8 @@ koin-compiler-plugin/
 6. `CallSiteValidator.validateDslDefinitionGraph` — only when DSL defs exist and no typed entry point assembled a graph
 7. `flushTrailingLines`: the held notes (STRONG_WARNING when an error fired), "N compile-safety notes hidden" when only warnings fired and one is a W001, then the `aiAssist` hint
 
+Phase 2 also walks the module bodies Phase 1 generated, and those come in two shapes: `fun T.module()`, and on JVM the member `__koinOwnModule` when T has `includes` (`flattenModules`). Safety collection must skip both (`isPluginGeneratedModuleFunction`), or a generated `.bind(...)` lands on the last DSL definition (GH #160). A new generated shape goes there too.
+
 Cross-module data travels only through hint functions (see [docs/PLUGIN_HINTS.md](docs/PLUGIN_HINTS.md)) — custom `@Qualifier` meta-annotations are not preserved in Kotlin metadata, so anything a downstream module must see needs a hint.
 
 ### Gradle Plugin (`koin-compiler-gradle-plugin/src/`)
