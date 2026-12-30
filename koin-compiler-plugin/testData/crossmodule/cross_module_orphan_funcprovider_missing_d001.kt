@@ -12,7 +12,10 @@
 //   prov   : top-level @Single fun provideThing(dep: Dep): Thing — ORPHAN (no @Module/@ComponentScan
 //            in prov). Emits a definition_function_single hint keyed to package "prov".
 //   app    : @Module @ComponentScan("prov") + @KoinApplication + startKoin<MyApp>. Scans prov →
-//            discovers provideThing as an ExternalFunctionDef. Dep is absent from the assembled graph.
+//            registers provideThing (1.2.4; before, only counted it). Dep is absent from the assembled graph.
+//
+// Since 1.2.4 app reads provideThing's requirements off the function itself, not its funcreqs
+// carrier: this pins the D001, which now names the function.
 //
 // EXPECTED (1b): app-root KOIN-D001 Missing dependency: Dep, required by provideThing.
 // RED (before 1b): no orphan funcreqs → provideThing reaches the root with empty requirements → no

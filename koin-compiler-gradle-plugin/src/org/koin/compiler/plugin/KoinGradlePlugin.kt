@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerPluginSupportPlugin
 import org.jetbrains.kotlin.gradle.plugin.SubpluginArtifact
 import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
 import java.io.File
+import java.util.concurrent.atomic.AtomicReference
 
 @Suppress("unused") // Used via reflection.
 class KoinGradlePlugin : KotlinCompilerPluginSupportPlugin {
@@ -27,7 +28,13 @@ class KoinGradlePlugin : KotlinCompilerPluginSupportPlugin {
         const val OPTION_MODULE_ID = "moduleId"
         const val OPTION_LOG_SEVERITY = "logSeverity"
         const val OPTION_VERSION_CHECK_SEVERITY = "versionCheckSeverity"
+        const val OPTION_KOTZILLA_MONITOR = "kotzillaMonitor"
+        const val OPTION_FLATTEN_MODULES = "flattenModules"
+        private val KOTZILLA_PLUGIN_IDS = listOf("io.kotzilla.kotzilla-plugin", "kotzilla-plugin")
     }
+
+    // One plugin instance per project. Set when the Kotzilla plugin is applied, in any order.
+    private val kotzillaExtension = AtomicReference<Any?>(null)
 
     private fun configureStrictSafety(
         kotlinCompilation: KotlinCompilation<*>,
@@ -83,6 +90,9 @@ class KoinGradlePlugin : KotlinCompilerPluginSupportPlugin {
 
     override fun apply(target: Project) {
         target.extensions.create("koinCompiler", KoinGradleExtension::class.java)
+        KOTZILLA_PLUGIN_IDS.forEach { id ->
+            target.pluginManager.withPlugin(id) { kotzillaExtension.set(target.extensions.findByName("kotzilla")) }
+        }
     }
 
     override fun isApplicable(kotlinCompilation: KotlinCompilation<*>): Boolean = true
@@ -108,21 +118,48 @@ class KoinGradlePlugin : KotlinCompilerPluginSupportPlugin {
         // moduleId so synthetic hint files in org.koin.plugin.hints get module-disambiguated
         // and don't collide at dex merge. See KoinPluginConstants.OPTION_MODULE_ID.
         val moduleId = project.path
+        val kotzilla = kotzillaExtension
 
-        return project.provider {
-            listOf(
-                SubpluginOption(OPTION_USER_LOGS, extension.userLogs.get().toString()),
-                SubpluginOption(OPTION_DEBUG_LOGS, extension.debugLogs.get().toString()),
-                SubpluginOption(OPTION_UNSAFE_DSL_CHECKS, extension.unsafeDslChecks.get().toString()),
-                SubpluginOption(OPTION_SKIP_DEFAULT_VALUES, extension.skipDefaultValues.get().toString()),
-                SubpluginOption(OPTION_COMPILE_SAFETY, extension.compileSafety.get().toString()),
-                SubpluginOption(OPTION_AI_ASSIST, extension.aiAssist.get().toString()),
-                SubpluginOption(OPTION_MODULE_ID, moduleId),
-                SubpluginOption(OPTION_LOG_SEVERITY, extension.logSeverity.get()),
-                SubpluginOption(OPTION_VERSION_CHECK_SEVERITY, extension.versionCheckSeverity.get())
-            )
-        }
+        return project.provider { compilerOptions(extension, moduleId, kotzillaTracesMonitor(kotzilla.get())) }
     }
+}
+
+internal fun compilerOptions(
+    extension: KoinGradleExtension,
+    moduleId: String,
+    kotzillaMonitor: Boolean,
+): List<SubpluginOption> = with(KoinGradlePlugin) {
+    listOf(
+        SubpluginOption(OPTION_USER_LOGS, extension.userLogs.get().toString()),
+        SubpluginOption(OPTION_DEBUG_LOGS, extension.debugLogs.get().toString()),
+        SubpluginOption(OPTION_UNSAFE_DSL_CHECKS, extension.unsafeDslChecks.get().toString()),
+        SubpluginOption(OPTION_SKIP_DEFAULT_VALUES, extension.skipDefaultValues.get().toString()),
+        SubpluginOption(OPTION_COMPILE_SAFETY, extension.compileSafety.get().toString()),
+        SubpluginOption(OPTION_AI_ASSIST, extension.aiAssist.get().toString()),
+        SubpluginOption(OPTION_MODULE_ID, moduleId),
+        SubpluginOption(OPTION_LOG_SEVERITY, extension.logSeverity.get()),
+        SubpluginOption(OPTION_VERSION_CHECK_SEVERITY, extension.versionCheckSeverity.get()),
+        SubpluginOption(OPTION_KOTZILLA_MONITOR, kotzillaMonitor.toString()),
+        SubpluginOption(OPTION_FLATTEN_MODULES, extension.flattenModules.get().toString()),
+    )
+}
+
+internal fun kotzillaTracesMonitor(project: Project): Boolean =
+    kotzillaTracesMonitor(project.extensions.findByName("kotzilla"))
+
+/**
+ * Kotzilla's Gradle plugin traces `@Monitor` itself from 3.1, the first release whose `kotzilla`
+ * extension has `monitorInstrumentation`, when it and `enabled` are true. Read by reflection:
+ * Kotzilla is not a dependency. Call once the build scripts are evaluated.
+ */
+internal fun kotzillaTracesMonitor(kotzillaExtension: Any?): Boolean =
+    kotzillaExtension != null &&
+        kotzillaExtension.booleanSetting("getMonitorInstrumentation") == true &&
+        kotzillaExtension.booleanSetting("getEnabled") == true
+
+private fun Any.booleanSetting(getter: String): Boolean? {
+    val value = javaClass.methods.firstOrNull { it.name == getter && it.parameterCount == 0 }?.invoke(this)
+    return (if (value is Provider<*>) value.orNull else value) as? Boolean
 }
 
 /**

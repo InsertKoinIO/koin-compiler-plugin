@@ -19,7 +19,7 @@ yarn.lock
 # Claude Code worktrees / scratch
 .claude/
 
-# Internal planning/triage lives in the private koin-issues-triage repo
+# Planning and triage notes stay out of this repo
 TRIAGE_*.md
 ROADMAP_*.md
 ISSUES_*.md

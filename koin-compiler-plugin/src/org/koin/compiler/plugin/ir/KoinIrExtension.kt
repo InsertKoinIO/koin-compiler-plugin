@@ -11,6 +11,10 @@ import org.koin.compiler.plugin.KoinPluginLogger
 import org.koin.compiler.plugin.PropertyValueRegistry
 import org.koin.compiler.plugin.ProvidedTypeRegistry
 
+data class ModuleCodegenOptions(
+    val flattenModules: Boolean = false,
+)
+
 class KoinIrExtension(
     private val lookupTracker: LookupTracker?,
     private val expectActualTracker: ExpectActualTracker,
@@ -23,6 +27,9 @@ class KoinIrExtension(
     // compileSafety / skipDefaultValues fell through to the shared global on pool workers
     // (parallel-daemon flakiness).
     private val flagsHandle: Any,
+    // The Kotzilla Gradle plugin 3.1+ traces @Monitor in this module: no KOIN-M002.
+    private val kotzillaTracesMonitor: Boolean = false,
+    private val moduleOptions: ModuleCodegenOptions = ModuleCodegenOptions(),
 ) : IrGenerationExtension {
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
         // Re-anchor the per-thread collector AND config flags on this compilation's captured
@@ -71,7 +78,14 @@ class KoinIrExtension(
         // Phase 1: Process @Module/@ComponentScan/@Singleton/@Factory annotations
         // Generates: fun MyModule.module() = module { single<A>(); factory<B>() }
         KoinPluginLogger.debug { "Phase 1: Processing annotations" }
-        val annotationProcessor = KoinAnnotationProcessor(pluginContext, qualifierExtractor, lookupTracker, expectActualTracker)
+        val annotationProcessor = KoinAnnotationProcessor(
+            pluginContext,
+            qualifierExtractor,
+            HintClassResolver(pluginContext, moduleFragment),
+            lookupTracker,
+            expectActualTracker,
+            moduleOptions,
+        )
         annotationProcessor.collectAnnotations(moduleFragment)
         annotationProcessor.generateModuleExtensions(moduleFragment)
 
@@ -270,29 +284,22 @@ class KoinIrExtension(
 
         // Disclosure: no Koin entry point anywhere in this compilation means compile-safety
         // validation never ran on it — generation only (see CompileSafetyValidator's class doc).
-        // Silent is worse than broken, so this is disclosed even though it's not a diagnostic:
-        // `warn()` is unconditional (not gated behind userLogs) and respects the informational
-        // severity setting (default WARNING, downgradable to INFO under allWarningsAsErrors) —
-        // NOT a plain WARNING-severity KoinDiagnostic, which would fire on every library module
-        // and recreate #73. Gated on having something to disclose about (this module actually
-        // carries Koin definitions), so a module with no Koin usage at all stays silent.
+        // Every library module gets it and the entry module validates its definitions, so it shows
+        // under userLogs only, INFO otherwise. Gated on this module carrying Koin definitions.
         if (safetyValidator != null && !startKoinTransformer.hasKoinEntryPoint) {
             val hasAnyDefinitions = dslDefinitions.isNotEmpty() || annotationProcessor.getAllKnownDefinitions().isNotEmpty()
             if (hasAnyDefinitions) {
-                KoinPluginLogger.warn("compile-safety validation skipped — no Koin entry point in this compilation.")
+                KoinPluginLogger.disclose(
+                    "compile-safety validation skipped — no Koin entry point in this compilation.",
+                )
             }
         }
 
-        // Phase 4: Transform @Monitor annotated functions
-        // Wraps function bodies with Kotzilla trace calls for performance monitoring
-        KoinPluginLogger.debug { "Phase 4: Processing @Monitor annotations" }
-        val monitorTransformer = KoinMonitorTransformer(pluginContext)
-        moduleFragment.transform(monitorTransformer, null)
-        monitorTransformer.logSummary()
+        if (!kotzillaTracesMonitor) reportUntracedMonitor(moduleFragment)
 
-        // Final: emit one AI-assist CTA at the tail of the log if any Koin diagnostic fired.
+        // Final: the held notes, the hidden-notes line and the AI-assist CTA, at the tail of the log.
         // Pass our captured collector to dodge the parallel-daemon singleton race.
-        KoinPluginLogger.flushAiAssistCta(messageCollector)
+        KoinPluginLogger.flushTrailingLines(messageCollector)
 
         KoinPluginLogger.debug { "IR Phase completed" }
     }

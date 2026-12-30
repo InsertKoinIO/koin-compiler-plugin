@@ -125,7 +125,7 @@ For A3 validation, the application name is used:
   in module: MyApp (startKoin)
 ```
 
-When a module's definitions can't be seen from the entry point's compilation, the full-graph check can't prove anything, so it is skipped. It is never skipped silently: `KOIN-W008` names the module.
+When a module's definitions can't be seen from the entry point's compilation, the full-graph check can't prove anything, so it is skipped. The skip is reported: `KOIN-W008` names the module. Every build shows it, `userLogs` or not: nothing in that graph was checked, and the fix is on your side (see [warnings a default build shows](#warnings-a-default-build-shows-124)).
 
 ```
 [Koin][KOIN-W008] Graph not verified at compile time for MyApp (startKoin): the definitions of
@@ -146,7 +146,7 @@ Every call site is judged against this compilation's graph, except two cases:
 
 Everything else is judged as before, including `get()` in a definition lambda, `koinApplication { }.koin`, a `val` initialized with `startKoin { }.koin`, `getKoin()` and `with(koin) { }`.
 
-A call site that isn't judged here and whose type nothing in this compilation defines is not an error. It is never dropped silently: one `KOIN-W009` per compilation counts them.
+A call site that isn't judged here and whose type nothing in this compilation defines is not an error. It is reported: one `KOIN-W009` per compilation counts them, as a compile-safety note shown with `userLogs`.
 
 ```
 [Koin][KOIN-W009] 3 call site(s) not validated at compile time (first: get<Clock>()): their type is
@@ -161,7 +161,7 @@ Known limit: a judged call site is checked against every graph the compilation b
 `activityViewModel<T>()` returns the instance the activity created. When `T` has `@InjectedParam` and the call passes no `parametersOf(...)`:
 
 - a call site in the same module creates `T` with `parametersOf(...)` → nothing reported;
-- none does → `KOIN-W010`. The creator may be in another module; if nothing creates `T` first, this call creates it without parameters and fails at runtime.
+- none does → `KOIN-W010` (shown with `userLogs`). The creator may be in another module; if nothing creates `T` first, this call creates it without parameters and fails at runtime.
 
 ### Module functions that choose a module at runtime
 
@@ -172,7 +172,7 @@ fun dispatchModule(local: Boolean) = if (local) loggedModule else topicModule
 startKoin { modules(dispatchModule(isLocal)) }
 ```
 
-Compile safety sees the whole tree, not the runtime choice, so every branch counts as loaded. A definition no branch provides is still `KOIN-D001`/`KOIN-D002`. The choice itself is disclosed once per function an entry point loads:
+Compile safety sees the whole tree, not the runtime choice, so every branch counts as loaded. A definition no branch provides is still `KOIN-D001`/`KOIN-D002`. The choice itself is disclosed once per function an entry point loads (shown with `userLogs`):
 
 ```
 [Koin][KOIN-W011] dispatchModule() loads one of loggedModule / topicModule at runtime (if/when).
@@ -182,11 +182,42 @@ guaranteed at runtime.
 
 Known limit: a binding only some branches provide passes. Branches that throw or return `null` (including the compiler's `else` of an exhaustive `when`) don't count. A function that returns a caller-supplied module (`overrides ?: module { }`), or has a branch the compiler can't read (a member call on an object, for example), makes the loaded set unknown: `KOIN-W003`, as for `modules(if (c) a else b)` written inline.
 
+## Warnings a default build shows (1.2.4)
+
+A default build shows the errors, the warnings that flag a runtime risk in your code, and a graph left unchecked:
+
+| Code | Runtime risk |
+|---|---|
+| `KOIN-W001` | A module nothing loads: its definitions are missing at runtime |
+| `KOIN-W008` | The graph of an entry point is not verified at all: rebuild the named module with this plugin version, or depend on it directly |
+| `KOIN-W016` | `@Scope` alone generates no definition (Koin KSP made it `scoped`) |
+| `KOIN-W017` | `@Scoped` with no scope generates no definition |
+| `KOIN-P001` | `@Property` with no `@PropertyValue` default fails unless `properties()` sets it |
+| `KOIN-M002` | `@Monitor` code is no longer traced: apply the Kotzilla Gradle plugin 3.1+, `monitorInstrumentation` on, to keep tracing it |
+
+The other warnings are compile-safety notes: they say what compile safety could not follow or
+verify, not what is wrong in your code. They show only with `koinCompiler { userLogs = true }`:
+`KOIN-W003`, `W006`, `W009`, `W010`, `W011`, `W012`, `W013`, `W014`, `W015`, and "compile-safety
+validation skipped" on a module with no entry point. Without `userLogs` they are reported at INFO, which Gradle shows with `--info`.
+With it they follow `logSeverity`.
+
+When a build fails on a Koin error, the notes are shown anyway, with or without `userLogs`: a
+`KOIN-W012` is often what explains a `KOIN-D001` on correct code. A failing build drops ordinary
+warnings, so they come out as strong warnings.
+
+When the build shows a `KOIN-W001` and notes were hidden, one line says so (a module loaded through an `includes()` or a `modules()` list compile safety could not read also looks unloaded):
+
+```
+w: [Koin] 2 compile-safety notes hidden: they may explain the KOIN-W001 above. Show them with koinCompiler { userLogs = true }.
+```
+
+Under `logSeverity = "info"`, the line also names Gradle's `--info`, since the notes then come out at INFO.
+
 ## DSL shapes compile safety understands
 
 Compile safety recovers the module graph from your DSL code. Annotations are declarations, so the
 plugin reads them completely. The DSL is executable Kotlin, so the plugin follows a fixed set of
-shapes and says so, on the line, whenever it meets one it cannot follow. Every such warning names
+shapes and says so, on the line, whenever it meets one it cannot follow (shown with `userLogs`). Every such warning names
 the shape it can follow instead, so you can choose: rewrite and get verification, or keep the shape
 and knowingly lose it.
 
@@ -211,7 +242,7 @@ and knowingly lose it.
 | A private helper called on an explicit receiver, from outside a module body, or passed as a function reference | `KOIN-W014` | Call it with no receiver inside the `module { }` that should own its definitions |
 | A `module { }` stored anywhere else: `by lazy`, a lambda, a builder returning a list | `KOIN-W015` | Store it in a top-level `val`, or in a function returning `Module` (parameters are fine), and load that; when it only includes others, pass them directly |
 
-Every warning carries `file:line:column`. One warning per block: a wrapper `module { }` that is both untracked and holds an `includes()` gets `KOIN-W015` only. In a compilation that starts no Koin, `KOIN-W012` and `KOIN-W015` are reported at INFO severity (Gradle shows them with `--info`), never failing `allWarningsAsErrors`: the consequence they describe lands in the module that starts Koin.
+Every warning carries `file:line:column`. One warning per block: a wrapper `module { }` that is both untracked and holds an `includes()` gets `KOIN-W015` only. In a compilation that starts no Koin, `KOIN-W012` and `KOIN-W015` stay at INFO severity (Gradle shows them with `--info`) even with `userLogs`, never failing `allWarningsAsErrors`: the consequence they describe lands in the module that starts Koin.
 
 What is lost in each case is stated in the message: a dropped edge makes the included modules look
 unloaded (`KOIN-W001`) and the types they provide look missing (`KOIN-D001`); a definition with no module counts
@@ -270,6 +301,7 @@ loading** — see [Runtime Module Loading (`loadKoinModules`)](#runtime-module-l
 Parameters of type `org.koin.core.scope.Scope` are injected with the scope receiver itself (not resolved via `scope.get<Scope>()`). Validation is automatically skipped.
 
 ```kotlin
+@Scope(SessionScope::class)
 @Scoped
 class ScopedService(val scope: Scope) {
     fun dynamicLookup() = scope.get<SomeDep>()  // Not validated at compile time
@@ -491,7 +523,8 @@ koinCompiler {
 Safety checks are gated by `KoinPluginLogger.compileSafetyEnabled`, controlled by the `compileSafety` Gradle option.
 
 `aiAssist` appends a single line (once per Kotlin compilation, not per error — a multi-module or
-multi-target build can show it more than once) when any `KOIN-…` diagnostic fires,
+multi-target build can show it more than once) when a `KOIN-…` error or warning is shown (a
+compile-safety note hidden without `userLogs` does not count),
 pointing to the [Kotzilla MCP Server](https://doc.kotzilla.io/docs/fixIssues/koinMcp), which
 classifies Koin errors and walks an AI coding assistant through the fix. Set it to `false` to
 suppress the line; it never changes which diagnostics fire.
@@ -608,9 +641,6 @@ IR Phase 3.5: validatePendingCallSites()
 
 IR Phase 3.6: validateCallSiteHintsFromDependencies()
   └── Discover and validate call-site hints from dependency modules
-
-IR Phase 4: KoinMonitorTransformer
-  └── Process @Monitor annotations
 ```
 
 ## Key Components
@@ -738,7 +768,7 @@ sealed class Definition {
 ```
 
 - **DslDef** — collected during Phase 2 (`KoinDSLTransformer`) when DSL calls like `single<T>()` or `factory<T>()` are transformed. Participates in A3 (Phase 3/3.1) and A4 (Phase 3.5) validation as both provider and consumer.
-- **ExternalFunctionDef** — provider-only definition discovered from cross-module function hints. Represents a tagged top-level function (`@Singleton fun provide...()`) from another Gradle module. Only contributes to the provided types set; its own requirements were validated in its source module.
+- **ExternalFunctionDef** — provider-only: a tagged top-level function (`@Singleton fun provide...()`) that another module's `module()` registers, read from that module's hints. Only contributes to the provided types set. An orphan function a `@ComponentScan` reaches in another Gradle module is a `TopLevelFunctionDef` instead (since 1.2.4): the scanning module registers it and reads its requirements off the function.
 
 ## `@Configuration` Label Discovery (module discovery, not a validation pass)
 
@@ -842,14 +872,14 @@ Each diagnostic test has `.fir.txt` (FIR golden file) and `.errors.txt` (error m
 |----------|------------------------|-------|
 | `single<T>()`, `factory<T>()`, `viewModel<T>()`, `worker<T>()`, `scoped<T>()` (primary-constructor form) | Full — structured requirement graph | Standard shape, covered since Phase B |
 | `create(::T)` inside `scope { }` / `scoped { }` | Full — the referenced function/constructor's own parameters are structured requirements | |
-| `singleOf(::T)`, `factoryOf(::T)`, `scopedOf(::T)`, `viewModelOf(::T)` (`org.koin.core.module.dsl`) | Full — same `IrFunctionReference` shape as `create(::T)` | Supports `named()`/`named<T>()` qualifiers |
+| `singleOf(::T)`, `factoryOf(::T)`, `scopedOf(::T)`, `viewModelOf(::T)` (`org.koin.core.module.dsl`) | Full — same function-reference shape as `create(::T)` | Supports `named()`/`named<T>()` qualifiers |
 | Hand-written lambda body other than `create(::T)` (e.g. `single<T> { someExpression }`) | Partial — provider type and `.bind<Interface>()`/`binds(...)` targets tracked, but no structured requirement edges | See opaque-lambda note below |
 
 **Phase B notes:** DSL definitions (`single<T>()`, `factory<T>()`, etc.) are collected as `DslDef` during Phase 2 and participate in the safety graph. Phase 3.1 validates their constructor parameters when no `startKoin<T>()` / `@KoinApplication` is present. Phase 2.5 generates DSL definition hints (`dsl_single`, `dsl_factory`, etc.) for cross-module discovery.
 
 **Phase B — Koin's own constructor-shorthand DSL is requirement-validated too:** `singleOf`/
 `factoryOf`/`scopedOf`/`viewModelOf` (`org.koin.core.module.dsl`) resolve to one
-`IrFunctionReference` regardless of arity — the same shape `create(::T)` already resolves — so
+function reference regardless of arity — the same shape `create(::T)` already resolves — so
 their requirements ARE derived from the referenced constructor/function's own parameters (see
 `KoinDSLTransformer.collectConstructorShorthandDef`), exactly like `single<T>()`/`create(::T)`.
 
@@ -874,7 +904,7 @@ hand-written lambda body.
 
 ### Phase C: Known Limitations
 
-Cross-module **class** definitions have full metadata (annotations are available from JAR metadata). Cross-module **top-level function** definitions use `ExternalFunctionDef` with metadata encoded in hint function parameters (C2):
+Cross-module **class** definitions have full metadata (annotations are available from JAR metadata). A scanned cross-module **top-level function** is resolved through its hint's `funcref_` parameter and read like a local one (since 1.2.4); its qualifier comes from the hint, since a custom `@Qualifier` doesn't survive in metadata. Function providers read from another module's hints (`ExternalFunctionDef`) carry their metadata in hint parameters (C2):
 
 | Metadata | Encoding | Status |
 |----------|----------|--------|
@@ -882,4 +912,4 @@ Cross-module **class** definitions have full metadata (annotations are available
 | `@Scope(MyScope::class)` | `scope` hint parameter | Done |
 | Bindings (supertypes) | `binding0`, `binding1`, ... hint params | Done |
 
-**Remaining limitation:** Package filtering for function hints is based on the **return type's package**, not the function's own package. If `@Singleton fun provideRepo(): Repository` is in package `infra` but `Repository` is in package `domain`, the `@ComponentScan` must match `domain`.
+A scanned function is matched on its **own package**, like a local one: `@ComponentScan("infra")` finds `@Singleton fun provideRepo(): domain.Repository` declared in `infra`.

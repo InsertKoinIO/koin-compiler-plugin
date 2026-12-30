@@ -1,0 +1,4 @@
+[Koin][KOIN-W016] testpkg.SessionCache has @Scope but no definition annotation: no definition is generated for it, and a future release makes @Scope alone a scoped definition.
+  Add @Scoped (or @Factory) next to @Scope to declare it now, or remove @Scope if Koin should not define it.
+[Koin][KOIN-W017] testpkg.OrphanCache is @Scoped but has no scope, so no definition is generated and resolving it fails at runtime.
+  Add @Scope(MyScope::class) or @Scope(name = "..."), or use @Single or @Factory for a root definition.

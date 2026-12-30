@@ -207,6 +207,18 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   }
 
   @Test
+  @TestMetadata("collector_companion_d009.kt")
+  public void testCollector_companion_d009() {
+    runTest("koin-compiler-plugin/testData/diagnostics/collector_companion_d009.kt");
+  }
+
+  @Test
+  @TestMetadata("collector_root_scan_d009.kt")
+  public void testCollector_root_scan_d009() {
+    runTest("koin-compiler-plugin/testData/diagnostics/collector_root_scan_d009.kt");
+  }
+
+  @Test
   @TestMetadata("configuration_label_mismatch.kt")
   public void testConfiguration_label_mismatch() {
     runTest("koin-compiler-plugin/testData/diagnostics/configuration_label_mismatch.kt");
@@ -216,6 +228,12 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   @TestMetadata("create_function_missing_dependency_d001.kt")
   public void testCreate_function_missing_dependency_d001() {
     runTest("koin-compiler-plugin/testData/diagnostics/create_function_missing_dependency_d001.kt");
+  }
+
+  @Test
+  @TestMetadata("create_without_reference_s002.kt")
+  public void testCreate_without_reference_s002() {
+    runTest("koin-compiler-plugin/testData/diagnostics/create_without_reference_s002.kt");
   }
 
   @Test
@@ -240,6 +258,12 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   @TestMetadata("cross_module_sibling_koinapp_ok.kt")
   public void testCross_module_sibling_koinapp_ok() {
     runTest("koin-compiler-plugin/testData/diagnostics/cross_module_sibling_koinapp_ok.kt");
+  }
+
+  @Test
+  @TestMetadata("default_logs_show_runtime_risks_only.kt")
+  public void testDefault_logs_show_runtime_risks_only() {
+    runTest("koin-compiler-plugin/testData/diagnostics/default_logs_show_runtime_risks_only.kt");
   }
 
   @Test
@@ -525,6 +549,12 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   }
 
   @Test
+  @TestMetadata("dsl_untracked_includes_default_logs.kt")
+  public void testDsl_untracked_includes_default_logs() {
+    runTest("koin-compiler-plugin/testData/diagnostics/dsl_untracked_includes_default_logs.kt");
+  }
+
+  @Test
   @TestMetadata("dsl_untracked_includes_only_wrapper_w015.kt")
   public void testDsl_untracked_includes_only_wrapper_w015() {
     runTest("koin-compiler-plugin/testData/diagnostics/dsl_untracked_includes_only_wrapper_w015.kt");
@@ -693,6 +723,18 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   }
 
   @Test
+  @TestMetadata("monitor_with_kotzilla_plugin_no_m002.kt")
+  public void testMonitor_with_kotzilla_plugin_no_m002() {
+    runTest("koin-compiler-plugin/testData/diagnostics/monitor_with_kotzilla_plugin_no_m002.kt");
+  }
+
+  @Test
+  @TestMetadata("monitor_without_kotzilla_plugin_m002.kt")
+  public void testMonitor_without_kotzilla_plugin_m002() {
+    runTest("koin-compiler-plugin/testData/diagnostics/monitor_without_kotzilla_plugin_m002.kt");
+  }
+
+  @Test
   @TestMetadata("provided_missing.kt")
   public void testProvided_missing() {
     runTest("koin-compiler-plugin/testData/diagnostics/provided_missing.kt");
@@ -705,14 +747,32 @@ public class JvmDiagnosticTestGenerated extends AbstractJvmDiagnosticTest {
   }
 
   @Test
+  @TestMetadata("scope_without_definition_w016.kt")
+  public void testScope_without_definition_w016() {
+    runTest("koin-compiler-plugin/testData/diagnostics/scope_without_definition_w016.kt");
+  }
+
+  @Test
   @TestMetadata("scoped_cross_scope.kt")
   public void testScoped_cross_scope() {
     runTest("koin-compiler-plugin/testData/diagnostics/scoped_cross_scope.kt");
   }
 
   @Test
+  @TestMetadata("scoped_without_scope_w017.kt")
+  public void testScoped_without_scope_w017() {
+    runTest("koin-compiler-plugin/testData/diagnostics/scoped_without_scope_w017.kt");
+  }
+
+  @Test
   @TestMetadata("startkoin_missing.kt")
   public void testStartkoin_missing() {
     runTest("koin-compiler-plugin/testData/diagnostics/startkoin_missing.kt");
+  }
+
+  @Test
+  @TestMetadata("user_scope_create_no_false_s002.kt")
+  public void testUser_scope_create_no_false_s002() {
+    runTest("koin-compiler-plugin/testData/diagnostics/user_scope_create_no_false_s002.kt");
   }
 }

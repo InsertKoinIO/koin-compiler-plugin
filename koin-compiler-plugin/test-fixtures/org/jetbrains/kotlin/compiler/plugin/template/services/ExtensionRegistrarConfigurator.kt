@@ -6,15 +6,16 @@ import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
-import org.koin.compiler.plugin.KoinPluginLogger
-import org.koin.compiler.plugin.KoinPluginRegistrar
-import org.koin.compiler.plugin.ir.KoinIrExtension
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrarAdapter
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.EnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.TestServices
+import org.koin.compiler.plugin.KoinPluginLogger
+import org.koin.compiler.plugin.KoinPluginRegistrar
+import org.koin.compiler.plugin.ir.KoinIrExtension
+import org.koin.compiler.plugin.ir.ModuleCodegenOptions
 
 /**
  * Thread-local holder for captured compiler error messages during tests.
@@ -45,8 +46,9 @@ object CapturedErrors {
  *
  * Captures:
  *  - All ERROR-severity messages (catches Koin diagnostics + Kotlin compiler errors)
- *  - WARNING-severity messages that carry a typed `[Koin][KOIN-...]` prefix (catches
- *    Koin's warning-class diagnostics: KOIN-W*** / KOIN-M*** / KOIN-P***). Non-typed
+ *  - WARNING and STRONG_WARNING messages that carry a typed `[Koin][KOIN-...]` prefix (catches
+ *    Koin's warning-class diagnostics: KOIN-W*** / KOIN-M*** / KOIN-P***, and the notes a failing
+ *    build reports at STRONG_WARNING). Non-typed
  *    `[Koin]` user/debug logs are intentionally excluded so golden files stay focused
  *    on the diagnostic catalog.
  */
@@ -57,7 +59,7 @@ class CapturingMessageCollector(private val delegate: MessageCollector) : Messag
     override fun report(severity: CompilerMessageSeverity, message: String, location: CompilerMessageSourceLocation?) {
         val isTypedKoinDiagnostic = message.startsWith("[Koin][KOIN-")
         if (severity == CompilerMessageSeverity.ERROR ||
-            (severity == CompilerMessageSeverity.WARNING && isTypedKoinDiagnostic)
+            (severity.isWarning && isTypedKoinDiagnostic)
         ) {
             CapturedErrors.errors.add(message)
         }
@@ -82,15 +84,33 @@ private class ExtensionRegistrarConfigurator(testServices: TestServices) : Envir
     ) {
         val rawCollector = configuration.get(CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY, MessageCollector.NONE)
         val messageCollector = CapturingMessageCollector(rawCollector)
-        // Initialize the logger for tests (enable both user and debug logs).
+        // Initialize the logger for tests: user and debug logs on, unless the test disables userLogs.
         // Disable aiAssist so golden `.errors.txt` files exercise diagnostic content only,
         // not the trailing CTA banner — the CTA has its own coverage in KoinDiagnosticTest.
         val compileSafety = KoinTestDirectives.DISABLE_COMPILE_SAFETY !in module.directives
-        KoinPluginLogger.init(messageCollector, userLogs = true, debugLogs = true, compileSafety = compileSafety, aiAssist = false)
+        val userLogs = KoinTestDirectives.DISABLE_USER_LOGS !in module.directives
+        KoinPluginLogger.init(
+            messageCollector,
+            userLogs = userLogs,
+            debugLogs = true,
+            compileSafety = compileSafety,
+            aiAssist = false,
+        )
         if (KoinTestDirectives.OMIT_SCAN_COMPLETION_MARKERS in module.directives) {
             KoinPluginLogger.simulateProducerWithoutScanCompletionMarkers()
         }
-        FirExtensionRegistrarAdapter.registerExtension(KoinPluginRegistrar())
-        IrGenerationExtension.registerExtension(KoinIrExtension(lookupTracker = null, expectActualTracker = org.jetbrains.kotlin.incremental.components.ExpectActualTracker.DoNothing, messageCollector = messageCollector, flagsHandle = KoinPluginLogger.captureFlags()))
+        val flattenModules = KoinTestDirectives.DISABLE_FLATTEN_MODULES !in module.directives
+        val options = ModuleCodegenOptions(flattenModules)
+        FirExtensionRegistrarAdapter.registerExtension(KoinPluginRegistrar(options.flattenModules))
+        IrGenerationExtension.registerExtension(
+            KoinIrExtension(
+                moduleOptions = options,
+                lookupTracker = null,
+                expectActualTracker = org.jetbrains.kotlin.incremental.components.ExpectActualTracker.DoNothing,
+                messageCollector = messageCollector,
+                flagsHandle = KoinPluginLogger.captureFlags(),
+                kotzillaTracesMonitor = KoinTestDirectives.KOTZILLA_MONITOR in module.directives,
+            ),
+        )
     }
 }

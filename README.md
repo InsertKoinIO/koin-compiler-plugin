@@ -7,7 +7,7 @@ A native Kotlin Compiler Plugin for [Koin](https://insert-koin.io/) dependency i
 ```kotlin
 // build.gradle.kts
 plugins {
-    id("io.insert-koin.compiler.plugin") version "1.2.3"
+    id("io.insert-koin.compiler.plugin") version "1.2.4"
 }
 
 dependencies {
@@ -80,18 +80,20 @@ fun main() {
 ```kotlin
 // build.gradle.kts
 koinCompiler {
-    userLogs = true           // Log component detection
+    userLogs = true           // Log component detection and compile-safety notes
     debugLogs = true          // Log internal processing (verbose)
     unsafeDslChecks = true    // Validates create() is the only instruction in lambda (default: true)
     skipDefaultValues = true  // Skip injection for parameters with default values (default: true)
+    flattenModules = true     // JVM: construct each @Module once per start (default: true)
 }
 ```
 
 ## Compatibility
 
 - **Koin**: 4.2.0+
-- **Kotlin**: K2 compiler required. One artifact spans **Kotlin 2.3.20 → 2.4.20**.
-  Verified versions: `2.3.20`, `2.4.0`, `2.4.10`, `2.4.20`. Another patch in one of
+- **Kotlin**: K2 compiler required. One artifact spans **Kotlin 2.3.20 → 2.5.0**.
+  Verified versions: `2.3.20`, `2.4.0`, `2.4.10`, `2.4.20`, `2.4.21`, `2.5.0`. Kotlin 2.5.0 needs
+  plugin `1.3.0-Beta1` or later: 1.2.4 and earlier do not compile on it. Another patch in one of
   those lines is not assumed compatible — Kotlin ships feature releases in the `.20`
   patch slot — so an unverified version compiles with a warning naming the verified list.
   Annotation-based (`@Module` / `@ComponentScan`) **WASM/JS** requires **Kotlin 2.4.0**

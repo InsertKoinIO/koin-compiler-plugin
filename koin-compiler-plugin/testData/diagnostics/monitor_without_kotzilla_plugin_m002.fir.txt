@@ -1,0 +1,54 @@
+FILE: test.kt
+    package testpkg
+
+    @R|org/koin/core/annotation/Monitor|() public final class MonitoredService : R|kotlin/Any| {
+        public constructor(): R|testpkg/MonitoredService| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final fun work(): R|kotlin/String| {
+            ^work String(work)
+        }
+
+    }
+    public final class Plain : R|kotlin/Any| {
+        public constructor(): R|testpkg/Plain| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Monitor|() public final fun traced(): R|kotlin/String| {
+            ^traced String(traced)
+        }
+
+    }
+    @R|org/koin/core/annotation/Monitor|() public final fun monitoredFunction(): R|kotlin/String| {
+        ^monitoredFunction String(monitored)
+    }
+    public final enum class Mode : R|kotlin/Enum<testpkg/Mode>| {
+        private constructor(): R|testpkg/Mode| {
+            super<R|kotlin/Enum<testpkg/Mode>|>()
+        }
+
+        public final static enum entry FAST: R|testpkg/Mode| = object : R|testpkg/Mode| {
+            private constructor(): R|testpkg/<anonymous>| {
+                super<R|testpkg/Mode|>()
+            }
+
+            @R|org/koin/core/annotation/Monitor|() public open override fun label(): R|kotlin/String| {
+                ^label String(fast)
+            }
+
+        }
+
+        public abstract fun label(): R|kotlin/String|
+
+        public final static fun values(): R|kotlin/Array<testpkg/Mode>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|testpkg/Mode| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<testpkg/Mode>|
+            public get(): R|kotlin/enums/EnumEntries<testpkg/Mode>|
+
+    }

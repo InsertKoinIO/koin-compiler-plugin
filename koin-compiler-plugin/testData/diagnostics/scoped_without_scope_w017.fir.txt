@@ -1,0 +1,72 @@
+FILE: test.kt
+    package testpkg
+
+    public final class SessionScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class SessionClock : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionClock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class SessionTicker : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionTicker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scoped|() public final class OrphanCache : R|kotlin/Any| {
+        public constructor(): R|testpkg/OrphanCache| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|() @R|org/koin/core/annotation/Scoped|() public final class BareScopeCache : R|kotlin/Any| {
+        public constructor(): R|testpkg/BareScopeCache| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(name = String()) @R|org/koin/core/annotation/Scoped|() public final class EmptyNameCache : R|kotlin/Any| {
+        public constructor(): R|testpkg/EmptyNameCache| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scoped|() public final fun orphanTicker(): R|testpkg/SessionTicker| {
+        ^orphanTicker R|testpkg/SessionTicker.SessionTicker|()
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|() public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scoped|() public final fun orphanClock(): R|testpkg/SessionClock| {
+            ^orphanClock R|testpkg/SessionClock.SessionClock|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/SessionScope|)) @R|org/koin/core/annotation/Scoped|() public final class SessionCache : R|kotlin/Any| {
+        public constructor(): R|testpkg/SessionCache| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(name = String(session)) @R|org/koin/core/annotation/Scoped|() public final class NamedSessionCache : R|kotlin/Any| {
+        public constructor(): R|testpkg/NamedSessionCache| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: testpkg/testpkgAppModuleModule.kt
+    package testpkg
+
+    public final fun R|testpkg/AppModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/testpkgAppModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_testpkg_AppModule__orphanClock(contributed: R|testpkg/SessionClock|): R|kotlin/Unit|

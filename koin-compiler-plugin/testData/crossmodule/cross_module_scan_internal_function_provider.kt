@@ -1,6 +1,6 @@
 // RUN_PIPELINE_TILL: BACKEND
-// Sibling path: app's @ComponentScan("shared") re-publishes a top-level provider found in
-// a dependency whose return type is internal there. The scan hint must not name it.
+// app's @ComponentScan("shared") reaches an internal top-level provider of a dependency. app can't
+// call it (invalid IR), so it neither registers nor re-publishes it.
 //
 // EXPECTED: no diagnostics.
 

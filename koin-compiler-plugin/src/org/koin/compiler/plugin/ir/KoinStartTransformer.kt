@@ -111,7 +111,7 @@ class KoinStartTransformer(
     private val dslDefinitions: List<Definition> = emptyList(),
     private val dependencyDslProviders: List<Definition> = emptyList(),
 ) : IrElementTransformerVoid() {
-    private val hintClasses = annotationProcessor?.hintClasses ?: HintClassResolver(context)
+    private val hintClasses = annotationProcessor?.hintClasses ?: HintClassResolver(context, moduleFragment)
 
     private var currentFile: IrFile? = null
 
@@ -208,23 +208,17 @@ class KoinStartTransformer(
         }
     }
 
-    /**
-     * Short label for the KOIN-D001 fallback module display (`"$appName ($label)"`), e.g. when a
-     * definition's real origin is unavailable (an `ExternalFunctionDef` reconstructed from a
-     * cross-module hint). Was hardcoded to "startKoin" for every entry kind — misleading for a
-     * genuine `koinApplication`/`koinConfiguration`/`withConfiguration` entry point.
-     */
-    private fun entryKindDisplayLabel(kind: EntryKind): String = when (kind) {
-        EntryKind.START_KOIN -> "startKoin"
-        EntryKind.KOIN_APPLICATION -> "koinApplication"
-        EntryKind.KOIN_CONFIGURATION -> "koinConfiguration"
-        EntryKind.WITH_CONFIGURATION -> "withConfiguration"
-        EntryKind.KTOR_INSTALL -> "install(Koin)"
-    }
+    private var collectedBytesInFile = 0
+    private var callsInInlineFunctions = emptySet<IrCall>()
 
     override fun visitFile(declaration: IrFile): IrFile {
         currentFile = declaration
-        return super.visitFile(declaration)
+        collectedBytesInFile = 0
+        callsInInlineFunctions = annotationProcessor?.collector?.let { declaration.callsInInlineFunctions() }.orEmpty()
+        val file = super.visitFile(declaration)
+        // The builder for the replaced stub cannot own temporaries at the call site.
+        if (collectedBytesInFile > 0) file.patchDeclarationParents()
+        return file
     }
 
     // Koin types
@@ -343,6 +337,13 @@ class KoinStartTransformer(
                 origin?.column ?: -1,
             )
         }
+    }
+
+    override fun visitRichFunctionReference(expression: IrRichFunctionReference): IrExpression {
+        if (!expression.isPlainReference()) return super.visitRichFunctionReference(expression)
+        // Visiting the forwarding body would read `::startKoin` as an entry point
+        expression.transformBoundValues(this)
+        return expression
     }
 
     override fun visitCall(expression: IrCall): IrExpression {
@@ -551,10 +552,20 @@ class KoinStartTransformer(
 
         val builder = DeclarationIrBuilder(context, expression.symbol, expression.startOffset, expression.endOffset)
 
-        // Build module expressions: listOf(Module1().module(), Module2().module(), ...)
-        val moduleExpressions = moduleClasses.mapNotNull { moduleClass ->
-            moduleFunctionResolver.buildModuleGetCall(moduleClass, builder)
+        // A preconfigured application can reject overrides. Retain every occurrence there.
+        val collector = if (isStartKoin || isKoinApplication) annotationProcessor?.collector else null
+        val moduleExpressions = moduleClasses.mapNotNull { type ->
+            if (collector != null && type.parent is IrClass) {
+                annotationProcessor?.buildIncludedModule(type, builder)
+            } else {
+                moduleFunctionResolver.buildModuleGetCall(type, builder)
+            }
         }
+        val inInline = expression in callsInInlineFunctions
+        // Measured before build, which replaces external receivers with locals.
+        val bytes = rootBytes(moduleExpressions)
+        val plan = collector?.build(moduleExpressions, builder, currentFile, collectedBytesInFile, inInline)
+        if (plan != null) collectedBytesInFile += bytes
 
         // Find listOf function
         val listOfFunction = context.referenceFunctions(
@@ -565,7 +576,7 @@ class KoinStartTransformer(
         }?.owner ?: return super.visitCall(expression)
 
         // Create listOf(module1, module2, ...) or emptyList()
-        val modulesListArg = if (moduleExpressions.isNotEmpty()) {
+        val modulesListArg = plan ?: if (moduleExpressions.isNotEmpty()) {
             builder.irCall(listOfFunction.symbol).apply {
                 putTypeArgumentCompat(0, koinModuleClass.defaultType)
                 putRegularArgument(0, builder.irVararg(
@@ -917,7 +928,10 @@ class KoinStartTransformer(
                 return
             }
             if (node is IrFunctionExpression) { visit(node.function.body); return }
-            if (node is IrFunctionReference) { visit((node.symbol.owner as? IrSimpleFunction)?.body); return }
+            if (node is IrFunctionReference || node is IrRichFunctionReference) {
+                visit((node.referencedFunctionOrNull() as? IrSimpleFunction)?.body)
+                return
+            }
             if (node is IrBlockBody) { node.statements.forEach { visit(it) }; return }
             if (node is IrContainerExpression) { node.statements.forEach { visit(it) }; return }
             if (node is IrReturn) { visit(node.value); return }
@@ -1043,4 +1057,18 @@ class KoinStartTransformer(
         }
     }
 
+}
+
+/**
+ * Short label for the KOIN-D001 fallback module display (`"$appName ($label)"`), e.g. when a
+ * definition's real origin is unavailable (an `ExternalFunctionDef` reconstructed from a
+ * cross-module hint). Was hardcoded to "startKoin" for every entry kind — misleading for a
+ * genuine `koinApplication`/`koinConfiguration`/`withConfiguration` entry point.
+ */
+private fun entryKindDisplayLabel(kind: EntryKind): String = when (kind) {
+    EntryKind.START_KOIN -> "startKoin"
+    EntryKind.KOIN_APPLICATION -> "koinApplication"
+    EntryKind.KOIN_CONFIGURATION -> "koinConfiguration"
+    EntryKind.WITH_CONFIGURATION -> "withConfiguration"
+    EntryKind.KTOR_INSTALL -> "install(Koin)"
 }

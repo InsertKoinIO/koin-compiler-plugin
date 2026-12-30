@@ -1,6 +1,8 @@
 package org.koin.compiler.plugin
 
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
 /**
@@ -74,10 +76,10 @@ object KoinPluginConstants {
 
     /**
      * Option controlling the severity of the plugin's informational output — [user]/[debug]/
-     * [userFir]/[debugFir]/[warn] in [KoinPluginLogger] (issue #73: under Gradle's
-     * `allWarningsAsErrors`, WARNING-severity output fails the build even though it's purely
-     * informational). Values: `"warning"` (default, preserves prior behavior) | `"info"` (safe
-     * under `allWarningsAsErrors`). Does NOT affect real diagnostics (KOIN-Dxxx/Wxxx/etc, see
+     * [userFir]/[debugFir] in [KoinPluginLogger], and disclosures shown under `userLogs` (issue #73:
+     * under Gradle's `allWarningsAsErrors`, WARNING-severity output fails the build even though it's
+     * purely informational). Values: `"warning"` (default, preserves prior behavior) | `"info"` (safe
+     * under `allWarningsAsErrors`). Does NOT affect errors or runtime-risk warnings (KOIN-Dxxx, see
      * [OPTION_VERSION_CHECK_SEVERITY] for the separate Kotlin-version-gate setting).
      */
     const val OPTION_LOG_SEVERITY = "logSeverity"
@@ -89,6 +91,12 @@ object KoinPluginConstants {
      * `"warning"` (default) | `"info"`.
      */
     const val OPTION_VERSION_CHECK_SEVERITY = "versionCheckSeverity"
+
+    /**
+     * Internal option set by the Gradle plugin, not a `koinCompiler { }` setting: `"true"` when the
+     * Kotzilla Gradle plugin 3.1+ is applied to the module, so it traces `@Monitor` (no KOIN-M002).
+     */
+    const val OPTION_KOTZILLA_MONITOR = "kotzillaMonitor"
 
     /**
      * URL printed in the AI-assist CTA.
@@ -142,6 +150,9 @@ object KoinPluginConstants {
 
     /** Prefix for function definition hint functions (e.g., definition_function_single). */
     const val DEFINITION_FUNCTION_HINT_PREFIX = "definition_function_"
+
+    /** Parameter of a `definition_function_*` hint naming the function, so a scanning module can call it. */
+    const val FUNCTION_REF_HINT_PARAM_PREFIX = "funcref_"
 
     /** Prefix for module-scoped component scan hint functions (e.g., componentscan_comExampleCoreModule_single). */
     const val COMPONENT_SCAN_HINT_PREFIX = "componentscan_"
@@ -405,6 +416,20 @@ object KoinPluginConstants {
                 i++
             }
         }
+    }
+
+    /** The `funcref_` parameter name for [function]: `package/name`, sanitized (`/` can't be in a name). */
+    fun functionRefHintParamName(function: CallableId): Name {
+        val ref = "${function.packageName.asString()}/${function.callableName.asString()}"
+        return Name.identifier(FUNCTION_REF_HINT_PARAM_PREFIX + sanitizeQualifierName(ref))
+    }
+
+    /** The function a `definition_function_*` hint stands for; null on a hint from a plugin before 1.2.4. */
+    fun hintFunctionRef(parameterNames: List<Name>): CallableId? {
+        val marker = parameterNames.map { it.asString() }.firstOrNull { it.startsWith(FUNCTION_REF_HINT_PARAM_PREFIX) }
+            ?: return null
+        val ref = unsanitizeQualifierName(marker.removePrefix(FUNCTION_REF_HINT_PARAM_PREFIX))
+        return CallableId(FqName(ref.substringBeforeLast('/')), Name.identifier(ref.substringAfterLast('/')))
     }
 }
 

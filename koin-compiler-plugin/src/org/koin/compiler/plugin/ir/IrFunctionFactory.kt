@@ -48,17 +48,12 @@ internal fun IrFactory.createKoinHintFunction(
 /**
  * An anonymous lambda body function: `origin = LOCAL_FUNCTION_FOR_LAMBDA`,
  * `visibility = LOCAL`, `name = <anonymous>`.
- *
- * [isSuspend] is threaded for the monitor transformer, which mirrors its parent
- * function's suspend status.
  */
 internal fun IrFactory.createKoinLambdaFunction(
     returnType: IrType,
-    isSuspend: Boolean = false,
 ): IrSimpleFunction = buildFun {
     name = Name.special("<anonymous>")
     this.returnType = returnType
-    this.isSuspend = isSuspend
     origin = IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA
     visibility = DescriptorVisibilities.LOCAL
 }
