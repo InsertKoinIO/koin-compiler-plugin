@@ -1552,6 +1552,18 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("cross_module_scope_only_jsr330_singleton_function_d001.kt")
+    public void testCross_module_scope_only_jsr330_singleton_function_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_jsr330_singleton_function_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scope_only_leaf_call_site_d003.kt")
+    public void testCross_module_scope_only_leaf_call_site_d003() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_leaf_call_site_d003.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_scope_only_module_function_viewmodel_d001.kt")
     public void testCross_module_scope_only_module_function_viewmodel_d001() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_module_function_viewmodel_d001.kt");
@@ -1573,6 +1585,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     @TestMetadata("cross_module_scope_only_user_annotation_no_false_d001.kt")
     public void testCross_module_scope_only_user_annotation_no_false_d001() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_user_annotation_no_false_d001.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scope_only_viewmodel_hidden_base_d001.kt")
+    public void testCross_module_scope_only_viewmodel_hidden_base_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_only_viewmodel_hidden_base_d001.kt");
     }
 
     @Test

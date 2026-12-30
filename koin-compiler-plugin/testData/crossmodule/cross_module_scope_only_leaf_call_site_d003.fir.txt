@@ -1,0 +1,78 @@
+Module: lib
+FILE: Lib.kt
+    package lib
+
+    public final class LibScope : R|kotlin/Any| {
+        public constructor(): R|lib/LibScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final class AloneTarget : R|kotlin/Any| {
+        public constructor(): R|lib/AloneTarget| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) @R|org/koin/core/annotation/Scoped|() public final class PairTarget : R|kotlin/Any| {
+        public constructor(): R|lib/PairTarget| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: org/koin/plugin/hints/libPairTargetDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_scoped(contributed: R|lib/PairTarget|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/libAloneTargetDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_scoped(contributed: R|lib/AloneTarget|): R|kotlin/Unit|
+Module: leaf
+FILE: Leaf.kt
+    package leaf
+
+    public final class Reader : R|org/koin/core/component/KoinComponent| {
+        public constructor(): R|leaf/Reader| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val alone: R|lib/AloneTarget| = this@R|leaf/Reader|.R|org/koin/core/component/get|<R|lib/AloneTarget|>()
+            public get(): R|lib/AloneTarget|
+
+        public final val pair: R|lib/PairTarget| = this@R|leaf/Reader|.R|org/koin/core/component/get|<R|lib/PairTarget|>()
+            public get(): R|lib/PairTarget|
+
+    }
+Module: app
+FILE: App.kt
+    package app
+
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(app))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|app/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Single|() public final class AppThing : R|kotlin/Any| {
+        public constructor(): R|app/AppThing| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|app/AppModule|))) public final object MyApp : R|kotlin/Any| {
+        private constructor(): R|app/MyApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/plugin/module/dsl/startKoin|<R|app/MyApp|>(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@startKoin Unit
+        }
+        )
+    }
+FILE: app/appAppModuleModule.kt
+    package app
+
+    public final fun R|app/AppModule|.module(): R|org/koin/core/module/Module|

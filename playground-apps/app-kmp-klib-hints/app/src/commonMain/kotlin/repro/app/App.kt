@@ -14,6 +14,7 @@ import repro.dsl.LoggerService
 import repro.dsl.libDslModule
 import repro.orphan.OrphanClock
 import repro.orphan.OrphanPair
+import repro.orphan.OrphanPlatform
 import repro.orphan.OrphanSession
 import repro.orphan.OrphanState
 import repro.plain.Clock
@@ -26,7 +27,13 @@ class Local
 // `@Scope` alone: needs the scope-only definitions of :lib-plain, found by the scan of repro.orphan
 // and, for PlainLedger, declared by a function of PlainModule.
 @Scope(OrphanSession::class)
-class NeedsOrphans(val state: OrphanState, val clock: OrphanClock, val pair: OrphanPair, val ledger: PlainLedger)
+class NeedsOrphans(
+    val state: OrphanState,
+    val clock: OrphanClock,
+    val pair: OrphanPair,
+    val platform: OrphanPlatform,
+    val ledger: PlainLedger,
+)
 
 @Module
 @ComponentScan("repro.app", "repro.orphan")

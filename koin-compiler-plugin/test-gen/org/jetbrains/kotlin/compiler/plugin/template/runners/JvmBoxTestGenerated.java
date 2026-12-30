@@ -241,6 +241,12 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     }
 
     @Test
+    @TestMetadata("cross_module_scope_and_scoped_single_hint.kt")
+    public void testCross_module_scope_and_scoped_single_hint() {
+      runTest("koin-compiler-plugin/testData/box/modules/cross_module_scope_and_scoped_single_hint.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_scope_only_orphan.kt")
     public void testCross_module_scope_only_orphan() {
       runTest("koin-compiler-plugin/testData/box/modules/cross_module_scope_only_orphan.kt");
@@ -250,6 +256,12 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     @TestMetadata("cross_module_scope_only_scanned_library.kt")
     public void testCross_module_scope_only_scanned_library() {
       runTest("koin-compiler-plugin/testData/box/modules/cross_module_scope_only_scanned_library.kt");
+    }
+
+    @Test
+    @TestMetadata("cross_module_scope_only_self_scope_not_registered.kt")
+    public void testCross_module_scope_only_self_scope_not_registered() {
+      runTest("koin-compiler-plugin/testData/box/modules/cross_module_scope_only_self_scope_not_registered.kt");
     }
 
     @Test
