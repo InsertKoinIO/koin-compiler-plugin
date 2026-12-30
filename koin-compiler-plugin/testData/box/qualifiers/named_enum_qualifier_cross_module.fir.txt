@@ -1,0 +1,67 @@
+Module: core
+FILE: qualifiers.kt
+    package com.example.core
+
+    public final enum class Shelf : R|kotlin/Enum<com/example/core/Shelf>| {
+        private constructor(): R|com/example/core/Shelf| {
+            super<R|kotlin/Enum<com/example/core/Shelf>|>()
+        }
+
+        public final static enum entry Favorite: R|com/example/core/Shelf|
+        public final static enum entry Custom: R|com/example/core/Shelf| = object : R|com/example/core/Shelf| {
+            private constructor(): R|com/example/core/<anonymous>| {
+                super<R|com/example/core/Shelf|>()
+            }
+
+            public open override fun toString(): R|kotlin/String| {
+                ^toString String(custom-label)
+            }
+
+        }
+
+        public final static fun values(): R|kotlin/Array<com/example/core/Shelf>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|com/example/core/Shelf| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<com/example/core/Shelf>|
+            public get(): R|kotlin/enums/EnumEntries<com/example/core/Shelf>|
+
+    }
+Module: app
+FILE: test.kt
+    public final class FilterManager : R|kotlin/Any| {
+        public constructor(): R|FilterManager| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval m: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|FilterManager|>(R|org/koin/core/qualifier/named|<R|com/example/core/Shelf|>(Q|com/example/core/Shelf|.R|com/example/core/Shelf.Favorite|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|FilterManager| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|FilterManager|>(::R|/FilterManager.FilterManager|)
+            }
+            )
+            this@R|special/anonymous|.R|org/koin/core/module/Module.single|<R|FilterManager|>(R|org/koin/core/qualifier/named|<R|com/example/core/Shelf|>(Q|com/example/core/Shelf|.R|com/example/core/Shelf.Custom|), <L> = single@fun R|org/koin/core/scope/Scope|.<anonymous>(it: R|org/koin/core/parameter/ParametersHolder|): R|FilterManager| <inline=NoInline>  {
+                ^ this@R|special/anonymous|.R|org/koin/plugin/module/dsl/create|<R|FilterManager|>(::R|/FilterManager.FilterManager|)
+            }
+            )
+        }
+        )
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|<local>/m|)
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval favorite: R|FilterManager| = R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|FilterManager|>(R|org/koin/core/qualifier/named|<R|com/example/core/Shelf|>(Q|com/example/core/Shelf|.R|com/example/core/Shelf.Favorite|)) ?: ^box String(FAIL: no FilterManager for named(Shelf.Favorite))
+        lval custom: R|FilterManager| = R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|FilterManager|>(R|org/koin/core/qualifier/named|<R|com/example/core/Shelf|>(Q|com/example/core/Shelf|.R|com/example/core/Shelf.Custom|)) ?: ^box String(FAIL: no FilterManager for named(Shelf.Custom))
+        ^box when () {
+            !==(R|<local>/favorite|, R|<local>/custom|) ->  {
+                String(OK)
+            }
+            else ->  {
+                String(FAIL: two enum entries share one definition)
+            }
+        }
+
+    }

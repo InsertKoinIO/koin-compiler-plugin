@@ -10,14 +10,14 @@ import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
+import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrClassReference
 import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
-import org.jetbrains.kotlin.ir.expressions.IrCall
-import org.jetbrains.kotlin.ir.expressions.impl.IrGetEnumValueImpl
-import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
 import org.jetbrains.kotlin.ir.expressions.IrTypeOperatorCall
+import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrGetEnumValueImpl
 import org.jetbrains.kotlin.ir.types.classFqName
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.isString
@@ -26,8 +26,8 @@ import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
 import org.koin.compiler.plugin.KoinAnnotationFqNames
 import org.koin.compiler.plugin.KoinPluginConstants
 import org.koin.compiler.plugin.KoinPluginLogger
@@ -218,6 +218,8 @@ class QualifierExtractor(private val context: IrPluginContext) {
      * - `named<MyQualifier>()`
      * - `typeQualifier(MyQualifier::class)`
      * - `typeQualifier<MyQualifier>()`
+     *
+     * For compile safety only: generated code keeps the user's own qualifier expression, never this value.
      */
     fun extractFromExpression(expression: IrExpression?): QualifierValue? {
         val unwrapped = unwrapExpression(expression) ?: return null
@@ -230,6 +232,9 @@ class QualifierExtractor(private val context: IrPluginContext) {
                 return QualifierValue.StringQualifier(stringArg.value as String)
             }
 
+            // T for `named<T>()`, the enum's class for `named(enum)`. The class is not the enum's
+            // runtime key: it only tells compile safety that the definition is qualified. Null would
+            // mean "no qualifier" and merge it with the unqualified definition of the same type.
             val typeArgClass = call.getTypeArgumentCompat(0)?.classifierOrNull?.owner as? IrClass
             if (typeArgClass != null) {
                 return QualifierValue.TypeQualifier(typeArgClass)

@@ -827,7 +827,7 @@ data class TransformContext(
     val definitionCallTypeArg: IrClass? = null, // T from single<T> { } — what runtime Koin registers
     val scopeTypeClass: IrClass? = null,       // scope<ScopeType> { }
     val createQualifier: QualifierValue? = null, // Propagated from create(::ref)
-    val createReturnClass: IrClass? = null,    // Return class from create()
+    val createReturnClass: IrClass? = null,    // Type to register: declared T, else what create() returns
     val modulePropertyId: String? = null       // Module property ID for DSL tracing
 )
 ```
@@ -870,7 +870,7 @@ if callee is Module.single/factory/scoped/viewModel/worker:
 if callee is Scope.create(::T):
   → handleScopeCreate(call, referencedFunction, scopeReceiver)
 
-if context has createQualifier (propagated from inner create()):
+if context has createQualifier (propagated from inner create()) and the call passes no qualifier:
   → handleDefinitionWithCreateQualifier(...)
 ```
 

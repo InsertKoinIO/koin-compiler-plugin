@@ -1068,8 +1068,11 @@ class KoinDSLTransformer(
 
         // Propagate qualifier from create(::ref) to enclosing definition call.
         // When single { create(::qualifiedFunc) } is used, the qualifier from the function
-        // must be applied to the single definition registration
-        if (functionName in definitionNames && propagatedQualifier != null) {
+        // must be applied to the single definition registration.
+        // A call that already has a qualifier is left as written: koin-core then builds the key at
+        // runtime (its format for an enum depends on the Koin version and on R8), and registers the
+        // type the user declared.
+        if (functionName in definitionNames && propagatedQualifier != null && !transformedCall.passesQualifier()) {
             val returnClass = propagatedReturnClass!!
             return handleDefinitionWithCreateQualifier(
                 transformedCall, receiver, receiverClassifier, functionName, returnClass, propagatedQualifier
@@ -1940,13 +1943,23 @@ class KoinDSLTransformer(
         if (origin?.filePath == null) origin = originOf(this@buildDslDef)
     }
 
-    /** SHARED helper (CODEGEN reads it for the rewritten call's qualifier arg; SAFETY reads it for
-     *  the collected DslDef's qualifier). Resolve the `qualifier` value argument (by parameter
-     *  name) of a Koin DSL definition call, if present. */
-    private fun extractQualifierArgument(call: IrCall, callee: IrSimpleFunction): QualifierValue? {
-        val qualifierIndex = callee.regularParameters.indexOfFirst { it.name.asString() == "qualifier" }
-        if (qualifierIndex < 0) return null
-        return qualifierExtractor.extractFromExpression(call.getRegularArgument(qualifierIndex))
+    /** SAFETY ONLY — the collected DslDef's qualifier. Resolve the `qualifier` value argument (by
+     *  parameter name) of a Koin DSL definition call, if present. CODEGEN never needs the value: a
+     *  call that passes one is not rewritten, see [passesQualifier]. */
+    private fun extractQualifierArgument(call: IrCall, callee: IrSimpleFunction): QualifierValue? =
+        qualifierExtractor.extractFromExpression(call.qualifierArgument(callee))
+
+    /** The expression passed for the `qualifier` parameter of a Koin DSL definition call, if any. */
+    private fun IrCall.qualifierArgument(callee: IrSimpleFunction): IrExpression? {
+        val index = callee.regularParameters.indexOfFirst { it.name.asString() == "qualifier" }
+        return if (index < 0) null else getRegularArgument(index)
+    }
+
+    /** CODEGEN — true when the user wrote a qualifier on this definition call, even one that can't
+     *  be read at compile time. */
+    private fun IrCall.passesQualifier(): Boolean {
+        val argument = qualifierArgument(symbol.owner) ?: return false
+        return !(argument is IrConst && argument.value == null)
     }
 
     /**
@@ -2010,9 +2023,9 @@ class KoinDSLTransformer(
      *   Function -> function(get(), get(), ...)
      * Each branch resolves a qualifier for TWO reasons at once: CODEGEN needs it propagated to
      * `transformContext.createQualifier` so the enclosing `single { create(::T) }` call rewrites
-     * with the right qualifier (see handleDefinitionWithCreateQualifier); SAFETY needs the exact
-     * same value on the collected DslDef. Computed once, used both ways — see each branch's
-     * `// SAFETY:` / `// CODEGEN:` comments for which line is which.
+     * with the right qualifier (see handleDefinitionWithCreateQualifier), unless that call passes
+     * its own; SAFETY needs the exact same value on the collected DslDef. Computed once, used both
+     * ways — see each branch's `// SAFETY:` / `// CODEGEN:` comments for which line is which.
      */
     private fun handleScopeCreate(
         call: IrCall,
@@ -2035,16 +2048,19 @@ class KoinDSLTransformer(
                 // Extract qualifier from class — shared by CODEGEN and SAFETY, see this
                 // function's kdoc.
                 val classQualifier = transformContext.definitionQualifier ?: qualifierExtractor.extractFromClass(targetClass)
-                // CODEGEN: propagate to the enclosing definition call (single { create(::T) }).
-                if (classQualifier != null && currentDefinitionCall != null) {
-                    transformContext = transformContext.copy(createQualifier = classQualifier, createReturnClass = targetClass)
-                }
-                // SAFETY: collect the DslDef from create(::T) based on the enclosing definition
-                // call. When the enclosing call is typed (e.g. `single<Interface> { create(::Impl) }`),
+                // Shared too. When the enclosing call is typed (e.g. `single<Interface> { create(::Impl) }`),
                 // the provided type is the outer `<T>`, not the create target — runtime Koin
                 // registers `T` and the impl is just a construction detail.
-                val enclosingDefType = currentDefinitionCall?.let { definitionTypeMap[it] }
                 val providedClass = transformContext.definitionCallTypeArg ?: targetClass
+                // CODEGEN: propagate to the enclosing definition call (single { create(::T) }).
+                if (classQualifier != null && currentDefinitionCall != null) {
+                    transformContext = transformContext.copy(
+                        createQualifier = classQualifier,
+                        createReturnClass = providedClass,
+                    )
+                }
+                // SAFETY: collect the DslDef from create(::T) based on the enclosing definition call.
+                val enclosingDefType = currentDefinitionCall?.let { definitionTypeMap[it] }
                 if (enclosingDefType != null && compileSafetyEnabled) {
                     _dslDefinitions.add(call.buildDslDef(providedClass, enclosingDefType, classQualifier) {
                         requirementsFor(referencedFunction)
@@ -2069,17 +2085,18 @@ class KoinDSLTransformer(
                 val returnTypeClass = referencedFunction.returnType.classifierOrNull?.owner as? IrClass
                 val funcQualifier = transformContext.definitionQualifier
                     ?: qualifierExtractor.extractFromDeclaration(referencedFunction, "function ${referencedFunction.name}")
+                // Shared too. Same typed-enclosing rule as the constructor branch:
+                // `single<T> { create(::func) }` registers T, not the function's return type.
+                val providedClass = transformContext.definitionCallTypeArg ?: returnTypeClass
                 // CODEGEN: propagate to the enclosing definition call.
                 if (funcQualifier != null && currentDefinitionCall != null) {
                     transformContext = transformContext.copy(
                         createQualifier = funcQualifier,
-                        createReturnClass = returnTypeClass
+                        createReturnClass = providedClass,
                     )
                 }
-                // SAFETY: collect the DslDef. Same typed-enclosing rule as the constructor branch:
-                // `single<T> { create(::func) }` registers T, not the function's return type.
+                // SAFETY: collect the DslDef.
                 val enclosingDefType = currentDefinitionCall?.let { definitionTypeMap[it] }
-                val providedClass = transformContext.definitionCallTypeArg ?: returnTypeClass
                 if (enclosingDefType != null && compileSafetyEnabled && providedClass != null) {
                     trackClassLookup(lookupTracker, currentFile, providedClass)
                     linkDeclarationsForIC(expectActualTracker, currentFile, providedClass)
@@ -2107,9 +2124,10 @@ class KoinDSLTransformer(
     /**
      * CODEGEN ONLY (no safety collection — that already happened in handleScopeCreate, which set
      * `transformContext.createQualifier` to reach here). Handle single/factory/etc
-     * { create(::ref) } where ::ref has a qualifier annotation: replaces the definition call with
-     * buildSingle/buildFactory/etc.(KClass, qualifier) { body } so the qualifier is properly
-     * registered with the definition.
+     * { create(::ref) } where ::ref has a qualifier annotation and the call passes no qualifier:
+     * replaces the definition call with buildSingle/buildFactory/etc.(KClass, qualifier) { body } so
+     * the qualifier is properly registered with the definition. [returnClass] is the type to
+     * register: the one the user declared (`single<T>`), else what ::ref creates.
      */
     private fun handleDefinitionWithCreateQualifier(
         call: IrCall,
@@ -2132,7 +2150,9 @@ class KoinDSLTransformer(
             .firstOrNull { it is IrFunctionExpression }
             ?: return call
 
-        KoinPluginLogger.user { "Applying qualifier ${qualifier.debugString()} to $functionName { create(::${returnClass.name}) }" }
+        KoinPluginLogger.user {
+            "Applying qualifier ${qualifier.debugString()} to $functionName { create(...) } -> ${returnClass.name}"
+        }
 
         val builder = DeclarationIrBuilder(context, call.symbol, call.startOffset, call.endOffset)
 
