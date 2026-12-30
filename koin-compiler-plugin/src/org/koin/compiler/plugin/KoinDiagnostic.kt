@@ -623,8 +623,9 @@ sealed class KoinDiagnostic(
                 "Use @KoinWorker and remove @Scope.",
             ),
             NOT_BUILDABLE(
-                "Koin cannot build it (a private, inner or local declaration, no primary constructor, a " +
-                    "suspend or extension function, or a return type that is not a class).",
+                "Koin cannot build it (a private or protected declaration or constructor, an inner or local " +
+                    "class, no primary constructor, a suspend function, a function with a receiver or context " +
+                    "parameters, or a return type that is Unit or not a class).",
                 "Fix the declaration, or remove @Scope if Koin should not define it.",
             ),
 
