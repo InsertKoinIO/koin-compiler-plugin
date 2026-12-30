@@ -177,8 +177,10 @@ scenario_hidden_dependency() {
 }
 
 # 5. `@Scope` alone on a library class no @ComponentScan of the library covers: the class reaches
-#    the app through a definition hint only. Removing `@Scope` must remove the hint (KOIN-D001 in
-#    the app), and putting it back must bring the hint back, each on an incremental build.
+#    the app through a definition hint only. Removing `@Scope` must remove the library's hint
+#    (KOIN-D001 in the app), and putting it back must bring the hint back, with no clean in between.
+#    This checks the life of the hint class in the library. The app is the entry module and names
+#    the class, so it recompiles anyway: a scanning module that is neither is not covered here.
 scenario_scope_only_toggle() {
     local dir; dir=$(new_project scope-only-toggle)
     local src=$dir/lib/src/main/kotlin/feat
