@@ -3,7 +3,7 @@
 # linker binds every declaration of that KLIB, and a second KLIB declaring the same hint fails the link with
 # "IrSimpleFunctionSymbolImpl is already bound". :app-export links two frameworks: RelayKit exports a module and the
 # module that includes it (relayed componentscan_ / configuration_default hints, #146), DslKit two libraries with the
-# same callsite and definition_function_ shapes (#149).
+# same callsite, dsl_ and definition_function_ shapes (#149), one of them from iosMain.
 # :lib-two-roots only compiles: a source set outside commonMain's hierarchy must not declare the KLIB marker twice.
 # Usage: ./verify-export.sh <koinPluginVersion> [kotlinVersion]   -> PASS per task, or CLASH / FAILED / NOT RUN
 set -u
@@ -14,6 +14,8 @@ modules=":lib-export-core :lib-export-feature :lib-export-dsl-a :lib-export-dsl-
 ../../gradlew --no-configuration-cache -q -PkoinPluginVersion="$PLUGIN" -PkotlinVersion="$KOTLIN" $(for m in $modules; do printf '%s:clean ' "$m"; done) >/dev/null 2>&1
 tasks=""
 for f in Relay Dsl; do for t in IosSimulatorArm64 IosArm64; do tasks="$tasks :app-export:link${f}DebugFramework$t"; done; done
+# Release too: with kotlin.incremental.native=true, Debug links from per-library caches and hides the clash.
+for f in Relay Dsl; do tasks="$tasks :app-export:link${f}ReleaseFrameworkIosArm64"; done
 tasks="$tasks :app-export:compileKotlinJvm :lib-two-roots:compileKotlinIosArm64"
 # @ComponentScan on wasm needs Kotlin 2.4.0 (KT-82395): on 2.3.20 this task fails with every plugin version.
 [ "$KOTLIN" = 2.3.20 ] || tasks="$tasks :app-export:compileDevelopmentExecutableKotlinWasmJs"

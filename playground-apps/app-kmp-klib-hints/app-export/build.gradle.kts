@@ -20,7 +20,8 @@ kotlin {
                 export(project(":lib-export-core"))
                 export(project(":lib-export-feature"))
             }
-            // #149: two libraries exported, each declaring the same callsite / dsl_single hint shape.
+            // #149: two libraries exported, each declaring the same callsite, dsl_single, dsl_factory and
+            // definition_function_ hint shapes, one of them from iosMain.
             framework("Dsl") {
                 baseName = "DslKit"
                 export(project(":lib-export-dsl-a"))
