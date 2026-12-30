@@ -2671,7 +2671,10 @@ class KoinAnnotationProcessor(
             // `@Scope` alone: only the module's own compilation knows whether the function is a
             // definition (its return type may be a ViewModel through a class this compilation cannot
             // see, or its plugin may predate the rule). It declared a `moduledef_*` hint if it is one.
-            if (isScopeOnly(defFunc.irFunction) && !hasModuleDefinitionHint(moduleIrClass, defFunc.irFunction)) {
+            // Only for `@Scope` alone: an annotation that decides the type (`@Factory` + `@Scope`)
+            // needs no proof, and FIR declares no hint for an implicit return type or an inherited function.
+            val scopeOnly = defFunc.definitionType == DefinitionType.SCOPED && isScopeOnly(defFunc.irFunction)
+            if (scopeOnly && !hasModuleDefinitionHint(moduleIrClass, defFunc.irFunction)) {
                 KoinPluginLogger.debug { "      Skipping ${defFunc.irFunction.name} - @Scope alone, no moduledef hint" }
                 continue
             }

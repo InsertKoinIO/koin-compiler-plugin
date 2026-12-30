@@ -1600,6 +1600,12 @@ public class JvmErrorMessageTestGenerated extends AbstractJvmErrorMessageTest {
     }
 
     @Test
+    @TestMetadata("cross_module_scope_with_definition_annotation_module_function_no_false_d001.kt")
+    public void testCross_module_scope_with_definition_annotation_module_function_no_false_d001() {
+      runTest("koin-compiler-plugin/testData/crossmodule/cross_module_scope_with_definition_annotation_module_function_no_false_d001.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_typed_entry_without_definitions_no_new_d002.kt")
     public void testCross_module_typed_entry_without_definitions_no_new_d002() {
       runTest("koin-compiler-plugin/testData/crossmodule/cross_module_typed_entry_without_definitions_no_new_d002.kt");
