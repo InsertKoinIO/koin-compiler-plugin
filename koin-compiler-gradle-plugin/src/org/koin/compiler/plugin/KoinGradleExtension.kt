@@ -119,6 +119,9 @@ open class KoinGradleExtension(objectFactory: ObjectFactory) {
      * `"warning"`). Deliberately a separate setting from [logSeverity]: muting informational
      * plugin noise shouldn't also hide compiler-compatibility risk. Set to `"info"` if this is
      * blocking an `allWarningsAsErrors` build and you've already assessed the compatibility risk.
+     *
+     * Also covers the "no module name found" warning on Native, which only an unverified Kotlin
+     * version can cause: a framework that `export()`s the library may then fail to link.
      */
     val versionCheckSeverity: Property<String> = objectFactory.property(String::class.java).convention("warning")
 

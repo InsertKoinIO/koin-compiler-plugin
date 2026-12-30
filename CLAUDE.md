@@ -102,7 +102,7 @@ koin-compiler-plugin/
 | `KoinHintTransformer.kt` | Fills bodies of hint functions declared in FIR |
 | `DslHintGenerator.kt` | Batched per-module DSL hints (`koin_dsl_hints_<module>.kt` on JVM) + includes-edge relay; emits D008 |
 | `InjectedParamHintGenerator.kt` | `@InjectedParam` shape hints that carry D005/D006 across modules |
-| `HintFiles.kt` | Where IR-built hints land: on Native/JS/wasm they attach to a FIR anchor file or KLIB drops them (KT-79565, #105) |
+| `HintFiles.kt` | Where IR-built hints land: on Native/JS/wasm they attach to a FIR anchor file or KLIB drops them (KT-79565, #105), and take a type parameter bounded by the KLIB's marker interface so no two KLIBs share a hint signature (#146) |
 | `IncrementalTracking.kt` | `LookupTracker`/`ExpectActualTracker` wiring for Kotlin IC |
 
 ### IR pipeline (`KoinIrExtension.generateInternal`, one pass each, in order)
@@ -266,6 +266,7 @@ Before opening (or approving) any PR, guards 1 and 2 must pass; guard 3 gates ev
 - **Bug fix** → a test that reproduces the issue and fails before the fix: a box test in `testData/box/<area>/` (returns "OK" after), or a `diagnostics/`/`crossmodule/` test for a wrong or missing diagnostic (see Test Structure).
 - **New transformation/case** → box test(s) + golden files (`./test.sh -Pupdate.testdata=true`) covering the new shape, including qualifier/nullable/default-value variants where relevant.
 - **Codegen changes: JVM-green is not done.** Duplicate-signature and KLIB errors are invisible on JVM — compile `test-apps` for at least `iosArm64` (or another native target) and `wasmJs` before declaring a codegen change complete: `./install.sh && cd test-apps && ./gradlew :sample-app:compileKotlinIosArm64 :sample-app:compileKotlinWasmJs :sample-app:compileKotlinJs :sample-app:jvmTest`. `test-apps` uses the repo's own `pluginVersion` (override with `-PkoinPluginVersion=…`) and Kotlin 2.5.0, the newest verified version — JS/wasm with `@ComponentScan` can't compile on 2.3.20 (KT-82395).
+- **A change to hint signatures, hint files or the KLIB marker** → also run `playground-apps/app-kmp-klib-hints/verify-export.sh <plugin version> <kotlin version>` on 2.3.20 and on the newest verified Kotlin (macOS only). It links iOS frameworks that `export()` two libraries; no JVM test and no CI step can see that link fail (#146, #149).
 
 ### 3. Compile-safety stress test — run for EVERY published version
 - Run the full numbered checklist (scenarios 0–4: baseline, removed definition, transitive-includes edge, module dropped from root's list, fully-emptied module) against **both** `playground-apps/app-annotations` and `app-dsl`. Full procedure, exact file:line targets, and expected diagnostics: [`playground-apps/README.md`](playground-apps/README.md#compile-safety-stress-test-run-for-every-plugin-version).
@@ -316,7 +317,9 @@ even though this output is purely informational. Set `logSeverity = "info"` to d
 The Kotlin-version-compatibility check ("you're on an unverified Kotlin version") has its own,
 **separate** `versionCheckSeverity` setting — deliberately not tied to `logSeverity`, since muting
 informational plugin noise shouldn't also hide a real compiler-compatibility risk. Set it to
-`"info"` only if you've already assessed that risk and it's blocking your `-Werror` build.
+`"info"` only if you've already assessed that risk and it's blocking your `-Werror` build. It also sets the
+severity of "no module name found" (`reportMissingKlibMarker`: Native hints without their KLIB marker), which
+only an unverified Kotlin can cause.
 
 Neither setting affects errors or runtime-risk warnings (`KOIN-Dxxx`, `W001`, `W008`, `W016`, `W017`, `P001`, `M002`) —
 those always report at their own severity (see [docs/COMPILE_TIME_SAFETY.md](docs/COMPILE_TIME_SAFETY.md#warnings-a-default-build-shows-124)).
@@ -399,4 +402,5 @@ Set `skipDefaultValues = false` to always inject all parameters from the DI cont
   A new version needing no adapter change just points at the existing class (2.4.10, 2.4.20 and 2.4.21 all map to `Kotlin240Adapter`) — a registry line, not a new module. `check-kotlin-abi.sh` verifies the core **and** the adapter class that version selects.
 - Keep `supported-kotlin-versions.txt`, the adapter registry, and the README in sync on every release.
 - **A green abi-check is not enough for a new minor line: the IR the plugin reads can change shape.** Kotlin 2.5.0 builds `::f` as `IrRichFunctionReference` where 2.3.20–2.4.20 build `IrFunctionReference`. Unhandled, `create(::f)` stayed untransformed and `singleOf(::T)` was not seen as a definition, with no crash and no missing API (GH #148). Read a reference through `referencedFunctionOrNull()` (`IrArgumentMapping.kt`), never `as? IrFunctionReference`. An adapted reference (vararg, `Unit` or suspend conversion, e.g. `forEach(::modules)`) was a local function whose body the transformer visited; on 2.5.0 that body is the reference's `invokeFunction`, so `visitRichFunctionReference` must still visit it or `modules()`/`includes()` edges are lost; a plain reference must NOT be visited, or `::startKoin` reads as an entry point (`isPlainReference()`, both transformers).
+- **abi-check does not see a value that moved.** Kotlin/Native 2.3.20 keeps the module name under `KonanConfigKeys.MODULE_NAME`; from 2.4.0 it is under `CommonConfigurationKeys.MODULE_NAME`, a key that already existed. Reading only the common key compiles, passes abi-check and returns null on 2.3.20: the KLIB hints got no marker and the framework link still failed (#146). Read it through `KotlinVersionAdapter.moduleName`, and run `playground-apps/app-kmp-klib-hints/verify-export.sh` on 2.3.20 as well as on the newest version.
 - **The test harness cannot cover this**: it runs Kotlin 2.3.20, and does not compile against 2.5.0 (`AbstractFirBlackBoxCodegenTestBase` is gone from the test framework; two core call sites need a new opt-in). `test-apps` on the newest verified Kotlin is the only guard: its `jvmTest` fails on 2.5.0 with plugin 1.2.4. Each place the plugin reads a `::name` reference has a case in `test-apps/.../references/FunctionReferenceShapesTest.kt`: add one with any new read site. CI does not run `test-apps` (`build.yml` is `./gradlew build --continue`), so run it by hand. Adapted references (`forEach(::includes)`, `forEach(::modules)`) are not in it: a module with unreadable includes anywhere in that compilation gives a false KOIN-D001 on the typed entry point of `MixedFeatureTest` (plugin 1.2.4 too), so check that shape in a standalone project.

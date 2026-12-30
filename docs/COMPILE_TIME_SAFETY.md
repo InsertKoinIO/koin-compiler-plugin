@@ -798,9 +798,11 @@ The `annotationProcessor` reference is passed from `KoinIrExtension` (Phase 1 �
 
 Most hints (`componentscan_*`, `dsl_*`, `injectedparams_*`, `callsite`, `funcreqs_*`) are built in IR and registered with `registerFunctionAsMetadataVisible`. KLIB metadata only carries such a declaration for the `FirFile` that contains it, and only files of the FIR output are serialized (KT-79565, Kotlin 2.4.20; before that, only when another FIR-output file shared the hints package). A synthetic hint file is never in the FIR output, so those hints were silently dropped from KLIBs (#105, #106, #113).
 
-On non-JVM platforms, `KoinModuleFirGenerator` declares a private `org.koin.plugin.hints.koin_hints_anchor()` in a generated file (`KoinHintsAnchor.kt`), in the compilation's root session only. `addHintFunctions` (`ir/HintFiles.kt`) attaches every IR-built hint to that file. On JVM there is no anchor: each batch keeps its own synthetic file, compiled to its own class and regenerated wholesale, so incremental compilation never leaves a removed hint behind.
+On non-JVM platforms, `KoinModuleFirGenerator` declares a private `org.koin.plugin.hints.koin_hints_anchor()` in a generated file (`KoinHintsAnchor.kt`), in root sessions only (a source set with no `dependsOn`, usually `commonMain` alone). `addHintFunctions` (`ir/HintFiles.kt`) attaches every IR-built hint to that file. On JVM there is no anchor: each batch keeps its own synthetic file, compiled to its own class and regenerated wholesale, so incremental compilation never leaves a removed hint behind.
 
-Regression check: `playground-apps/app-kmp-klib-hints` (`./verify.sh <plugin version> <kotlin versions…>`).
+Beside the anchor, it declares an internal interface named after the module, `KoinHintsKlib_<module name>_<hash>`. Every hint of the KLIB, FIR-built or IR-built, has a type parameter bounded by it, so no two KLIBs declare one hint signature: a framework that `export()`s two of them links (#146, #149). See [PLUGIN_HINTS.md](PLUGIN_HINTS.md#klib-signatures), libraries published before this included.
+
+Regression checks: `playground-apps/app-kmp-klib-hints` (`./verify.sh <plugin version> <kotlin versions…>`, and `./verify-export.sh <plugin version> [kotlin version]` for the framework link).
 
 ## Cross-module DSL hint discovery
 

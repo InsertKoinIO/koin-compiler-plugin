@@ -1,8 +1,22 @@
 package org.koin.compiler.plugin.fir
 
+import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.GeneratedDeclarationKey
-import org.koin.compiler.plugin.KoinPluginLogger
+import org.jetbrains.kotlin.KtPsiSourceElement
+import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.descriptors.Visibilities
+import org.jetbrains.kotlin.fir.FirModuleData
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
+import org.jetbrains.kotlin.fir.deserialization.toQualifiedPropertyAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
+import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
+import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
+import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotation
+import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotationArgumentMapping
+import org.jetbrains.kotlin.fir.expressions.builder.buildEnumEntryDeserializedAccessExpression
+import org.jetbrains.kotlin.fir.expressions.builder.buildLiteralExpression
 import org.jetbrains.kotlin.fir.extensions.ExperimentalTopLevelDeclarationsGenerationApi
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
@@ -10,35 +24,24 @@ import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
 import org.jetbrains.kotlin.fir.extensions.predicate.LookupPredicate
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
 import org.jetbrains.kotlin.fir.moduleData
+import org.jetbrains.kotlin.fir.plugin.DeclarationBuildingContext
+import org.jetbrains.kotlin.fir.plugin.createTopLevelClass
 import org.jetbrains.kotlin.fir.plugin.createTopLevelFunction
+import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
-import org.jetbrains.kotlin.fir.types.classId
-import org.jetbrains.kotlin.fir.types.constructClassLikeType
-import org.jetbrains.kotlin.fir.types.coneType
-import org.jetbrains.kotlin.fir.types.coneTypeOrNull
-import org.jetbrains.kotlin.fir.types.resolvedType
-import org.jetbrains.kotlin.fir.types.constructType
-import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
-import org.koin.compiler.adapter.KotlinAdapterLoader
-import org.jetbrains.kotlin.fir.deserialization.toQualifiedPropertyAccessExpression
-import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
-import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
-import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
-import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotation
-import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotationArgumentMapping
-import org.jetbrains.kotlin.fir.expressions.builder.buildEnumEntryDeserializedAccessExpression
-import org.jetbrains.kotlin.fir.expressions.builder.buildLiteralExpression
-import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
-import org.jetbrains.kotlin.types.ConstantValueKind
-
-import org.jetbrains.kotlin.KtPsiSourceElement
-import com.intellij.psi.PsiElement
+import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.fir.types.coneTypeOrNull
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
+import org.jetbrains.kotlin.fir.types.constructType
+import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -47,11 +50,13 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.platform.TargetPlatform
 import org.jetbrains.kotlin.platform.isJs
 import org.jetbrains.kotlin.platform.isWasm
-import org.jetbrains.kotlin.platform.konan.isNative
 import org.jetbrains.kotlin.platform.jvm.isJvm
-import org.jetbrains.kotlin.descriptors.Visibilities
+import org.jetbrains.kotlin.platform.konan.isNative
+import org.jetbrains.kotlin.types.ConstantValueKind
+import org.koin.compiler.adapter.KotlinAdapterLoader
 import org.koin.compiler.plugin.KoinAnnotationFqNames
 import org.koin.compiler.plugin.KoinPluginConstants
+import org.koin.compiler.plugin.KoinPluginLogger
 
 // Note: Prior to Kotlin 2.3.20, KLIB-based targets (Native, JS, Wasm) could not handle
 // FIR-generated top-level declarations (KT-58886, KT-75865). Starting from 2.3.20-Beta1,
@@ -110,6 +115,7 @@ private fun KtPsiSourceElement.psiOrNull(): PsiElement? = try {
 class KoinModuleFirGenerator(
     session: FirSession,
     private val flattenModules: Boolean = false,
+    private val moduleName: String?,
 ) : FirDeclarationGenerationExtension(session) {
 
     companion object {
@@ -1746,11 +1752,50 @@ class KoinModuleFirGenerator(
     }
 
     /**
-     * KLIB platforms only, root session only (one anchor per compilation). Its generated file is in
-     * the FIR output, so hints parented to it reach the KLIB metadata (KT-79565).
+     * KLIB platforms only, root sessions only: a source set with no `dependsOn`. A compilation has one,
+     * `commonMain`, unless an intermediate source set is left out of its hierarchy. The anchor's generated
+     * file is in the FIR output, so hints parented to it reach the KLIB metadata (KT-79565).
      */
     private val declaresHintAnchor: Boolean by lazy {
         !session.moduleData.platform.isJvm() && session.moduleData.dependsOnDependencies.isEmpty()
+    }
+
+    /**
+     * KLIB platforms only: the interface every hint of this KLIB is generic over, FIR-built
+     * ([bindToKlib]) and IR-built (`addHintFunctions`) alike. Named after the module, so it and with
+     * it every hint signature are this KLIB's own. Declared beside the anchor, so once per root source
+     * set, and named after that root too: two roots must not declare one interface twice in one KLIB.
+     * Internal, so never part of an exported API.
+     */
+    private val klibMarkerClassId: ClassId? by lazy {
+        moduleName?.takeIf { it.isNotBlank() && !session.moduleData.platform.isJvm() }?.let {
+            val rootSourceSet = rootModuleData.name.asString()
+            ClassId(HINTS_PACKAGE, Name.identifier(KoinPluginConstants.klibMarkerName(it, rootSourceSet)))
+        }
+    }
+
+    private val rootModuleData: FirModuleData
+        get() = generateSequence(session.moduleData) { it.dependsOnDependencies.firstOrNull() }.last()
+
+    override fun getTopLevelClassIds(): Set<ClassId> = setOfNotNull(klibMarkerClassId?.takeIf { declaresHintAnchor })
+
+    /**
+     * See `bindToKlib` in HintFiles.kt. FIR-built hints need it too: `definition_function_*` is keyed
+     * by a provider's return type, which two KLIBs can share.
+     */
+    private fun DeclarationBuildingContext<*>.bindToKlib() {
+        val marker = klibMarkerClassId ?: return
+        typeParameter(Name.identifier(KoinPluginConstants.KLIB_MARKER_TYPE_PARAMETER)) {
+            bound(marker.constructClassLikeType(emptyArray(), false))
+        }
+    }
+
+    override fun generateTopLevelClassLikeDeclaration(classId: ClassId): FirClassLikeSymbol<*>? {
+        if (!declaresHintAnchor || classId != klibMarkerClassId) return null
+        return createTopLevelClass(classId, Key, ClassKind.INTERFACE) {
+            visibility = Visibilities.Internal
+            modality = Modality.ABSTRACT
+        }.symbol
     }
 
     private fun generateHintAnchorFunction(callableId: CallableId): List<FirNamedFunctionSymbol> {
@@ -1791,6 +1836,7 @@ class KoinModuleFirGenerator(
                 session.builtinTypes.unitType.coneType,
                 containingFileName = effectiveFileName
             ) {
+                bindToKlib()
                 valueParameter(Name.identifier("contributed"), moduleType)
             }.apply { markAsDeprecatedHidden() }.symbol
         }
@@ -1875,6 +1921,7 @@ class KoinModuleFirGenerator(
                 session.builtinTypes.unitType.coneType,
                 containingFileName = effectiveFileName
             ) {
+                bindToKlib()
                 // visibility stays public for cross-module discovery
                 valueParameter(Name.identifier("contributed"), classType)
                 // Encode bindings, scope, qualifier metadata for cross-module safety validation
@@ -1921,6 +1968,7 @@ class KoinModuleFirGenerator(
                 session.builtinTypes.unitType.coneType,
                 containingFileName = containingFile
             ) {
+                bindToKlib()
                 // First parameter: return type (contributed)
                 valueParameter(Name.identifier("contributed"), returnClassType)
                 // Additional parameters: bindings, scope, qualifier metadata
@@ -1969,12 +2017,13 @@ class KoinModuleFirGenerator(
                 session.builtinTypes.unitType.coneType,
                 containingFileName = containingFile
             ) {
+                bindToKlib()
                 valueParameter(Name.identifier("contributed"), returnClassType)
                 // Additional parameters: bindings, scope, qualifier metadata
                 for ((paramName, paramType) in metadataParams) {
                     valueParameter(paramName, paramType)
                 }
-            }.apply { markAsDeprecatedHidden() }.symbol
+            }.apply { markAsDeprecatedHidden() }.symbol,
         )
     }
 
@@ -1992,6 +2041,7 @@ class KoinModuleFirGenerator(
                 session.builtinTypes.unitType.coneType,
                 containingFileName = containingFile
             ) {
+                bindToKlib()
                 valueParameter(Name.identifier("contributed"), classType)
             }.apply { markAsDeprecatedHidden() }.symbol
         }

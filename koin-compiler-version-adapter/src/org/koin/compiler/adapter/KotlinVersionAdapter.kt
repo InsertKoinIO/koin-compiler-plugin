@@ -2,6 +2,7 @@ package org.koin.compiler.adapter
 
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
+import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
@@ -85,4 +86,16 @@ interface KotlinVersionAdapter {
         packageFqName: FqName,
         compiledModule: IrModuleFragment,
     ): IrExternalPackageFragment
+
+    /**
+     * The compilation's module name, on KLIB targets the KLIB's `unique_name`. Null when the compiler
+     * sets none.
+     */
+    @KotlinApiChange(
+        inVersion = "2.4.0",
+        kind = KotlinApiChange.Kind.RENAMED,
+        note = "Kotlin/Native 2.3 keeps the name under KonanConfigKeys.MODULE_NAME and leaves " +
+            "CommonConfigurationKeys.MODULE_NAME unset; 2.4.0 removed the class and uses the common key (GH #146)",
+    )
+    fun moduleName(configuration: CompilerConfiguration): String?
 }

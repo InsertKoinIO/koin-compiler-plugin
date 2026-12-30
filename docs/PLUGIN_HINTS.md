@@ -11,6 +11,7 @@ All hint functions share these properties:
 - **Parameter name:** `contributed`
 - **Return type:** `Unit`
 - **Body:** `error("Stub!")` (never invoked at runtime)
+- **KLIB platforms (Native, JS, wasm):** one type parameter, `Klib`, bounded by the KLIB's own marker (see [KLIB signatures](#klib-signatures))
 
 ## Hint Type Summary
 
@@ -349,6 +350,47 @@ fun callsite(contributed: AuthService): Unit = error("Stub!")
 - Generated in IR Phase 3.5 by `generateCallSiteHints` in `KoinIrExtension.kt`
 - Discovered in IR Phase 3.6 by `validateCallSiteHintsFromDependencies` in the app module
 - If the app module cannot resolve the required type, a compile-time error is reported
+
+## KLIB Signatures
+
+A KLIB signature is a function's package, name, parameter types and type-parameter bounds. It never
+includes the KLIB that declares the function, and parameter names, which carry most of a hint's identity,
+are not part of it. So one hint signature can be declared by several KLIBs:
+
+- a relay re-publishes another module's hints under that module's own names (`componentscan_*`, `configuration_default`, DSL relays);
+- two modules build the same shape on their own: a `callsite` for one type, a `definition_function_*` for one return type.
+
+Separate compilations never notice, but the Native linker binds every declaration of an `export()`ed KLIB, and
+a second KLIB declaring the same signature fails the framework link with
+`IrSimpleFunctionSymbolImpl is already bound` (#146, #149).
+
+On KLIB platforms, FIR therefore declares an internal interface, `KoinHintsKlib_<module name>_<hash>`, named after the
+compilation's module name (the KLIB's `unique_name`), and every hint of that KLIB, FIR-built or IR-built, declares a type
+parameter bounded by it. A KLIB has one such interface per root source set (no `dependsOn`), usually `commonMain` alone;
+the hash covers the root's name, so a second root never declares the same interface again:
+
+```kotlin
+package org.koin.plugin.hints
+
+internal interface KoinHintsKlib_app_core_1a2b3c4d
+
+fun <Klib : KoinHintsKlib_app_core_1a2b3c4d> componentscan_com_example_CoreModule_single(contributed: CoreService): Unit = error("Stub!")
+```
+
+Decoders read value parameters only, so the type parameter is invisible to every consumer, including older plugin
+versions reading a newer KLIB. Within one KLIB, the `dup<n>_<position>` markers still keep hints of one shape apart
+(see `HintFiles.kt`). JVM hints are unchanged: each module's hints compile to their own facade classes.
+
+**Libraries already published.** A KLIB built with 1.2.2 to 1.2.4 or 1.3.0-Beta1 has no marker, and upgrading the
+application does not add one. Two such libraries that declare the same hint still fail to link when one framework
+`export()`s both. Rebuilding either of them with a fixed version is enough, and a single old library links fine once the
+modules built with the application are recompiled. Check with a Release framework: with `kotlin.incremental.native=true`,
+Debug links from per-library caches and can pass while Release fails.
+
+If the module name is missing, there is no marker: the plugin warns on Native ("no module name found"), at
+`versionCheckSeverity`. Every verified Kotlin version provides it.
+
+Regression check: `playground-apps/app-kmp-klib-hints` (`./verify-export.sh <plugin version> [kotlin version]`).
 
 ## Key Files
 

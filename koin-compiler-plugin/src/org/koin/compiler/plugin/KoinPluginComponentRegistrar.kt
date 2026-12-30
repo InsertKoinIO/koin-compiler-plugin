@@ -487,7 +487,7 @@ class KoinPluginComponentRegistrar: CompilerPluginRegistrar() {
         val flattenModules = configuration.get(KoinConfigurationKeys.FLATTEN_MODULES, true)
         adapter.registerCompilerExtensions(
             this,
-            KoinPluginRegistrar(flattenModules),
+            KoinPluginRegistrar(flattenModules, adapter.moduleName(configuration)),
             KoinIrExtension(
                 lookupTracker,
                 expectActualTracker,

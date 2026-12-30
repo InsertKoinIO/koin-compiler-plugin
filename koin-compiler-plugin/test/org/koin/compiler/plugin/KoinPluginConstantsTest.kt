@@ -2,6 +2,7 @@ package org.koin.compiler.plugin
 
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
@@ -16,6 +17,22 @@ class KoinPluginConstantsTest {
         assertEquals("unsafeDslChecks", KoinPluginConstants.OPTION_UNSAFE_DSL_CHECKS)
         assertEquals("skipDefaultValues", KoinPluginConstants.OPTION_SKIP_DEFAULT_VALUES)
         assertEquals("compileSafety", KoinPluginConstants.OPTION_COMPILE_SAFETY)
+    }
+
+    @Test
+    fun `KLIB marker names are identifiers, distinct for module names that sanitize alike`() {
+        val names = listOf("app:lib-a", "app:lib_a", "app:lib.a", "app:lib-a_test")
+            .map { KoinPluginConstants.klibMarkerName(it, "<commonMain>") }
+        assertEquals(names.size, names.toSet().size)
+        names.forEach { assertTrue(Regex("[A-Za-z_][A-Za-z0-9_]*").matches(it), it) }
+    }
+
+    @Test
+    fun `KLIB marker names differ for two root source sets of one module`() {
+        assertNotEquals(
+            KoinPluginConstants.klibMarkerName("app:lib", "<commonMain>"),
+            KoinPluginConstants.klibMarkerName("app:lib", "<iosMain>"),
+        )
     }
 
     @Test

@@ -33,3 +33,10 @@ include(":lib-wide", ":app-wide")
 
 // #144: hint signatures unique per KLIB file; ./verify-dup.sh must print PASS for every task.
 include(":lib-dup", ":lib-dup-public")
+
+// #146 / #149: one hint signature declared in two KLIBs fails the Native link once both are exported
+// ("IrSimpleFunctionSymbolImpl is already bound"); ./verify-export.sh must print PASS for every task.
+include(":lib-export-core", ":lib-export-feature", ":lib-export-dsl-a", ":lib-export-dsl-b", ":app-export")
+
+// Two root source sets in one compilation: each declares its own KLIB marker; also checked by ./verify-export.sh.
+include(":lib-two-roots")
