@@ -107,6 +107,15 @@ class KoinIrExtension(
         val callSiteValidator = CallSiteValidator(pluginContext)
         val injectedParamHints = InjectedParamHintGenerator(pluginContext, qualifierExtractor)
 
+        val moduleTopology = DslHintGenerator.ModuleTopology(
+            moduleIncludes = koinTransformer.moduleIncludes,
+            allModuleIds = koinTransformer.allModuleIds,
+            modulesWithIncompleteIncludes = koinTransformer.modulesWithIncompleteIncludes,
+            moduleAlternatives = koinTransformer.moduleAlternatives,
+            moduleDeclarationFiles = koinTransformer.moduleDeclarationFiles,
+            annotationModuleLoads = koinTransformer.annotationModuleLoads,
+        )
+
         // Phase 2.5: Generate DSL definition hints for cross-module discovery
         // Each DSL definition (single<T>, factory<T>, etc.) generates a hint function
         // so downstream modules can discover these definitions via referenceFunctions()
@@ -123,17 +132,7 @@ class KoinIrExtension(
                 "Phase 2.5: Generating ${dslDefinitions.size} DSL definition hints" +
                     " + ${koinTransformer.moduleIncludes.size} includes-edge hint(s)"
             }
-            dslHintGenerator.generateDslDefinitionHints(
-                moduleFragment,
-                dslDefinitions,
-                DslHintGenerator.ModuleTopology(
-                    moduleIncludes = koinTransformer.moduleIncludes,
-                    allModuleIds = koinTransformer.allModuleIds,
-                    modulesWithIncompleteIncludes = koinTransformer.modulesWithIncompleteIncludes,
-                    moduleAlternatives = koinTransformer.moduleAlternatives,
-                    moduleDeclarationFiles = koinTransformer.moduleDeclarationFiles,
-                ),
-            )
+            dslHintGenerator.generateDslDefinitionHints(moduleFragment, dslDefinitions, moduleTopology)
             // Relay classpath-invisible includes() targets' own DSL definition hints through THIS
             // module's output — otherwise a provider 2+ implementation hops away is never on a
             // downstream reader's classpath, no matter how many includes() edges it walks. See
@@ -174,6 +173,19 @@ class KoinIrExtension(
                 koinTransformer.modulesWithIncompleteIncludes,
             )
         }
+        fun annotationModulesLoadedFrom(rootModules: Collection<String>) = loadedAnnotationModules(
+            rootModules,
+            koinTransformer.entryAnnotationModules,
+            moduleTopology,
+            dslHintGenerator,
+            annotationProcessor,
+        )
+        val annotationModulesOfEntryPoint =
+            if (safetyValidator == null) {
+                LoadedAnnotationModules.none()
+            } else {
+                annotationModulesLoadedFrom(koinTransformer.startKoinModules)
+            }
         val startKoinTransformer = KoinStartTransformer(
             pluginContext,
             moduleFragment,
@@ -183,6 +195,7 @@ class KoinIrExtension(
             expectActualTracker,
             dslDefinitions,
             loadedDependencyDslProviders,
+            annotationModulesOfEntryPoint,
         )
         moduleFragment.transform(startKoinTransformer, null)
 
@@ -192,6 +205,16 @@ class KoinIrExtension(
         startKoinTransformer.verifyEntryPoints()
         // KOIN-W012/W015 need to know whether this compilation starts Koin: INFO when it does not.
         koinTransformer.reportUntrackedShapes(entryPointHere = startKoinTransformer.hasKoinEntryPoint)
+
+        // Without a typed graph, an unknown set of loaded modules counts every local DSL definition as
+        // loaded (Phase 3.1): the same goes for the @Module classes those modules load.
+        val loadedSetUnknown = koinTransformer.startKoinModules.isEmpty() || koinTransformer.entryModulesIncomplete
+        val loadedAnnotationModules =
+            if (safetyValidator?.assembledGraphTypes?.isEmpty() == true && loadedSetUnknown) {
+                annotationModulesLoadedFrom(koinTransformer.startKoinModules + koinTransformer.allModuleIds)
+            } else {
+                annotationModulesOfEntryPoint
+            }
 
         // Phase 3.1: DSL-only A3 validation (when startKoin { } is present but no startKoin<T>() / @KoinApplication)
         // Validates constructor parameters of local DSL definitions against all known definitions.
@@ -213,6 +236,7 @@ class KoinIrExtension(
                 entryModulesUnreadable = koinTransformer.entryModulesUnreadable,
                 incompleteIncludesArguments = koinTransformer.incompleteIncludesArguments,
                 moduleDeclarationOrigins = koinTransformer.moduleDeclarationOrigins,
+                loadedAnnotationModules = loadedAnnotationModules,
             )
         } else if (safetyValidator != null && dslDefinitions.isEmpty()
             && safetyValidator.assembledGraphTypes.isEmpty()
@@ -259,6 +283,7 @@ class KoinIrExtension(
                 moduleFragment, pendingCallSites, safetyValidator.assembledGraphTypes, dslDefinitions,
                 annotationProcessor, dslHintGenerator, injectedParamHints, startKoinTransformer.hasKoinEntryPoint,
                 globalContextBuiltHere = !startKoinTransformer.onlyIsolatedEntryPoints,
+                loadedAnnotationModules = loadedAnnotationModules,
             )
         }
 
@@ -279,7 +304,13 @@ class KoinIrExtension(
         // graph — otherwise missing Gradle dependencies (e.g. forgetting :data) go undetected.
         if (safetyValidator != null && KoinPluginLogger.compileSafetyEnabled
             && startKoinTransformer.ownsAuthoritativeGraph) {
-            callSiteValidator.validateCallSiteHintsFromDependencies(safetyValidator.assembledGraphTypes, dslDefinitions, annotationProcessor, dslHintGenerator)
+            callSiteValidator.validateCallSiteHintsFromDependencies(
+                safetyValidator.assembledGraphTypes,
+                dslDefinitions,
+                annotationProcessor,
+                dslHintGenerator,
+                loadedAnnotationModules,
+            )
         }
 
         // Disclosure: no Koin entry point anywhere in this compilation means compile-safety

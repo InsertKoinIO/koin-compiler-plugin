@@ -230,7 +230,10 @@ and knowingly lose it.
 | Private helper called with no receiver inside a module body | `private fun Module.beans() { single<Repo>() }`, then `module { beans() }` |
 | `includes(...)` inside one of the above, with the same kinds of argument | `module { includes(dataModule, featureModule()) }` |
 | `modules(...)` with module vals, module functions, `listOf(...)`, `+`, a local `val`, or a `@Module` class | `modules(appModule, listOf(a) + b)`, `modules(AppModule::class)`, `modules(AppModule().module())` |
+| `X().module()` for a `@Module` class `X`, wherever a module is expected: `includes(...)`, `listOf(...)`, the value of a `val`, what a module function returns | `module { includes(dataModule, AppModule().module()) }`, `val app = AppModule().module()` |
 | Inline `module { }` passed straight to `modules()` or `includes()` | `modules(module { single<Config>() })` |
+
+A `@Module` class loaded by a DSL module only provides its definitions: what those definitions need is not checked from there. Pass it to `modules()` directly, or list it in `@KoinApplication`, to have its own graph checked. If its definitions can't be seen from the entry point's compilation and a type is not found, `KOIN-W008` names the module instead of reporting the type missing. A library that writes such an `includes()` must be rebuilt with this plugin version for its consumers to follow it.
 
 **Not followed (disclosed on the line, nothing counted silently):**
 

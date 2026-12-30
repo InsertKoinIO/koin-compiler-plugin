@@ -63,6 +63,7 @@ class CompileSafetyValidator(
      * @param getDefinitionsForDependencyModule Callback to get definitions from a dependency JAR module
      * @param dependencyDslProviders Loaded DSL definitions from dependency modules: they satisfy
      *   requirements only, and stay out of [assembledGraphTypes] so call-site checks are unchanged
+     * @param loadedAnnotationModules `@Module` classes the entry point's DSL modules load, as providers only
      */
     fun validateFullGraph(
         appName: String,
@@ -72,6 +73,7 @@ class CompileSafetyValidator(
         getDefinitionsForDependencyModule: (String) -> DependencyModuleResult,
         dslDefinitions: List<Definition> = emptyList(),
         dependencyDslProviders: List<Definition> = emptyList(),
+        loadedAnnotationModules: LoadedAnnotationModules = LoadedAnnotationModules.none(),
     ) {
         KoinPluginLogger.debug { "── A3 Safety: Full-graph for $appName ──" }
         KoinPluginLogger.debug { "  modules in graph: ${allModuleIrClasses.size}" }
@@ -116,6 +118,7 @@ class CompileSafetyValidator(
             // Incomplete subgraph: we cannot prove anything missing, so say so instead of passing silently.
             KoinPluginLogger.debug { "  -> SKIPPED: incomplete definitions (hint functions unavailable): $incompleteModules" }
             KoinPluginLogger.report(KoinDiagnostic.UnverifiableModuleHints(appName, incompleteModules.distinct()))
+            loadedAnnotationModules.alreadyDisclosed(incompleteModules)
             return
         }
 
@@ -130,11 +133,13 @@ class CompileSafetyValidator(
         val fullGraphRegistry = BindingRegistry()
         val errorCount = fullGraphRegistry.validateModule(
             appName,
-            allDefinitions + dependencyDslProviders,
+            allDefinitions + dependencyDslProviders + loadedAnnotationModules.definitions,
             qualifierExtractor,
             definitionsToValidate = allDefinitions,
             reportedCycles = reportedCycles,
             reportedMissingDeps = reportedMissingDeps,
+            topologyUnknown = !loadedAnnotationModules.isComplete,
+            onWithheld = { loadedAnnotationModules.discloseHidden(appName) },
         )
         if (errorCount > 0) {
             KoinPluginLogger.debug { "  -> DONE: $errorCount errors found" }

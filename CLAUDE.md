@@ -93,6 +93,7 @@ koin-compiler-plugin/
 | `ParameterAnalyzer.kt` | Derives each definition's requirements; must mirror `KoinArgumentGenerator` or safety drifts from codegen |
 | `BindingRegistry.kt` | Matching engine: provided types vs requirements → D001, D004 (cycles), P001 |
 | `CompileSafetyValidator.kt` | Full-graph check for typed entry points (`startKoin<T>()`, `@KoinApplication`), called from `KoinStartTransformer`; W008 |
+| `LoadedAnnotationModules.kt` | `@Module` classes that DSL code loads through `X().module()`: providers only, for both graph checks and call sites; W008 when their definitions are hidden |
 | `CallSiteValidator.kt` | Call sites (`get<T>()`, `inject<T>()`, `koinViewModel<T>()`…) → D002/D003, `parametersOf` shape → D005/D006, W001/W003/W009/W010; and `validateDslDefinitionGraph` — the DSL-graph D001/D004 path when no typed entry point exists |
 
 **Cross-module hints** (`ir/`) — also drive `@Configuration` discovery, so they run even with `compileSafety = false`

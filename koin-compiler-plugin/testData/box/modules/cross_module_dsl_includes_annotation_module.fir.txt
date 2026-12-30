@@ -1,0 +1,84 @@
+Module: lib
+FILE: Lib.kt
+    package lib
+
+    public abstract interface PaymentGateway : R|kotlin/Any| {
+    }
+    @R|org/koin/core/annotation/Singleton|() public final class StripeGateway : R|lib/PaymentGateway| {
+        public constructor(): R|lib/StripeGateway| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib))) public final class PaymentsModule : R|kotlin/Any| {
+        public constructor(): R|lib/PaymentsModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: lib/libPaymentsModuleModule.kt
+    package lib
+
+    public final fun R|lib/PaymentsModule|.module(): R|org/koin/core/module/Module|
+Module: network
+FILE: Network.kt
+    package network
+
+    public final class HttpClient : R|kotlin/Any| {
+        public constructor(): R|network/HttpClient| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final val networkModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/core/module/Module.includes|(vararg(R|lib/PaymentsModule.PaymentsModule|().R|lib/module|()))
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|network/HttpClient|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+Module: main
+FILE: main.kt
+    public final class CheckoutService : R|kotlin/Any| {
+        public constructor(gateway: R|lib/PaymentGateway|, http: R|network/HttpClient|): R|CheckoutService| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val gateway: R|lib/PaymentGateway| = R|<local>/gateway|
+            public get(): R|lib/PaymentGateway|
+
+        public final val http: R|network/HttpClient| = R|<local>/http|
+            public get(): R|network/HttpClient|
+
+    }
+    public final val fromLibrary: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/core/module/Module.includes|(vararg(R|network/networkModule|))
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|CheckoutService|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final val fromApp: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/core/module/Module.includes|(vararg(R|lib/PaymentsModule.PaymentsModule|().R|lib/module|()))
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|network/HttpClient|>()
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|CheckoutService|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public final fun box(): R|kotlin/String| {
+        lval library: R|CheckoutService| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/fromLibrary|)
+        }
+        ).R|org/koin/core/KoinApplication.koin|.R|org/koin/core/Koin.get|<R|CheckoutService|>()
+        lval app: R|CheckoutService| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/fromApp|)
+        }
+        ).R|org/koin/core/KoinApplication.koin|.R|org/koin/core/Koin.get|<R|CheckoutService|>()
+        ^box when () {
+            (R|<local>/library|.R|/CheckoutService.gateway| is R|lib/StripeGateway|) && (R|<local>/app|.R|/CheckoutService.gateway| is R|lib/StripeGateway|) ->  {
+                String(OK)
+            }
+            else ->  {
+                String(FAIL)
+            }
+        }
+
+    }

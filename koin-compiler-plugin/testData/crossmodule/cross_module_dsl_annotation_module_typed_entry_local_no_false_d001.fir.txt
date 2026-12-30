@@ -1,0 +1,71 @@
+Module: lib
+FILE: Lib.kt
+    package lib
+
+    public abstract interface PaymentGateway : R|kotlin/Any| {
+    }
+Module: app
+FILE: App.kt
+    package app
+
+    public final class CheckoutService : R|kotlin/Any| {
+        public constructor(gateway: R|lib/PaymentGateway|): R|app/CheckoutService| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val gateway: R|lib/PaymentGateway| = R|<local>/gateway|
+            public get(): R|lib/PaymentGateway|
+
+    }
+    public final class StripeGateway : R|lib/PaymentGateway| {
+        public constructor(): R|app/StripeGateway| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class PaymentsModule : R|kotlin/Any| {
+        public constructor(): R|app/PaymentsModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Singleton|() public final fun gateway(): R|lib/PaymentGateway| {
+            ^gateway R|app/StripeGateway.StripeGateway|()
+        }
+
+    }
+    public final val appModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/core/module/Module.includes|(vararg(R|app/PaymentsModule.PaymentsModule|().R|app/module|()))
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|app/CheckoutService|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    @R|org/koin/core/annotation/Module|() public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|app/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|app/AppModule|))) public final class CheckoutApp : R|kotlin/Any| {
+        public constructor(): R|app/CheckoutApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/plugin/module/dsl/startKoin|<R|app/CheckoutApp|>(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|app/appModule|)
+        }
+        )
+    }
+FILE: app/appPaymentsModuleModule.kt
+    package app
+
+    public final fun R|app/PaymentsModule|.module(): R|org/koin/core/module/Module|
+FILE: app/appAppModuleModule.kt
+    package app
+
+    public final fun R|app/AppModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/appPaymentsModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_app_PaymentsModule__gateway(contributed: R|lib/PaymentGateway|): R|kotlin/Unit|

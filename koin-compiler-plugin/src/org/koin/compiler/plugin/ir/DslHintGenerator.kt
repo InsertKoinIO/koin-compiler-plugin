@@ -123,15 +123,13 @@ class DslHintGenerator(
                 .toMutableList()
             // Topology carrier: this module's own `includes()` edges, in the same per-module file so
             // they are regenerated wholesale and can never orphan (same reason as the defs above).
-            val edges = moduleIncludes[groupKey].orEmpty()
-            val edgesIncomplete = groupKey in modulesWithIncompleteIncludes
-            buildDslIncludesHintFunction(
-                groupKey,
-                edges,
-                incomplete = edgesIncomplete,
+            val includes = ModuleIncludes(
+                edges = moduleIncludes[groupKey].orEmpty(),
+                incomplete = groupKey in modulesWithIncompleteIncludes,
                 alternatives = moduleAlternatives[groupKey],
+                annotationModules = topology.annotationModuleLoads[groupKey].orEmpty(),
             )
-                ?.let { functions.add(it) }
+            buildDslIncludesHintFunction(groupKey, includes)?.let { functions.add(it) }
 
             // Keep-alive marker. A module that currently contributes NOTHING — last definition or
             // last `includes()` deleted — would otherwise produce no file, leaving the previous
@@ -141,7 +139,7 @@ class DslHintGenerator(
             // keeps the file written and regenerated wholesale, so the stale class is overwritten.
             // Decoding reads zero `module_` params → no edges, which is the truth.
             if (functions.isEmpty() && groupKey in allModuleIds) {
-                buildDslIncludesHintFunction(groupKey, emptyList(), emitWhenEmpty = true)
+                buildDslIncludesHintFunction(groupKey, includes, emitWhenEmpty = true)
                     ?.let { functions.add(it) }
             }
             if (functions.isEmpty()) continue
@@ -371,14 +369,15 @@ class DslHintGenerator(
      */
     private fun buildDslIncludesHintFunction(
         ownerModuleId: String,
-        includedModuleIds: List<String>,
+        includes: ModuleIncludes,
         emitWhenEmpty: Boolean = false,
-        incomplete: Boolean = false,
-        alternatives: ModuleChoice? = null,
     ): IrSimpleFunction? {
-        val included = includedModuleIds.distinct()
+        val included = includes.edges.distinct()
+        val annotationModules = includes.annotationModules.distinct()
+        val alternatives = includes.alternatives
         // An incomplete module or a runtime choice MUST emit even with no edge — the markers are the payload.
-        val hasPayload = included.isNotEmpty() || incomplete || alternatives != null
+        val hasEdges = included.isNotEmpty() || annotationModules.isNotEmpty()
+        val hasPayload = hasEdges || includes.incomplete || alternatives != null
         if (!hasPayload && !emitWhenEmpty) return null
 
         val function = context.irFactory.createKoinHintFunction(
@@ -392,7 +391,10 @@ class DslHintGenerator(
         // the edge list below is PARTIAL — without it the consumer would treat it as authoritative
         // and report everything beyond it unreachable (a false KOIN-D001/D002/W001).
         val markerNames = buildList {
-            if (incomplete) add(KoinPluginConstants.DSL_INCLUDES_INCOMPLETE_MARKER)
+            if (includes.incomplete) add(KoinPluginConstants.DSL_INCLUDES_INCOMPLETE_MARKER)
+            for (module in annotationModules) {
+                add(KoinPluginConstants.DSL_INCLUDES_ANNOTATION_MODULE_PREFIX + module.replace('.', '$'))
+            }
             if (alternatives != null) {
                 add(KoinPluginConstants.DSL_INCLUDES_ALTERNATIVES_MARKER)
                 for (moduleId in alternatives.moduleIds) {
@@ -493,13 +495,20 @@ class DslHintGenerator(
         val modulesWithIncompleteIncludes: Set<String> = emptySet(),
         val moduleAlternatives: Map<String, ModuleChoice> = emptyMap(),
         val moduleDeclarationFiles: Map<String, String> = emptyMap(),
+        val annotationModuleLoads: Map<String, List<String>> = emptyMap(),
     )
 
     /**
-     * Edges a dependency declared, plus whether that list is known to be PARTIAL. [alternatives]: set
+     * Edges a module declares, plus whether that list is known to be PARTIAL. [alternatives]: set
      * when the owner is a module function returning one of several modules chosen at runtime.
+     * [annotationModules]: the `@Module` classes it loads through `X().module()`.
      */
-    data class ModuleIncludes(val edges: List<String>, val incomplete: Boolean, val alternatives: ModuleChoice? = null)
+    data class ModuleIncludes(
+        val edges: List<String>,
+        val incomplete: Boolean,
+        val alternatives: ModuleChoice? = null,
+        val annotationModules: List<String> = emptyList(),
+    )
 
     /**
      * Read the `includes()` edges a module val declares, from its cross-module includes hint —
@@ -535,13 +544,17 @@ class DslHintGenerator(
             } else {
                 null
             }
+            val annotationPrefix = KoinPluginConstants.DSL_INCLUDES_ANNOTATION_MODULE_PREFIX
+            val annotationModules = params.filter { it.startsWith(annotationPrefix) }
+                .map { it.removePrefix(annotationPrefix).replace('$', '.') }
+                .distinct()
             if (edges.isNotEmpty() || incomplete) {
                 KoinPluginLogger.debug {
                     "  includes (cross-module hint): $ownerModuleId -> $edges" +
                         if (incomplete) " (PARTIAL — producer could not read all arguments)" else ""
                 }
             }
-            ModuleIncludes(edges, incomplete, alternatives)
+            ModuleIncludes(edges, incomplete, alternatives, annotationModules)
         }
 
     /** Memoized per owner id — `referenceFunctions` is invariant within a compile and the
@@ -750,13 +763,8 @@ class DslHintGenerator(
             .toMutableList()
         // Its includes() edges too: without them a reader 2+ hops away sees the definitions of the
         // modules it includes but can't reach them, and reports them unloaded.
-        val topology = discoverModuleIncludesFromHints(includedModuleId)
-        buildDslIncludesHintFunction(
-            includedModuleId,
-            topology.edges,
-            incomplete = topology.incomplete,
-            alternatives = topology.alternatives,
-        )?.let { hints += it }
+        buildDslIncludesHintFunction(includedModuleId, discoverModuleIncludesFromHints(includedModuleId))
+            ?.let { hints += it }
         ownRelayMarkerName?.let { marker ->
             for (hint in hints) hint.parameters += newValueParameter(hint, marker, context.irBuiltIns.unitType)
         }

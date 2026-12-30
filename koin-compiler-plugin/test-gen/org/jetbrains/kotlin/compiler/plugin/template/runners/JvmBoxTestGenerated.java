@@ -223,6 +223,12 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     }
 
     @Test
+    @TestMetadata("cross_module_dsl_includes_annotation_module.kt")
+    public void testCross_module_dsl_includes_annotation_module() {
+      runTest("koin-compiler-plugin/testData/box/modules/cross_module_dsl_includes_annotation_module.kt");
+    }
+
+    @Test
     @TestMetadata("cross_module_dsl_singleof_narrowed_dependency_no_false_cycle.kt")
     public void testCross_module_dsl_singleof_narrowed_dependency_no_false_cycle() {
       runTest("koin-compiler-plugin/testData/box/modules/cross_module_dsl_singleof_narrowed_dependency_no_false_cycle.kt");

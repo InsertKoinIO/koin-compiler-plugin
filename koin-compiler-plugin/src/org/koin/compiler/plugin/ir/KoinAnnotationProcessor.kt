@@ -191,6 +191,12 @@ class KoinAnnotationProcessor(
         return collectDefinitionsFromDependencyModule(moduleFqName)
     }
 
+    /** Definitions of a `@Module` class known by name only, declared here or in a dependency. */
+    internal fun getDefinitionsForModuleNamed(moduleFqName: String): DependencyModuleResult =
+        collectedModuleClasses.find { it.irClass.fqNameWhenAvailable?.asString() == moduleFqName }
+            ?.let(::getDefinitionsForModule)
+            ?: getDefinitionsForDependencyModule(moduleFqName)
+
     /**
      * Phase 1: Collect all annotated classes, functions, and property values
      */
