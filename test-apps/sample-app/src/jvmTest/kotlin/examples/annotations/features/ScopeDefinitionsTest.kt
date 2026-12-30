@@ -224,4 +224,27 @@ class ScopeDefinitionsTest {
         adminScope.close()
         println("\n✅ Function-based scoped definitions tests passed!")
     }
+
+    @Test
+    fun `test @Scope alone is a scoped definition`() {
+        val koin = startKoin<ScopeDefinitionsApp> {}.koin
+        val sessionScope = koin.createScope<UserSession>("user-session-scope-only")
+
+        val prefs = sessionScope.get<UserSessionPrefs>()
+        check(prefs === sessionScope.get<UserSessionPrefs>()) { "@Scope alone should be scoped" }
+        check(prefs.data === sessionScope.get<UserSessionData>()) { "should inject the scoped data" }
+        val ticker = sessionScope.get<UserSessionTicker>()
+        check(ticker === sessionScope.get<UserSessionTicker>()) { "@Scope alone on a function should be scoped" }
+        check(ticker.data === prefs.data) { "function parameter should resolve in the scope" }
+        check(koin.getOrNull<UserSessionPrefs>() == null) { "scoped definition should not be at root" }
+        check(sessionScope.getOrNull<ScopeOnlyUserSessionViewModel>() == null) {
+            "@Scope alone should not define a ViewModel"
+        }
+
+        val namedScope = koin.createScope("scope-only-named-1", named("scope_only_named"))
+        check(namedScope.get<NamedScopeOnlyData>() === namedScope.get<NamedScopeOnlyData>()) { "named scope" }
+
+        val adminScope = koin.createScope<AdminSession>("admin-scope-only")
+        check(adminScope.get<ScopedAudit>() === adminScope.get<ScopedAudit>()) { "@Module function" }
+    }
 }

@@ -1,0 +1,90 @@
+FILE: test.kt
+    package testpkg
+
+    public final class MyScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/MyScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Clock : R|kotlin/Any| {
+        public constructor(): R|testpkg/Clock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Ticker : R|kotlin/Any| {
+        public constructor(): R|testpkg/Ticker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final class Provided : R|kotlin/Any| {
+        public constructor(): R|testpkg/Provided| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(name = String(session)) public final class NamedProvided : R|kotlin/Any| {
+        public constructor(): R|testpkg/NamedProvided| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun ticker(): R|testpkg/Ticker| {
+        ^ticker R|testpkg/Ticker.Ticker|()
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(testpkg))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun clock(): R|testpkg/Clock| {
+            ^clock R|testpkg/Clock.Clock|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) @R|org/koin/core/annotation/Scoped|() public final class Consumer : R|kotlin/Any| {
+        public constructor(provided: R|testpkg/Provided|, clock: R|testpkg/Clock|, ticker: R|testpkg/Ticker|): R|testpkg/Consumer| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val provided: R|testpkg/Provided| = R|<local>/provided|
+            public get(): R|testpkg/Provided|
+
+        public final val clock: R|testpkg/Clock| = R|<local>/clock|
+            public get(): R|testpkg/Clock|
+
+        public final val ticker: R|testpkg/Ticker| = R|<local>/ticker|
+            public get(): R|testpkg/Ticker|
+
+    }
+    @R|org/koin/core/annotation/Scope|(name = String(session)) @R|org/koin/core/annotation/Scoped|() public final class NamedConsumer : R|kotlin/Any| {
+        public constructor(provided: R|testpkg/NamedProvided|): R|testpkg/NamedConsumer| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val provided: R|testpkg/NamedProvided| = R|<local>/provided|
+            public get(): R|testpkg/NamedProvided|
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|testpkg/AppModule|))) public final object MyApp : R|kotlin/Any| {
+        private constructor(): R|testpkg/MyApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/plugin/module/dsl/startKoin|<R|testpkg/MyApp|>(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@startKoin Unit
+        }
+        )
+    }
+FILE: testpkg/testpkgAppModuleModule.kt
+    package testpkg
+
+    public final fun R|testpkg/AppModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/testpkgAppModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_testpkg_AppModule__clock(contributed: R|testpkg/Clock|): R|kotlin/Unit|

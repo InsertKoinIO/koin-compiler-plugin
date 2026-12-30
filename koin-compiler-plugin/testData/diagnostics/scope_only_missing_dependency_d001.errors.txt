@@ -1,0 +1,3 @@
+[Koin][KOIN-D001] Missing dependency: testpkg.Missing
+  required by: testpkg.NeedsMissing (parameter 'missing')
+  in module: testpkg

@@ -861,7 +861,6 @@ buildFactory(MyInjectable::class, null) { scope, params ->
 ```kotlin
 class MyScope
 
-@Scoped
 @Scope(MyScope::class)
 class SessionData
 ```
@@ -875,7 +874,27 @@ scope<MyScope> {
 }
 ```
 
-`@Scope` needs a definition annotation next to it (`@Scoped`, `@Factory`…). `@Scope` alone generates nothing and the plugin reports `KOIN-W016`. A future release makes `@Scope` alone a scoped definition, as Koin Annotations (KSP) does.
+`@Scope` alone declares a scoped definition (1.3.0+), as Koin Annotations (KSP) does. `@Scope(MyScope::class) @Scoped` generates the same code, and stays valid. A definition annotation next to `@Scope` decides the type instead: `@Scope(MyScope::class) @Factory` is a factory in that scope.
+
+The rule is the same on a class, a top-level function and a function of a `@Module` class, with a typed scope or a named one (`@Scope(name = "session")`).
+
+`@Scope` alone generates no definition in these cases:
+
+| Declaration | What the plugin does |
+|---|---|
+| A class with `@Scope` and no argument, or a class that names itself (`@Scope(X::class) class X`) | Nothing: it marks a scope. One line under `userLogs` |
+| A function that returns its own scope class (`@Scope(X::class) fun x(): X`) | Nothing: it marks a scope. One line under `userLogs` |
+| A ViewModel | `KOIN-W016`: its scope would keep one instance. Add `@KoinViewModel`, or `@Scoped` to keep one instance per scope |
+| A Worker | `KOIN-W016`: WorkManager creates it, no scope resolves it. Use `@KoinWorker` and remove `@Scope` |
+| A function with `@Scope` and no argument | `KOIN-W016`: add `@Scope(MyScope::class)` or `@Scope(name = "...")` |
+| What Koin cannot build: a private or protected declaration or constructor, an inner or local class, a class with no primary constructor, a `suspend` function, a function with a receiver or context parameters, a return type that is `Unit` or not a class | `KOIN-W016` |
+| A function of a `@Module` class with no declared return type (`fun clock() = Clock()`) | `KOIN-W016`: a module that includes this one could not see the definition. Declare the return type, or add `@Scoped` |
+| A function a `@Module` class inherits from a base class | `KOIN-W016`, for the same reason. Add `@Scoped`, or declare the function in the `@Module` class itself |
+| An interface, an abstract class, an object, a `@Module` class | Nothing |
+
+The last two rows apply to `@Scope` alone only: with `@Scoped` next to it, both functions are definitions, in their module and in the modules that include it.
+
+One limit across Gradle modules, for functions. `@Scope` + `@Scoped` does not have it: a module compiled with a plugin before 1.3.0 does not see a `@Scope`-only function of a 1.3.0 library, top-level or in a `@Module` class. A library that such modules consume keeps `@Scoped` next to `@Scope` on its functions. A `@Scope`-only class is seen by every version.
 
 ### 5.2 Scope Archetypes
 

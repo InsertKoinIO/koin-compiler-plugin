@@ -154,6 +154,7 @@ These annotations can be applied to **classes**, **functions inside @Module clas
 | `@Single` / `@Singleton` | Generates `single { }` definition |
 | `@Factory` | Generates `factory { }` definition |
 | `@Scoped` | Generates `scoped { }` definition |
+| `@Scope(MyScope::class)` alone | Generates `scoped { }` in that scope (1.3.0+), same as `@Scope` + `@Scoped`. A scope marker is not a definition; a ViewModel, a Worker, what Koin cannot build, and a `@Module` function with no declared return type or inherited get `KOIN-W016` — table in [docs/TRANSFORMATIONS.md](docs/TRANSFORMATIONS.md#51-scope-on-class) |
 | `@KoinViewModel` | Generates `viewModel { }` definition |
 | `@KoinWorker` | Generates `worker { }` definition |
 
@@ -217,6 +218,8 @@ cd test-apps
 
 **Lint rules.** Fix new detekt findings in the code; never add them to a baseline. Regenerate a baseline (`./gradlew detektBaselineMain detektBaselineTest detektBaselineTestFixtures`) only to drop findings you fixed. `-PdetektAutoCorrect` also rewrites code that is already baselined (verified: 14 unrelated lines in `KoinGradlePlugin.kt`), so scope it to one module and keep only your own hunks. `testData/` is never linted or reformatted — golden files pin its source positions.
 
+**A baselined finding can come back when you edit near it.** The baseline identifies some findings by the function's body text (`FunctionExpressionBody`) or by the file's whole import list (`ImportOrdering`). Adding a branch to `getDefinitionType`, or one import to `KoinModuleFirGenerator.kt`, reported the parked finding as new (seen 2026-12-29). It then has to be fixed in the code, not re-baselined.
+
 ## Test Structure
 
 ```
@@ -251,6 +254,8 @@ Test classes are generated: `generateTests` (runs before `compileTestKotlin` whe
 **Give annotated top-level functions in `testData/` an explicit return type.** `@Single fun provideX() = X()` crashes the harness in FIR ("Unexpected returnTypeRef ... FirImplicitTypeRef", `KoinModuleFirGenerator` reading `resolvedReturnTypeRef` before implicit types resolve). Seen in a multi-module box test on the harness's Kotlin 2.3.20; real builds on 2.4.0 and 2.4.20 compile it.
 
 **Box tests ignore Koin diagnostics.** `AbstractJvmBoxTest` never reads the captured `[Koin][KOIN-…]` messages, so a box test compiles and runs even when the plugin reports KOIN-D001. A box test proves runtime behavior only; prove a compile-safety outcome with a `diagnostics/` or `crossmodule/` test.
+
+**The harness does not run the default hint path.** It always sets `debugLogs = true`, and the log line that ends `getTopLevelCallableIds` (`KoinModuleFirGenerator`) then computes the definition lists before annotation arguments and implicit return types resolve. Measured on a `@Scope` + `@Scoped` class (2026-12-29, Kotlin 2.5.0, `test-apps`): its hint is `definition_scoped(X)` with `debugLogs`, and `definition_scoped(X; Scope)` without, in a real build too. A top-level definition function with an implicit return type can lose its hint in the harness and keep it in a default build. Check a hint's shape in `test-apps` or `playground-apps/app-kmp-klib-hints` with `debugLogs` off (`klib dump-signatures`, `javap -p`), not in a golden file.
 
 ## PR Guards — check on EVERY pull request
 

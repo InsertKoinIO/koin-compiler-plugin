@@ -1,0 +1,3 @@
+[Koin][KOIN-D001] Missing dependency: testpkg.BareMarker
+  required by: testpkg.NeedsMarker (parameter 'marker')
+  in module: testpkg

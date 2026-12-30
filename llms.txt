@@ -144,6 +144,7 @@ Apply to classes, to functions inside `@Module` classes, or to top-level functio
 | `@Singleton` / `@Single` | `single { }` |
 | `@Factory` | `factory { }` |
 | `@Scoped` | `scoped { }` |
+| `@Scope(MyScope::class)` alone | `scoped { }` in that scope (1.3.0+), same as `@Scope` + `@Scoped`. Not for a ViewModel or a Worker (`KOIN-W016`) |
 | `@KoinViewModel` | `viewModel { }` |
 | `@KoinWorker` | `worker { }` |
 

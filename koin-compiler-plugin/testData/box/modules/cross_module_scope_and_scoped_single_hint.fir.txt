@@ -1,0 +1,45 @@
+Module: lib
+FILE: Lib.kt
+    package lib
+
+    public final class LibScope : R|kotlin/Any| {
+        public constructor(): R|lib/LibScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) @R|org/koin/core/annotation/Scoped|() public final class ExplicitPair : R|kotlin/Any| {
+        public constructor(): R|lib/ExplicitPair| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: org/koin/plugin/hints/libExplicitPairDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_scoped(contributed: R|lib/ExplicitPair|): R|kotlin/Unit|
+Module: app
+FILE: appmodule.kt
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: test.kt
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/AppModule.AppModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval scope: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(s), R|org/koin/core/qualifier/named|<R|lib/LibScope|>())
+        when () {
+            !==(R|<local>/scope|.R|org/koin/core/scope/Scope.get|<R|lib/ExplicitPair|>(), R|<local>/scope|.R|org/koin/core/scope/Scope.get|<R|lib/ExplicitPair|>()) ->  {
+                ^box String(FAIL: explicit pair is not scoped)
+            }
+        }
+
+        ^box String(OK)
+    }
+FILE: /appModuleModule.kt
+    public final fun R|AppModule|.module(): R|org/koin/core/module/Module|

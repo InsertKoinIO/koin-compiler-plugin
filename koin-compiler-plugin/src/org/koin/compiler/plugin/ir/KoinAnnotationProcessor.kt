@@ -275,9 +275,12 @@ class KoinAnnotationProcessor(
             val scanPackages = if (hasComponentScan) getComponentScanPackages(declaration) else emptyList()
             val definitionFunctions = collectDefinitionFunctions(declaration)
             if (!declaration.isExpect) {
-                declaration.declarations.filterIsInstance<IrSimpleFunction>()
-                    .filterNot { it.isFakeOverride }
-                    .forEach(::warnOnScopeAnnotationMisuse)
+                val (inherited, declared) = declaration.declarations.filterIsInstance<IrSimpleFunction>()
+                    .partition { it.isFakeOverride }
+                declared.forEach(::warnOnScopeAnnotationMisuse)
+                // An inherited function has no source in this class: its KOIN-W016 points at the module
+                inherited.filter { getDefinitionType(it) == null }
+                    .forEach { function -> scopeWithoutDefinition(function)?.let { reportAt(it, declaration) } }
             }
             val includedModules = getModuleIncludes(declaration)
             val moduleCreatedAtStart = getModuleCreatedAtStart(declaration)
@@ -329,9 +332,7 @@ class KoinAnnotationProcessor(
             return
         }
 
-        val isInstantiableClass = declaration.isClass &&
-            declaration.modality != Modality.ABSTRACT && declaration.modality != Modality.SEALED
-        if (!hasModule && isInstantiableClass) {
+        if (!hasModule && isInstantiableClass(declaration)) {
             warnOnScopeAnnotationMisuse(declaration)
         }
 
@@ -387,12 +388,25 @@ class KoinAnnotationProcessor(
     private fun warnOnScopeAnnotationMisuse(declaration: IrDeclaration) {
         val definitionType = getDefinitionType(declaration)
         val diagnostic = when {
-            definitionType == null && declaration.hasAnnotation(KoinAnnotationFqNames.SCOPE) ->
-                KoinDiagnostic.ScopeWithoutDefinition(describeForDiagnostic(declaration))
+            definitionType == null -> scopeWithoutDefinition(declaration)
             definitionType == DefinitionType.SCOPED && hasNoScope(declaration) ->
                 KoinDiagnostic.ScopedWithoutScope(describeForDiagnostic(declaration))
-            else -> return
+            else -> null
+        } ?: return
+        reportAt(diagnostic, declaration)
+    }
+
+    /** KOIN-W016 when `@Scope` alone does not define [declaration]. A scope marker gets a `userLogs` line instead. */
+    private fun scopeWithoutDefinition(declaration: IrDeclaration): KoinDiagnostic? {
+        val described = describeForDiagnostic(declaration)
+        val scopeOnly = scopeOnlyKind(declaration)
+        if (scopeOnly == ScopeOnly.MARKER) {
+            KoinPluginLogger.user { "@Scope on $described: scope marker, no definition" }
         }
+        return scopeOnly?.cause?.let { KoinDiagnostic.ScopeWithoutDefinition(described, it) }
+    }
+
+    private fun reportAt(diagnostic: KoinDiagnostic, declaration: IrDeclaration) {
         val origin = SourceOrigin.of(declaration)
         KoinPluginLogger.report(diagnostic, origin.filePath, origin.line ?: -1, origin.column ?: -1)
     }
@@ -410,27 +424,27 @@ class KoinAnnotationProcessor(
     /**
      * Get the actual annotation name used on the declaration
      */
-    private fun getDefinitionAnnotationName(declaration: IrDeclaration): String? {
-        return when {
-            declaration.hasAnnotation(KoinAnnotationFqNames.SINGLETON) -> "Singleton"
-            declaration.hasAnnotation(KoinAnnotationFqNames.SINGLE) -> "Single"
-            declaration.hasAnnotation(KoinAnnotationFqNames.FACTORY) -> "Factory"
-            declaration.hasAnnotation(KoinAnnotationFqNames.SCOPED) -> "Scoped"
-            declaration.hasAnnotation(KoinAnnotationFqNames.KOIN_VIEW_MODEL) -> "KoinViewModel"
-            declaration.hasAnnotation(KoinAnnotationFqNames.KOIN_WORKER) -> "KoinWorker"
-            // Scope archetype annotations
-            declaration.hasAnnotation(KoinAnnotationFqNames.VIEW_MODEL_SCOPE) -> "ViewModelScope"
-            declaration.hasAnnotation(KoinAnnotationFqNames.ACTIVITY_SCOPE) -> "ActivityScope"
-            declaration.hasAnnotation(KoinAnnotationFqNames.ACTIVITY_RETAINED_SCOPE) -> "ActivityRetainedScope"
-            declaration.hasAnnotation(KoinAnnotationFqNames.FRAGMENT_SCOPE) -> "FragmentScope"
-            declaration.hasAnnotation(KoinAnnotationFqNames.JAKARTA_SINGLETON) -> "jakarta.inject.Singleton"
-            declaration.hasAnnotation(KoinAnnotationFqNames.JAKARTA_INJECT) -> "jakarta.inject.Inject"
-            declaration.hasAnnotation(KoinAnnotationFqNames.JAVAX_SINGLETON) -> "javax.inject.Singleton"
-            declaration.hasAnnotation(KoinAnnotationFqNames.JAVAX_INJECT) -> "javax.inject.Inject"
-            // JSR-330: @Inject on constructor
-            declaration is IrClass && hasInjectConstructor(declaration) -> "Inject constructor"
-            else -> null
-        }
+    private fun getDefinitionAnnotationName(declaration: IrDeclaration): String? = when {
+        declaration.hasAnnotation(KoinAnnotationFqNames.SINGLETON) -> "Singleton"
+        declaration.hasAnnotation(KoinAnnotationFqNames.SINGLE) -> "Single"
+        declaration.hasAnnotation(KoinAnnotationFqNames.FACTORY) -> "Factory"
+        declaration.hasAnnotation(KoinAnnotationFqNames.SCOPED) -> "Scoped"
+        declaration.hasAnnotation(KoinAnnotationFqNames.KOIN_VIEW_MODEL) -> "KoinViewModel"
+        declaration.hasAnnotation(KoinAnnotationFqNames.KOIN_WORKER) -> "KoinWorker"
+        // Scope archetype annotations
+        declaration.hasAnnotation(KoinAnnotationFqNames.VIEW_MODEL_SCOPE) -> "ViewModelScope"
+        declaration.hasAnnotation(KoinAnnotationFqNames.ACTIVITY_SCOPE) -> "ActivityScope"
+        declaration.hasAnnotation(KoinAnnotationFqNames.ACTIVITY_RETAINED_SCOPE) -> "ActivityRetainedScope"
+        declaration.hasAnnotation(KoinAnnotationFqNames.FRAGMENT_SCOPE) -> "FragmentScope"
+        declaration.hasAnnotation(KoinAnnotationFqNames.JAKARTA_SINGLETON) -> "jakarta.inject.Singleton"
+        declaration.hasAnnotation(KoinAnnotationFqNames.JAKARTA_INJECT) -> "jakarta.inject.Inject"
+        declaration.hasAnnotation(KoinAnnotationFqNames.JAVAX_SINGLETON) -> "javax.inject.Singleton"
+        declaration.hasAnnotation(KoinAnnotationFqNames.JAVAX_INJECT) -> "javax.inject.Inject"
+        // JSR-330: @Inject on constructor
+        declaration is IrClass && hasInjectConstructor(declaration) -> "Inject constructor"
+        // `@Scope` alone, last as in getDefinitionType
+        declaration.hasAnnotation(KoinAnnotationFqNames.SCOPE) -> "Scope"
+        else -> null
     }
 
     /** Log definition annotation discovery details at user log level. */
@@ -514,30 +528,150 @@ class KoinAnnotationProcessor(
         return value?.takeIf { it.isNotEmpty() }
     }
 
-    private fun getDefinitionType(declaration: IrDeclaration): DefinitionType? {
-        return when {
-            // Koin annotations
-            declaration.hasAnnotation(KoinAnnotationFqNames.SINGLETON) -> DefinitionType.SINGLE
-            declaration.hasAnnotation(KoinAnnotationFqNames.SINGLE) -> DefinitionType.SINGLE
-            declaration.hasAnnotation(KoinAnnotationFqNames.FACTORY) -> DefinitionType.FACTORY
-            declaration.hasAnnotation(KoinAnnotationFqNames.SCOPED) -> DefinitionType.SCOPED
-            declaration.hasAnnotation(KoinAnnotationFqNames.KOIN_VIEW_MODEL) -> DefinitionType.VIEW_MODEL
-            declaration.hasAnnotation(KoinAnnotationFqNames.KOIN_WORKER) -> DefinitionType.WORKER
-            // Scope archetype annotations imply SCOPED definition
-            declaration.hasAnnotation(KoinAnnotationFqNames.VIEW_MODEL_SCOPE) -> DefinitionType.SCOPED
-            declaration.hasAnnotation(KoinAnnotationFqNames.ACTIVITY_SCOPE) -> DefinitionType.SCOPED
-            declaration.hasAnnotation(KoinAnnotationFqNames.ACTIVITY_RETAINED_SCOPE) -> DefinitionType.SCOPED
-            declaration.hasAnnotation(KoinAnnotationFqNames.FRAGMENT_SCOPE) -> DefinitionType.SCOPED
-            // JSR-330 annotations (jakarta.inject)
-            declaration.hasAnnotation(KoinAnnotationFqNames.JAKARTA_SINGLETON) -> DefinitionType.SINGLE
-            declaration.hasAnnotation(KoinAnnotationFqNames.JAKARTA_INJECT) -> DefinitionType.FACTORY // @Inject on class generates factory
-            // JSR-330 annotations (javax.inject) - legacy package
-            declaration.hasAnnotation(KoinAnnotationFqNames.JAVAX_SINGLETON) -> DefinitionType.SINGLE
-            declaration.hasAnnotation(KoinAnnotationFqNames.JAVAX_INJECT) -> DefinitionType.FACTORY // @Inject on class generates factory
-            // JSR-330: @Inject on constructor also generates factory
-            declaration is IrClass && hasInjectConstructor(declaration) -> DefinitionType.FACTORY
+    private fun getDefinitionType(declaration: IrDeclaration): DefinitionType? = when {
+        // Koin annotations
+        declaration.hasAnnotation(KoinAnnotationFqNames.SINGLETON) -> DefinitionType.SINGLE
+        declaration.hasAnnotation(KoinAnnotationFqNames.SINGLE) -> DefinitionType.SINGLE
+        declaration.hasAnnotation(KoinAnnotationFqNames.FACTORY) -> DefinitionType.FACTORY
+        declaration.hasAnnotation(KoinAnnotationFqNames.SCOPED) -> DefinitionType.SCOPED
+        declaration.hasAnnotation(KoinAnnotationFqNames.KOIN_VIEW_MODEL) -> DefinitionType.VIEW_MODEL
+        declaration.hasAnnotation(KoinAnnotationFqNames.KOIN_WORKER) -> DefinitionType.WORKER
+        // Scope archetype annotations imply SCOPED definition
+        declaration.hasAnnotation(KoinAnnotationFqNames.VIEW_MODEL_SCOPE) -> DefinitionType.SCOPED
+        declaration.hasAnnotation(KoinAnnotationFqNames.ACTIVITY_SCOPE) -> DefinitionType.SCOPED
+        declaration.hasAnnotation(KoinAnnotationFqNames.ACTIVITY_RETAINED_SCOPE) -> DefinitionType.SCOPED
+        declaration.hasAnnotation(KoinAnnotationFqNames.FRAGMENT_SCOPE) -> DefinitionType.SCOPED
+        // JSR-330 annotations (jakarta.inject)
+        declaration.hasAnnotation(KoinAnnotationFqNames.JAKARTA_SINGLETON) -> DefinitionType.SINGLE
+        declaration.hasAnnotation(KoinAnnotationFqNames.JAKARTA_INJECT) -> DefinitionType.FACTORY // @Inject on class generates factory
+        // JSR-330 annotations (javax.inject) - legacy package
+        declaration.hasAnnotation(KoinAnnotationFqNames.JAVAX_SINGLETON) -> DefinitionType.SINGLE
+        declaration.hasAnnotation(KoinAnnotationFqNames.JAVAX_INJECT) -> DefinitionType.FACTORY // @Inject on class generates factory
+        // JSR-330: @Inject on constructor also generates factory
+        declaration is IrClass && hasInjectConstructor(declaration) -> DefinitionType.FACTORY
+        // `@Scope` alone is a scoped definition. Last: any annotation above decides first.
+        scopeOnlyKind(declaration) == ScopeOnly.DEFINITION -> DefinitionType.SCOPED
+        else -> null
+    }
+
+    /**
+     * What `@Scope` with no definition annotation means on a declaration: see [scopeOnlyKind].
+     * [cause] is the KOIN-W016 it gets when it is neither a definition nor a scope marker.
+     */
+    private enum class ScopeOnly(val cause: KoinDiagnostic.ScopeWithoutDefinition.Cause? = null) {
+        DEFINITION,
+        MARKER,
+        VIEW_MODEL(KoinDiagnostic.ScopeWithoutDefinition.Cause.VIEW_MODEL),
+        WORKER(KoinDiagnostic.ScopeWithoutDefinition.Cause.WORKER),
+        NOT_BUILDABLE(KoinDiagnostic.ScopeWithoutDefinition.Cause.NOT_BUILDABLE),
+        NO_SCOPE(KoinDiagnostic.ScopeWithoutDefinition.Cause.NO_SCOPE),
+        UNDECLARED_RETURN_TYPE(KoinDiagnostic.ScopeWithoutDefinition.Cause.UNDECLARED_RETURN_TYPE),
+        INHERITED(KoinDiagnostic.ScopeWithoutDefinition.Cause.INHERITED),
+    }
+
+    /**
+     * What `@Scope` means on [declaration] once no definition annotation decided. It declares a scoped
+     * definition, as `@Scope` + `@Scoped` does, unless the declaration only marks a scope or cannot be
+     * one. Null without `@Scope`, and for what `@Scope` never defines: an interface, an abstract class,
+     * an object, a `@Module` class.
+     *
+     * A ViewModel and a Worker are left out on purpose: a scoped ViewModel is kept by its scope after
+     * `onCleared`, and WorkManager never resolves a Worker from a scope. Both keep KOIN-W016.
+     *
+     * The FIR hint producer applies the same rule to what it can read: keep
+     * `KoinModuleFirGenerator.isScopeOnlyDefinitionClass` in step with it.
+     */
+    private fun scopeOnlyKind(declaration: IrDeclaration): ScopeOnly? {
+        if (!declaration.hasAnnotation(KoinAnnotationFqNames.SCOPE)) return null
+        val scopeClass = getScopeClass(declaration)
+        val namesScope = scopeClass != null || getScopeName(declaration) != null
+        return when (declaration) {
+            is IrClass -> classScopeOnlyKind(declaration, scopeClass, namesScope)
+            is IrSimpleFunction -> functionScopeOnlyKind(declaration, scopeClass, namesScope)
             else -> null
         }
+    }
+
+    private fun classScopeOnlyKind(irClass: IrClass, scopeClass: IrClass?, namesScope: Boolean): ScopeOnly? {
+        val constructor = irClass.primaryConstructor
+        val buildable = !irClass.isInner && !irClass.isLocal && !isOutOfReach(irClass.visibility) &&
+            constructor != null && !isOutOfReach(constructor.visibility)
+        return when {
+            !isInstantiableClass(irClass) || irClass.hasAnnotation(KoinAnnotationFqNames.MODULE) -> null
+            // No scope named, or its own scope: the class marks a scope, it is not defined in one
+            !namesScope || isSameClass(scopeClass, irClass) -> ScopeOnly.MARKER
+            else -> viewModelOrWorker(irClass) ?: if (buildable) ScopeOnly.DEFINITION else ScopeOnly.NOT_BUILDABLE
+        }
+    }
+
+    private fun functionScopeOnlyKind(
+        function: IrSimpleFunction,
+        scopeClass: IrClass?,
+        namesScope: Boolean,
+    ): ScopeOnly {
+        val returnClass = function.returnType.classifierOrNull?.owner as? IrClass
+        // A definition calls the function with what Koin resolves: no receiver, no coroutine
+        val callable = !function.isSuspend && !isOutOfReach(function.visibility) && function.parameters.none {
+            it.kind == org.jetbrains.kotlin.ir.declarations.IrParameterKind.ExtensionReceiver ||
+                it.kind == org.jetbrains.kotlin.ir.declarations.IrParameterKind.Context
+        }
+        return when {
+            // A function cannot mark a scope: `@Scope` with no argument on it is a mistake
+            !namesScope -> ScopeOnly.NO_SCOPE
+            returnClass == null || function.returnType.isUnit() || !callable -> ScopeOnly.NOT_BUILDABLE
+            isSameClass(scopeClass, returnClass) -> ScopeOnly.MARKER
+            else -> viewModelOrWorker(returnClass) ?: unseenModuleFunction(function) ?: ScopeOnly.DEFINITION
+        }
+    }
+
+    /**
+     * Why a `@Scope`-only function of a `@Module` class is not a definition, or null when it is one.
+     * A module that includes this one counts the function only when its `moduledef_*` hint exists: it
+     * cannot tell otherwise (the return type may be a ViewModel through a class it does not see, or
+     * the module's plugin may predate the rule). FIR declares no hint for a return type that is not
+     * declared, nor for an inherited function, so the module's own compilation leaves them out too:
+     * both sides read the same hint and agree. Not asked of an annotation that decides the type
+     * (`@Scope` + `@Scoped`), which needs no proof.
+     */
+    private fun unseenModuleFunction(function: IrSimpleFunction): ScopeOnly? {
+        val moduleClass = function.parentClassOrNull
+            ?.takeIf { it.hasAnnotation(KoinAnnotationFqNames.MODULE) && !it.isExpect } ?: return null
+        return when {
+            hasModuleDefinitionHint(moduleClass, function) -> null
+            function.isFakeOverride -> ScopeOnly.INHERITED
+            else -> ScopeOnly.UNDECLARED_RETURN_TYPE
+        }
+    }
+
+    /** [ScopeOnly.VIEW_MODEL] or [ScopeOnly.WORKER] when [provided] is one, by any supertype. */
+    private fun viewModelOrWorker(provided: IrClass): ScopeOnly? = when {
+        hasSupertype(provided, KoinPluginConstants.VIEW_MODEL_FQ_NAME) -> ScopeOnly.VIEW_MODEL
+        hasSupertype(provided, KoinPluginConstants.WORKER_FQ_NAME) -> ScopeOnly.WORKER
+        else -> null
+    }
+
+    /** Private or protected: the generated module, in a file of its own, cannot call it. */
+    private fun isOutOfReach(visibility: org.jetbrains.kotlin.descriptors.DescriptorVisibility): Boolean =
+        visibility == org.jetbrains.kotlin.descriptors.DescriptorVisibilities.PRIVATE ||
+            visibility == org.jetbrains.kotlin.descriptors.DescriptorVisibilities.PROTECTED
+
+    private fun isSameClass(a: IrClass?, b: IrClass): Boolean =
+        a != null && (a == b || (a.fqNameWhenAvailable != null && a.fqNameWhenAvailable == b.fqNameWhenAvailable))
+
+    private fun isInstantiableClass(declaration: IrClass): Boolean = declaration.isClass &&
+        declaration.modality != Modality.ABSTRACT && declaration.modality != Modality.SEALED
+
+    /** True when [irClass] is [fqName] or inherits it, however far up. */
+    private fun hasSupertype(irClass: IrClass, fqName: String): Boolean {
+        val seen = mutableSetOf<IrClass>()
+        val pending = ArrayDeque(listOf(irClass))
+        while (pending.isNotEmpty()) {
+            val current = pending.removeLast()
+            if (!seen.add(current)) continue
+            if (current.fqNameWhenAvailable?.asString() == fqName) return true
+            current.superTypes.mapNotNullTo(pending) { it.classOrNull?.owner }
+        }
+        return false
     }
 
     /**
@@ -2343,6 +2477,20 @@ class KoinAnnotationProcessor(
         return matchingFunctions
     }
 
+    /** A declaration whose `scoped` type can only come from `@Scope` alone. */
+    private fun isScopeOnly(declaration: IrDeclaration): Boolean =
+        declaration.hasAnnotation(KoinAnnotationFqNames.SCOPE) &&
+            !declaration.hasAnnotation(KoinAnnotationFqNames.SCOPED) && getScopeArchetype(declaration) == null
+
+    private fun hasModuleDefinitionHint(moduleIrClass: IrClass, function: IrSimpleFunction): Boolean {
+        val moduleClassId = moduleIrClass.classId ?: return false
+        val hintName = KoinModuleFirGenerator.moduleDefinitionHintFunctionName(
+            KoinModuleFirGenerator.sanitizeModuleIdForHint(moduleClassId),
+            function.name.asString(),
+        )
+        return cachedReferenceFunctions(CallableId(KoinModuleFirGenerator.HINTS_PACKAGE, hintName)).isNotEmpty()
+    }
+
     /**
      * Discover definition classes from hint functions in dependencies.
      * Used for cross-module @ComponentScan - discovers @KoinViewModel, @Singleton, etc. from other Gradle modules.
@@ -2376,7 +2524,18 @@ class KoinAnnotationProcessor(
                 }
 
                 // Convert hint type to DefinitionType
-                val definitionType = parseDefinitionType(defType) ?: continue
+                val hintedType = parseDefinitionType(defType) ?: continue
+                // A `definition_scoped` hint for `@Scope` alone is declared in FIR before the arguments of
+                // `@Scope` resolve, so the producer cannot tell a class that is its own scope. Re-apply the
+                // rule on the resolved class. Only for `@Scope` alone: any other hint keeps its type.
+                val definitionType = if (hintedType == DefinitionType.SCOPED && isScopeOnly(defClass)) {
+                    getDefinitionType(defClass) ?: run {
+                        KoinPluginLogger.debug { "    Skipping ${defClass.name} - @Scope alone, not a definition" }
+                        null
+                    }
+                } else {
+                    hintedType
+                } ?: continue
 
                 // Extract bindings from hint parameters (encoded by FIR as binding0, binding1, ...).
                 // This is critical for cross-module discovery — reading the IR class's supertypes
@@ -2540,6 +2699,7 @@ class KoinAnnotationProcessor(
         val moduleFunctions = collectDefinitionFunctions(moduleIrClass)
         KoinPluginLogger.debug { "      Module functions: ${moduleFunctions.size} (${moduleFunctions.joinToString { it.irFunction.name.asString() }})" }
         for (defFunc in moduleFunctions) {
+            // A `@Scope`-only function is here only if its `moduledef_*` hint exists: see unseenModuleFunction
             val hintBindings = discoverModuleFunctionBindingsFromHint(moduleIrClass, defFunc)
             val bindings = if (hintBindings.isNotEmpty()) hintBindings else defFunc.bindings
             definitions.add(Definition.FunctionDef(

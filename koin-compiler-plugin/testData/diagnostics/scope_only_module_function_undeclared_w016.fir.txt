@@ -1,0 +1,112 @@
+FILE: test.kt
+    package testpkg
+
+    public final class MyScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/MyScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Implicit : R|kotlin/Any| {
+        public constructor(): R|testpkg/Implicit| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Inherited : R|kotlin/Any| {
+        public constructor(): R|testpkg/Inherited| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Declared : R|kotlin/Any| {
+        public constructor(): R|testpkg/Declared| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class PairImplicit : R|kotlin/Any| {
+        public constructor(): R|testpkg/PairImplicit| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class PairInherited : R|kotlin/Any| {
+        public constructor(): R|testpkg/PairInherited| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public open class BaseModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/BaseModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun inherited(): R|testpkg/Inherited| {
+            ^inherited R|testpkg/Inherited.Inherited|()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) @R|org/koin/core/annotation/Scoped|() public final fun pairInherited(): R|testpkg/PairInherited| {
+            ^pairInherited R|testpkg/PairInherited.PairInherited|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(testpkg))) public final class AppModule : R|testpkg/BaseModule| {
+        public constructor(): R|testpkg/AppModule| {
+            super<R|testpkg/BaseModule|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun implicit(): R|testpkg/Implicit| {
+            ^implicit R|testpkg/Implicit.Implicit|()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun declared(): R|testpkg/Declared| {
+            ^declared R|testpkg/Declared.Declared|()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) @R|org/koin/core/annotation/Scoped|() public final fun pairImplicit(): R|testpkg/PairImplicit| {
+            ^pairImplicit R|testpkg/PairImplicit.PairImplicit|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) @R|org/koin/core/annotation/Scoped|() public final class Screen : R|kotlin/Any| {
+        public constructor(implicit: R|testpkg/Implicit|, inherited: R|testpkg/Inherited|, declared: R|testpkg/Declared|, pairImplicit: R|testpkg/PairImplicit|, pairInherited: R|testpkg/PairInherited|): R|testpkg/Screen| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val implicit: R|testpkg/Implicit| = R|<local>/implicit|
+            public get(): R|testpkg/Implicit|
+
+        public final val inherited: R|testpkg/Inherited| = R|<local>/inherited|
+            public get(): R|testpkg/Inherited|
+
+        public final val declared: R|testpkg/Declared| = R|<local>/declared|
+            public get(): R|testpkg/Declared|
+
+        public final val pairImplicit: R|testpkg/PairImplicit| = R|<local>/pairImplicit|
+            public get(): R|testpkg/PairImplicit|
+
+        public final val pairInherited: R|testpkg/PairInherited| = R|<local>/pairInherited|
+            public get(): R|testpkg/PairInherited|
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|testpkg/AppModule|))) public final object MyApp : R|kotlin/Any| {
+        private constructor(): R|testpkg/MyApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/plugin/module/dsl/startKoin|<R|testpkg/MyApp|>(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@startKoin Unit
+        }
+        )
+    }
+FILE: testpkg/testpkgAppModuleModule.kt
+    package testpkg
+
+    public final fun R|testpkg/AppModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/testpkgAppModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_testpkg_AppModule__declared(contributed: R|testpkg/Declared|): R|kotlin/Unit|

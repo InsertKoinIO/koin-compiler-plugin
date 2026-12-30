@@ -1,0 +1,117 @@
+FILE: test.kt
+    package testpkg
+
+    public final class MyScope : R|kotlin/Any| {
+        public constructor(): R|testpkg/MyScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Implicit : R|kotlin/Any| {
+        public constructor(): R|testpkg/Implicit| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Inherited : R|kotlin/Any| {
+        public constructor(): R|testpkg/Inherited| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Declared : R|kotlin/Any| {
+        public constructor(): R|testpkg/Declared| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class PairImplicit : R|kotlin/Any| {
+        public constructor(): R|testpkg/PairImplicit| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class PairInherited : R|kotlin/Any| {
+        public constructor(): R|testpkg/PairInherited| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public open class BaseModule : R|kotlin/Any| {
+        public constructor(): R|testpkg/BaseModule| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun inherited(): R|testpkg/Inherited| {
+            ^inherited R|testpkg/Inherited.Inherited|()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) @R|org/koin/core/annotation/Scoped|() public final fun pairInherited(): R|testpkg/PairInherited| {
+            ^pairInherited R|testpkg/PairInherited.PairInherited|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class TestModule : R|testpkg/BaseModule| {
+        public constructor(): R|testpkg/TestModule| {
+            super<R|testpkg/BaseModule|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun implicit(): R|testpkg/Implicit| {
+            ^implicit R|testpkg/Implicit.Implicit|()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) public final fun declared(): R|testpkg/Declared| {
+            ^declared R|testpkg/Declared.Declared|()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|testpkg/MyScope|)) @R|org/koin/core/annotation/Scoped|() public final fun pairImplicit(): R|testpkg/PairImplicit| {
+            ^pairImplicit R|testpkg/PairImplicit.PairImplicit|()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|testpkg/TestModule.TestModule|().R|testpkg/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval scope: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(scope), R|org/koin/core/qualifier/named|<R|testpkg/MyScope|>())
+        when () {
+            !=(R|<local>/scope|.R|org/koin/core/scope/Scope.getOrNull|<R|testpkg/Implicit|>(), Null(null)) ->  {
+                ^box String(FAIL: undeclared return type registered)
+            }
+        }
+
+        when () {
+            !=(R|<local>/scope|.R|org/koin/core/scope/Scope.getOrNull|<R|testpkg/Inherited|>(), Null(null)) ->  {
+                ^box String(FAIL: inherited function registered)
+            }
+        }
+
+        when () {
+            ==(R|<local>/scope|.R|org/koin/core/scope/Scope.getOrNull|<R|testpkg/Declared|>(), Null(null)) ->  {
+                ^box String(FAIL: declared function not registered)
+            }
+        }
+
+        when () {
+            ==(R|<local>/scope|.R|org/koin/core/scope/Scope.getOrNull|<R|testpkg/PairImplicit|>(), Null(null)) ->  {
+                ^box String(FAIL: @Scoped function with no declared return type not registered)
+            }
+        }
+
+        when () {
+            ==(R|<local>/scope|.R|org/koin/core/scope/Scope.getOrNull|<R|testpkg/PairInherited|>(), Null(null)) ->  {
+                ^box String(FAIL: inherited @Scoped function not registered)
+            }
+        }
+
+        ^box String(OK)
+    }
+FILE: testpkg/testpkgTestModuleModule.kt
+    package testpkg
+
+    public final fun R|testpkg/TestModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/testpkgTestModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_testpkg_TestModule__declared(contributed: R|testpkg/Declared|): R|kotlin/Unit|

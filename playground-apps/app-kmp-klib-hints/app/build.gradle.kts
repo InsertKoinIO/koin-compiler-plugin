@@ -28,3 +28,13 @@ kotlin {
         }
     }
 }
+
+// -PscopeFalsify=true adds a definition that needs what `@Scope` alone does not define: every target MUST report it.
+if (providers.gradleProperty("scopeFalsify").orNull == "true") {
+    kotlin.sourceSets.getByName("commonMain").kotlin.srcDir("src/scopeFalsify/kotlin")
+}
+
+// -PscopeImplicit=true adds a definition that needs a `@Scope`-only function with an implicit return type.
+if (providers.gradleProperty("scopeImplicit").orNull == "true") {
+    kotlin.sourceSets.getByName("commonMain").kotlin.srcDir("src/scopeImplicit/kotlin")
+}

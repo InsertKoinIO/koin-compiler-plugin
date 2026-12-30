@@ -117,7 +117,8 @@ class KoinLogSeverityTest {
 
         KoinPluginLogger.report(KoinDiagnostic.MissingBinding("T", null, "D", "p", "M", null))
         KoinPluginLogger.report(KoinDiagnostic.UnreachableModule("m", listOf("T")))
-        KoinPluginLogger.report(KoinDiagnostic.ScopeWithoutDefinition("a.T"))
+        val viewModel = KoinDiagnostic.ScopeWithoutDefinition.Cause.VIEW_MODEL
+        KoinPluginLogger.report(KoinDiagnostic.ScopeWithoutDefinition("a.T", viewModel))
         KoinPluginLogger.report(KoinDiagnostic.MissingPropertyValue("k", "D", "M"))
 
         assertEquals(4, rec.reports.size)

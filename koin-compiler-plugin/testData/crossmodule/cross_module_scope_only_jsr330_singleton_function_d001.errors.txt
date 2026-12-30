@@ -1,0 +1,3 @@
+[Koin][KOIN-D001] Missing dependency: lib.LibThing
+  required by: app.NeedsThing (parameter 'thing')
+  in module: app

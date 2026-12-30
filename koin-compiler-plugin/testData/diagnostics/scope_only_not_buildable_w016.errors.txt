@@ -1,0 +1,12 @@
+[Koin][KOIN-W016] testpkg.AppModule.counter() has @Scope but no definition annotation, and no definition is generated for it: Koin cannot build it (a private or protected declaration or constructor, an inner or local class, no primary constructor, a suspend function, a function with a receiver or context parameters, or a return type that is Unit or not a class).
+  Fix the declaration, or remove @Scope if Koin should not define it.
+[Koin][KOIN-W016] testpkg.Hidden has @Scope but no definition annotation, and no definition is generated for it: Koin cannot build it (a private or protected declaration or constructor, an inner or local class, no primary constructor, a suspend function, a function with a receiver or context parameters, or a return type that is Unit or not a class).
+  Fix the declaration, or remove @Scope if Koin should not define it.
+[Koin][KOIN-W016] testpkg.Local has @Scope but no definition annotation, and no definition is generated for it: Koin cannot build it (a private or protected declaration or constructor, an inner or local class, no primary constructor, a suspend function, a function with a receiver or context parameters, or a return type that is Unit or not a class).
+  Fix the declaration, or remove @Scope if Koin should not define it.
+[Koin][KOIN-W016] testpkg.label() has @Scope but no definition annotation, and no definition is generated for it: Koin cannot build it (a private or protected declaration or constructor, an inner or local class, no primary constructor, a suspend function, a function with a receiver or context parameters, or a return type that is Unit or not a class).
+  Fix the declaration, or remove @Scope if Koin should not define it.
+[Koin][KOIN-W016] testpkg.loadSession() has @Scope but no definition annotation, and no definition is generated for it: Koin cannot build it (a private or protected declaration or constructor, an inner or local class, no primary constructor, a suspend function, a function with a receiver or context parameters, or a return type that is Unit or not a class).
+  Fix the declaration, or remove @Scope if Koin should not define it.
+[Koin][KOIN-W016] testpkg.secret() has @Scope but no definition annotation, and no definition is generated for it: Koin cannot build it (a private or protected declaration or constructor, an inner or local class, no primary constructor, a suspend function, a function with a receiver or context parameters, or a return type that is Unit or not a class).
+  Fix the declaration, or remove @Scope if Koin should not define it.

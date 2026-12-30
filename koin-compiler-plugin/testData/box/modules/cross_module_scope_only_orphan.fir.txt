@@ -1,0 +1,153 @@
+Module: lib
+FILE: ViewModel.kt
+    package androidx.lifecycle
+
+    public abstract class ViewModel : R|kotlin/Any| {
+        public constructor(): R|androidx/lifecycle/ViewModel| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: Lib.kt
+    package lib
+
+    public final class LibScope : R|kotlin/Any| {
+        public constructor(): R|lib/LibScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class LibClock : R|kotlin/Any| {
+        public constructor(): R|lib/LibClock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final class TypedOnly : R|kotlin/Any| {
+        public constructor(): R|lib/TypedOnly| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(name = String(named)) public final class NamedOnly : R|kotlin/Any| {
+        public constructor(): R|lib/NamedOnly| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) @R|org/koin/core/annotation/Scoped|() public final class ExplicitPair : R|kotlin/Any| {
+        public constructor(): R|lib/ExplicitPair| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|() public final class BareMarker : R|kotlin/Any| {
+        public constructor(): R|lib/BareMarker| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/SelfScope|)) public final class SelfScope : R|kotlin/Any| {
+        public constructor(): R|lib/SelfScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public abstract class BaseViewModel : R|androidx/lifecycle/ViewModel| {
+        public constructor(): R|lib/BaseViewModel| {
+            super<R|androidx/lifecycle/ViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final class LibViewModel : R|lib/BaseViewModel| {
+        public constructor(): R|lib/LibViewModel| {
+            super<R|lib/BaseViewModel|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final fun libClock(): R|lib/LibClock| {
+        ^libClock R|lib/LibClock.LibClock|()
+    }
+FILE: org/koin/plugin/hints/libExplicitPairDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_scoped(contributed: R|lib/ExplicitPair|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/libTypedOnlyDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_scoped(contributed: R|lib/TypedOnly|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/libNamedOnlyDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_scoped(contributed: R|lib/NamedOnly|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/libSelfScopeDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_scoped(contributed: R|lib/SelfScope|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/lib_libClock_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_scoped(contributed: R|lib/LibClock|, funcref_lib$2flibClock: R|kotlin/Unit|): R|kotlin/Unit|
+Module: app
+FILE: appmodule.kt
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: test.kt
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/AppModule.AppModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval typed: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(t), R|org/koin/core/qualifier/named|<R|lib/LibScope|>())
+        lval namedScope: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(n), R|org/koin/core/qualifier/named|(String(named)))
+        lval self: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(s), R|org/koin/core/qualifier/named|<R|lib/SelfScope|>())
+        when () {
+            !==(R|<local>/typed|.R|org/koin/core/scope/Scope.get|<R|lib/TypedOnly|>(), R|<local>/typed|.R|org/koin/core/scope/Scope.get|<R|lib/TypedOnly|>()) ->  {
+                ^box String(FAIL: typed scope)
+            }
+        }
+
+        when () {
+            !==(R|<local>/namedScope|.R|org/koin/core/scope/Scope.get|<R|lib/NamedOnly|>(), R|<local>/namedScope|.R|org/koin/core/scope/Scope.get|<R|lib/NamedOnly|>()) ->  {
+                ^box String(FAIL: named scope)
+            }
+        }
+
+        when () {
+            !==(R|<local>/typed|.R|org/koin/core/scope/Scope.get|<R|lib/ExplicitPair|>(), R|<local>/typed|.R|org/koin/core/scope/Scope.get|<R|lib/ExplicitPair|>()) ->  {
+                ^box String(FAIL: explicit pair)
+            }
+        }
+
+        when () {
+            !==(R|<local>/typed|.R|org/koin/core/scope/Scope.get|<R|lib/LibClock|>(), R|<local>/typed|.R|org/koin/core/scope/Scope.get|<R|lib/LibClock|>()) ->  {
+                ^box String(FAIL: top-level function)
+            }
+        }
+
+        when () {
+            !=(R|<local>/typed|.R|org/koin/core/scope/Scope.getOrNull|<R|lib/LibViewModel|>(), Null(null)) ->  {
+                ^box String(FAIL: a ViewModel became a scoped definition)
+            }
+        }
+
+        when () {
+            !=(R|<local>/koin|.R|org/koin/core/Koin.getOrNull|<R|lib/BareMarker|>(), Null(null)) ->  {
+                ^box String(FAIL: @Scope with no argument became a definition)
+            }
+        }
+
+        when () {
+            !=(R|<local>/self|.R|org/koin/core/scope/Scope.getOrNull|<R|lib/SelfScope|>(), Null(null)) ->  {
+                ^box String(FAIL: a class that is its own scope became a definition)
+            }
+        }
+
+        ^box String(OK)
+    }
+FILE: /appModuleModule.kt
+    public final fun R|AppModule|.module(): R|org/koin/core/module/Module|

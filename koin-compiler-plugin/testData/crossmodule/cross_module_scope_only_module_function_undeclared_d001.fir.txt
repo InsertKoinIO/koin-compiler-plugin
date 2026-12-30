@@ -1,0 +1,127 @@
+Module: lib
+FILE: Lib.kt
+    package lib
+
+    public final class LibScope : R|kotlin/Any| {
+        public constructor(): R|lib/LibScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class LibImplicit : R|kotlin/Any| {
+        public constructor(): R|lib/LibImplicit| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class LibInherited : R|kotlin/Any| {
+        public constructor(): R|lib/LibInherited| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class LibClock : R|kotlin/Any| {
+        public constructor(): R|lib/LibClock| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class LibPairImplicit : R|kotlin/Any| {
+        public constructor(): R|lib/LibPairImplicit| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class LibPairInherited : R|kotlin/Any| {
+        public constructor(): R|lib/LibPairInherited| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public open class LibBase : R|kotlin/Any| {
+        public constructor(): R|lib/LibBase| {
+            super<R|kotlin/Any|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final fun libInherited(): R|lib/LibInherited| {
+            ^libInherited R|lib/LibInherited.LibInherited|()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) @R|org/koin/core/annotation/Scoped|() public final fun libPairInherited(): R|lib/LibPairInherited| {
+            ^libPairInherited R|lib/LibPairInherited.LibPairInherited|()
+        }
+
+    }
+    @R|org/koin/core/annotation/Module|() public final class LibModule : R|lib/LibBase| {
+        public constructor(): R|lib/LibModule| {
+            super<R|lib/LibBase|>()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final fun libImplicit(): R|lib/LibImplicit| {
+            ^libImplicit R|lib/LibImplicit.LibImplicit|()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) public final fun libClock(): R|lib/LibClock| {
+            ^libClock R|lib/LibClock.LibClock|()
+        }
+
+        @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) @R|org/koin/core/annotation/Scoped|() public final fun libPairImplicit(): R|lib/LibPairImplicit| {
+            ^libPairImplicit R|lib/LibPairImplicit.LibPairImplicit|()
+        }
+
+    }
+FILE: lib/libLibModuleModule.kt
+    package lib
+
+    public final fun R|lib/LibModule|.module(): R|org/koin/core/module/Module|
+FILE: org/koin/plugin/hints/libLibModuleModule.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun moduledef_lib_LibModule__libClock(contributed: R|lib/LibClock|): R|kotlin/Unit|
+Module: app
+FILE: App.kt
+    package app
+
+    @R|org/koin/core/annotation/Module|(includes = <collectionLiteralCall>(<getClass>(Q|lib/LibModule|))) @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(app))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|app/AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/LibScope|)) @R|org/koin/core/annotation/Scoped|() public final class NeedsLib : R|kotlin/Any| {
+        public constructor(implicit: R|lib/LibImplicit|, inherited: R|lib/LibInherited|, clock: R|lib/LibClock|, pairImplicit: R|lib/LibPairImplicit|, pairInherited: R|lib/LibPairInherited|): R|app/NeedsLib| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val implicit: R|lib/LibImplicit| = R|<local>/implicit|
+            public get(): R|lib/LibImplicit|
+
+        public final val inherited: R|lib/LibInherited| = R|<local>/inherited|
+            public get(): R|lib/LibInherited|
+
+        public final val clock: R|lib/LibClock| = R|<local>/clock|
+            public get(): R|lib/LibClock|
+
+        public final val pairImplicit: R|lib/LibPairImplicit| = R|<local>/pairImplicit|
+            public get(): R|lib/LibPairImplicit|
+
+        public final val pairInherited: R|lib/LibPairInherited| = R|<local>/pairInherited|
+            public get(): R|lib/LibPairInherited|
+
+    }
+    @R|org/koin/core/annotation/KoinApplication|(modules = <collectionLiteralCall>(<getClass>(Q|app/AppModule|))) public final object MyApp : R|kotlin/Any| {
+        private constructor(): R|app/MyApp| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun main(): R|kotlin/Unit| {
+        R|org/koin/plugin/module/dsl/startKoin|<R|app/MyApp|>(<L> = startKoin@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            ^@startKoin Unit
+        }
+        )
+    }
+FILE: app/appAppModuleModule.kt
+    package app
+
+    public final fun R|app/AppModule|.module(): R|org/koin/core/module/Module|

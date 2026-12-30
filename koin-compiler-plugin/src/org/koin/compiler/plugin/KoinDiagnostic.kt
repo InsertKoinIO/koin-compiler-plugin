@@ -596,16 +596,58 @@ sealed class KoinDiagnostic(
         }
     }
 
-    /** KOIN-W016 — `@Scope` with no definition annotation generates nothing; KSP made it `scoped`. */
+    /**
+     * KOIN-W016 — `@Scope` with no definition annotation, on a declaration it does not define.
+     * `@Scope` alone declares a scoped definition, as `@Scope` + `@Scoped` does; [Cause] lists what it
+     * leaves out. A scope marker (no argument, or its own scope) is not one of them: it gets no message.
+     */
     class ScopeWithoutDefinition(
         declaration: String,
+        cause: Cause,
     ) : KoinDiagnostic(
         code = "KOIN-W016",
         severity = Severity.WARNING,
-        message = "$declaration has @Scope but no definition annotation: no definition is generated for it, " +
-            "and a future release makes @Scope alone a scoped definition.\n  Add @Scoped (or @Factory) next to " +
-            "@Scope to declare it now, or remove @Scope if Koin should not define it.",
-    )
+        message = "$declaration has @Scope but no definition annotation, and no definition is generated for it: " +
+            "${cause.reason}\n  ${cause.advice}",
+    ) {
+        enum class Cause(val reason: String, val advice: String) {
+            /** A scoped ViewModel is the one its scope holds, even after `onCleared`. */
+            VIEW_MODEL(
+                "@Scope alone would keep one ViewModel instance for the whole scope.",
+                "Add @KoinViewModel next to @Scope, or @Scoped to keep one instance per scope.",
+            ),
+
+            /** Koin's WorkManager factory resolves a Worker from the root scope, never from a scope. */
+            WORKER(
+                "a Worker is created by WorkManager, not resolved from a scope.",
+                "Use @KoinWorker and remove @Scope.",
+            ),
+            NOT_BUILDABLE(
+                "Koin cannot build it (a private or protected declaration or constructor, an inner or local " +
+                    "class, no primary constructor, a suspend function, a function with a receiver or context " +
+                    "parameters, or a return type that is Unit or not a class).",
+                "Fix the declaration, or remove @Scope if Koin should not define it.",
+            ),
+
+            /** On a function only: a class whose `@Scope` names no scope is a scope marker. */
+            NO_SCOPE(
+                "@Scope names no scope.",
+                "Add @Scope(MyScope::class) or @Scope(name = \"...\").",
+            ),
+
+            /** On a `@Module` function only: no hint tells an including module that it is a definition. */
+            UNDECLARED_RETURN_TYPE(
+                "its return type is not declared, so a module that includes this one could not see the definition.",
+                "Declare the return type, or add @Scoped next to @Scope.",
+            ),
+
+            /** On a function a `@Module` class inherits: same reason as [UNDECLARED_RETURN_TYPE]. */
+            INHERITED(
+                "it is inherited from a base class, so a module that includes this one could not see the definition.",
+                "Add @Scoped next to @Scope, or declare the function in the @Module class itself.",
+            ),
+        }
+    }
 
     /** KOIN-W017 — `@Scoped` with no scope: no `scope { }` block takes it and `Module` has no scoped builder. */
     class ScopedWithoutScope(

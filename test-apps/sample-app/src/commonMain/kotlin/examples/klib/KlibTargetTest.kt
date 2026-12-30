@@ -16,6 +16,17 @@ class KlibServiceImpl : KlibService
 @Factory
 class KlibClient(val service: KlibService)
 
+// `@Scope` alone, no `@Scoped`: scoped definitions on KLIB targets too
+class KlibSession
+
+@Scope(KlibSession::class)
+class KlibSessionData(val service: KlibService)
+
+class KlibSessionClock
+
+@Scope(KlibSession::class)
+fun provideKlibSessionClock(): KlibSessionClock = KlibSessionClock()
+
 @Module
 @ComponentScan("examples.klib")
 class KlibTestModule

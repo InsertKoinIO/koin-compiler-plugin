@@ -138,6 +138,16 @@ class KoinModuleFirGenerator(
         private val JAVAX_SINGLETON_ANNOTATION = KoinAnnotationFqNames.JAVAX_SINGLETON
         private val JAVAX_INJECT_ANNOTATION = KoinAnnotationFqNames.JAVAX_INJECT
 
+        // Annotations that decide a definition type before `@Scope` alone does (IR getDefinitionType)
+        private val INJECT_ANNOTATIONS: Set<FqName> = setOf(JAKARTA_INJECT_ANNOTATION, JAVAX_INJECT_ANNOTATION)
+        private val DECIDING_ANNOTATIONS: Set<FqName> = INJECT_ANNOTATIONS +
+            KoinAnnotationFqNames.KOIN_DEFINITION_ANNOTATIONS + KoinAnnotationFqNames.SCOPE_ARCHETYPES +
+            setOf(JAKARTA_SINGLETON_ANNOTATION, JAVAX_SINGLETON_ANNOTATION, KoinAnnotationFqNames.MODULE)
+        private val SCOPE_ANNOTATIONS: Set<FqName> = setOf(KoinAnnotationFqNames.SCOPE)
+
+        private val SCOPE_ONLY_EXCLUDED_SUPERTYPES: Set<String> =
+            setOf(KoinPluginConstants.VIEW_MODEL_FQ_NAME, KoinPluginConstants.WORKER_FQ_NAME)
+
         // Koin classes
         private val KOIN_MODULE_CLASS_ID = ClassId.topLevel(KoinAnnotationFqNames.KOIN_MODULE)
         private val COMPONENT_SCAN_ANNOTATION = KoinAnnotationFqNames.COMPONENT_SCAN
@@ -527,6 +537,108 @@ class KoinModuleFirGenerator(
 
     private fun extractScopeClassId(classSymbol: FirClassSymbol<*>): ClassId? =
         extractScopeClassIdFromAnnotations(classSymbol.fir.annotations.filterIsInstance<FirAnnotationCall>())
+
+    // ================================================================================
+    // `@Scope` alone: the FIR side of the IR rule (KoinAnnotationProcessor.scopeOnlyKind)
+    // ================================================================================
+
+    /**
+     * True when this class is a scoped definition by `@Scope` alone, so it needs a hint.
+     *
+     * Hints can be declared before annotation arguments resolve (they are under `debugLogs`, whose
+     * log line in `getTopLevelCallableIds` computes this list early), so this reads only what is
+     * always there: the shape of the class, whether `@Scope` has an argument at all, the other
+     * annotations, the supertypes. A class that is its own scope (`@Scope(X::class) class X`) needs
+     * `X::class` resolved: no hint when it is, and the IR reader of the hint re-applies the rule on
+     * the resolved class for when it is not.
+     *
+     * When in doubt, no hint: a downstream KOIN-D001 is fixed by writing `@Scoped`, while a hint for
+     * what the IR does not define makes the downstream module register a definition nobody declared.
+     */
+    private fun isScopeOnlyDefinitionClass(classSymbol: FirClassSymbol<*>): Boolean {
+        val status = classSymbol.rawStatus
+        val buildable = classSymbol.classKind == org.jetbrains.kotlin.descriptors.ClassKind.CLASS &&
+            status.modality != org.jetbrains.kotlin.descriptors.Modality.ABSTRACT &&
+            status.modality != org.jetbrains.kotlin.descriptors.Modality.SEALED &&
+            !status.isInner && !classSymbol.classId.isLocal && !isOutOfReach(status.visibility)
+        if (!buildable || !isScopeOnly(classSymbol.fir.annotations)) return false
+        val constructors = classSymbol.fir.declarations
+            .filterIsInstance<org.jetbrains.kotlin.fir.declarations.FirConstructor>()
+        val injectConstructor = constructors.any { constructor ->
+            constructor.annotations.any { isAmong(it, INJECT_ANNOTATIONS) }
+        }
+        return constructors.any { it.isPrimary && !isOutOfReach(it.status.visibility) } && !injectConstructor &&
+            extractScopeClassId(classSymbol) != classSymbol.classId &&
+            !inheritsViewModelOrWorker(classSymbol.classId)
+    }
+
+    /**
+     * The class a `@Scope`-only function provides, or null when it is not a scoped definition: another
+     * annotation decides, `@Scope` names no scope, the generated module cannot call it (private,
+     * suspend, extension), or it returns a ViewModel, a Worker, `Unit` or its own scope class
+     * (`@Scope(X::class) fun x(): X`, when `X::class` is resolved). Null too when the return type is
+     * not resolved yet (implicit): no hint, rather than a compiler crash.
+     */
+    private fun scopeOnlyReturnTypeClassId(functionSymbol: FirNamedFunctionSymbol): ClassId? {
+        val function = functionSymbol.fir
+        val callable = !function.status.isSuspend && !isOutOfReach(function.status.visibility) &&
+            function.receiverParameter == null && function.contextParameters.isEmpty()
+        if (!callable || !isScopeOnly(function.annotations)) return null
+        val returnTypeClassId = try {
+            functionSymbol.resolvedReturnTypeRef.coneType.classId
+        } catch (e: IllegalStateException) {
+            log { "  Could not resolve return type for ${functionSymbol.callableId.callableName}: ${e.message}" }
+            null
+        } catch (e: IllegalArgumentException) {
+            log { "  Could not resolve return type for ${functionSymbol.callableId.callableName}: ${e.message}" }
+            null
+        } catch (e: ClassCastException) {
+            log { "  Could not resolve return type for ${functionSymbol.callableId.callableName}: ${e.message}" }
+            null
+        }
+        return returnTypeClassId?.takeUnless {
+            it == StandardClassIds.Unit || it == extractScopeClassId(functionSymbol) || inheritsViewModelOrWorker(it)
+        }
+    }
+
+    /** `@Scope` with an argument, and no annotation that decides the definition type before it. */
+    private fun isScopeOnly(annotations: List<org.jetbrains.kotlin.fir.expressions.FirAnnotation>): Boolean {
+        val scope = annotations.filterIsInstance<FirAnnotationCall>().firstOrNull { isAmong(it, SCOPE_ANNOTATIONS) }
+        return scope != null && scope.argumentList.arguments.isNotEmpty() &&
+            annotations.none { isAmong(it, DECIDING_ANNOTATIONS) }
+    }
+
+    /**
+     * True when [annotation] is one of [fqNames]. Its type may not be resolved yet when hints are
+     * declared: then by the name as written, which a foreign annotation of the same name also matches.
+     */
+    private fun isAmong(annotation: org.jetbrains.kotlin.fir.expressions.FirAnnotation, fqNames: Set<FqName>): Boolean {
+        val typeRef = annotation.annotationTypeRef
+        val resolved = typeRef.coneTypeOrNull?.classId?.asSingleFqName()
+        val written = (typeRef as? org.jetbrains.kotlin.fir.types.FirUserTypeRef)?.qualifier?.lastOrNull()?.name
+        return resolved?.let { it in fqNames } ?: fqNames.any { it.shortName() == written }
+    }
+
+    private fun isOutOfReach(visibility: org.jetbrains.kotlin.descriptors.Visibility): Boolean =
+        visibility == Visibilities.Private || visibility == Visibilities.Protected
+
+    /** True when [startClassId] is, or inherits, a ViewModel or a Worker. True too when that cannot be read. */
+    private fun inheritsViewModelOrWorker(startClassId: ClassId): Boolean = try {
+        val visited = mutableSetOf<ClassId>()
+        val pending = ArrayDeque(listOf(startClassId))
+        var found = false
+        while (!found && pending.isNotEmpty()) {
+            val current = pending.removeLast()
+            if (!visited.add(current)) continue
+            found = current.asSingleFqName().asString() in SCOPE_ONLY_EXCLUDED_SUPERTYPES
+            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(current) as? FirClassSymbol<*>
+            symbol?.resolvedSuperTypeRefs?.mapNotNullTo(pending) { it.coneType.classId }
+        }
+        found
+    } catch (e: Exception) {
+        log { "  Could not resolve supertypes for $startClassId, no @Scope-only hint: ${e.message}" }
+        true
+    }
 
     /**
      * Extract explicit binding ClassIds from @Single(binds = [...]) and related definition annotations.
@@ -1045,6 +1157,9 @@ class KoinModuleFirGenerator(
     private val activityScopePredicate = LookupPredicate.create { annotated(ACTIVITY_SCOPE_ANNOTATION) }
     private val activityRetainedScopePredicate = LookupPredicate.create { annotated(ACTIVITY_RETAINED_SCOPE_ANNOTATION) }
     private val fragmentScopePredicate = LookupPredicate.create { annotated(FRAGMENT_SCOPE_ANNOTATION) }
+
+    // `@Scope` alone declares a scoped definition: see isScopeOnlyDefinitionClass
+    private val scopePredicate = LookupPredicate.create { annotated(KoinAnnotationFqNames.SCOPE) }
     // JSR-330 predicates
     private val jakartaSingletonPredicate = LookupPredicate.create { annotated(JAKARTA_SINGLETON_ANNOTATION) }
     private val jakartaInjectPredicate = LookupPredicate.create { annotated(JAKARTA_INJECT_ANNOTATION) }
@@ -1146,12 +1261,16 @@ class KoinModuleFirGenerator(
         val definitions = mutableListOf<DefinitionClassInfo>()
 
         // Helper to collect classes for a predicate with a definition type
-        fun collectDefinitions(predicate: LookupPredicate, defType: String) {
+        fun collectDefinitions(
+            predicate: LookupPredicate,
+            defType: String,
+            accept: (FirClassSymbol<*>) -> Boolean = { true },
+        ) {
             provider.getSymbolsByPredicate(predicate)
                 .filterIsInstance<FirClassSymbol<*>>()
                 .filter { classSymbol ->
                     // Skip expect classes
-                    !classSymbol.rawStatus.isExpect
+                    !classSymbol.rawStatus.isExpect && accept(classSymbol)
                 }
                 .forEach { classSymbol ->
                     val containingFileName = getContainingFileName(classSymbol)
@@ -1206,6 +1325,15 @@ class KoinModuleFirGenerator(
         // FIR predicates can't match constructor annotations, so we use PSI-based scanning
         collectInjectConstructorClasses(definitions)
 
+        // `@Scope` alone is a scoped definition. Last: a class collected above keeps its type, and gets
+        // one hint (KLIB rejects a second one with the same signature).
+        val collected = definitions.mapTo(mutableSetOf()) { it.classSymbol.classId }
+        val moduleClassIds = moduleClassInfos.mapTo(mutableSetOf()) { it.classSymbol.classId }
+        collectDefinitions(scopePredicate, DEF_TYPE_SCOPED) { classSymbol ->
+            classSymbol.classId !in collected && classSymbol.classId !in moduleClassIds &&
+                isScopeOnlyDefinitionClass(classSymbol)
+        }
+
         log { "Found ${definitions.size} orphan definition classes (need hints for cross-module discovery)" }
         definitions
     }
@@ -1217,7 +1345,7 @@ class KoinModuleFirGenerator(
         val provider = session.predicateBasedProvider
         val functions = mutableListOf<DefinitionFunctionInfo>()
 
-        fun collectFunctions(predicate: LookupPredicate, defType: String) {
+        fun collectFunctions(predicate: LookupPredicate, defType: String, scopeOnly: Boolean = false) {
             provider.getSymbolsByPredicate(predicate)
                 .filterIsInstance<FirNamedFunctionSymbol>()
                 .forEach { functionSymbol ->
@@ -1226,7 +1354,12 @@ class KoinModuleFirGenerator(
                     if (callableId.classId != null) return@forEach
 
                     // Get return type ClassId
-                    val returnTypeClassId = functionSymbol.resolvedReturnTypeRef.coneType.classId ?: return@forEach
+                    val returnTypeClassId = if (scopeOnly) {
+                        if (functions.any { it.functionSymbol == functionSymbol }) return@forEach
+                        scopeOnlyReturnTypeClassId(functionSymbol)
+                    } else {
+                        functionSymbol.resolvedReturnTypeRef.coneType.classId
+                    } ?: return@forEach
 
                     //TODO Check why we skip Unit return functions
                     // Skip Unit return types (not useful as DI providers)
@@ -1281,6 +1414,8 @@ class KoinModuleFirGenerator(
         collectFunctions(scopedPredicate, DEF_TYPE_SCOPED)
         collectFunctions(viewModelPredicate, DEF_TYPE_VIEWMODEL)
         collectFunctions(workerPredicate, DEF_TYPE_WORKER)
+        // `@Scope` alone, last: a function collected above keeps its type and gets one hint.
+        collectFunctions(scopePredicate, DEF_TYPE_SCOPED, scopeOnly = true)
 
         log { "Found ${functions.size} orphan definition functions (need hints for cross-module discovery)" }
         functions
@@ -1300,7 +1435,7 @@ class KoinModuleFirGenerator(
             return@lazy results
         }
 
-        fun collectModuleFunctions(predicate: LookupPredicate, defType: String) {
+        fun collectModuleFunctions(predicate: LookupPredicate, defType: String, scopeOnly: Boolean = false) {
             provider.getSymbolsByPredicate(predicate)
                 .filterIsInstance<FirNamedFunctionSymbol>()
                 .forEach { functionSymbol ->
@@ -1308,6 +1443,10 @@ class KoinModuleFirGenerator(
                     val callableId = functionSymbol.callableId
                     val containingClassId = callableId.classId ?: return@forEach
                     if (containingClassId !in moduleClassIds) return@forEach
+                    if (scopeOnly) {
+                        val alreadyCollected = results.any { it.functionSymbol == functionSymbol }
+                        if (alreadyCollected || scopeOnlyReturnTypeClassId(functionSymbol) == null) return@forEach
+                    }
 
                     // Get return type ClassId — may not be resolved yet for implicit return types
                     val returnTypeClassId = try {
@@ -1360,6 +1499,8 @@ class KoinModuleFirGenerator(
         collectModuleFunctions(scopedPredicate, DEF_TYPE_SCOPED)
         collectModuleFunctions(viewModelPredicate, DEF_TYPE_VIEWMODEL)
         collectModuleFunctions(workerPredicate, DEF_TYPE_WORKER)
+        // `@Scope` alone, last: a function collected above keeps its type and gets one hint.
+        collectModuleFunctions(scopePredicate, DEF_TYPE_SCOPED, scopeOnly = true)
 
         log { "Found ${results.size} @Module function definitions (per-function hints for IC)" }
         results
@@ -1608,6 +1749,7 @@ class KoinModuleFirGenerator(
         register(activityScopePredicate)
         register(activityRetainedScopePredicate)
         register(fragmentScopePredicate)
+        register(scopePredicate)
         // JSR-330 predicates
         register(jakartaSingletonPredicate)
         register(jakartaInjectPredicate)

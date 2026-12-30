@@ -119,7 +119,7 @@ These work exactly the same:
 | `@Named("...")` | ✅ Same |
 | `@InjectedParam` | ✅ Same |
 | `@Property("...")` | ✅ Same |
-| `@Scope(T::class)` | ⚠️ Needs a definition annotation — see note below |
+| `@Scope(T::class)` | ✅ Same since 1.3.0: `@Scope` alone is a scoped definition — see note below |
 | Custom `@Qualifier` annotation (no value) | ⚠️ Behavior change — see note below |
 
 ### Custom Qualifier Annotations — Behavior Change
@@ -148,17 +148,20 @@ koin.get<String>(named("BaseUrl"))
 
 Custom qualifier annotations that **carry a value** (enum or string arg, e.g. `@Dispatcher(IO)`) are unchanged — they continue to resolve as string qualifiers keyed on the value.
 
-### `@Scope` Needs a Definition Annotation
+### `@Scope` Alone Is a Scoped Definition (1.3.0+)
 
-With KSP, `@Scope(MyScope::class)` alone declares a `scoped` definition. With the Compiler Plugin it declares nothing yet, and the plugin reports `KOIN-W016` on the declaration. Add `@Scoped` next to it:
+With KSP, `@Scope(MyScope::class)` alone declares a `scoped` definition. Since 1.3.0 the Compiler Plugin does the same, on a class and on a function:
 
 ```kotlin
 @Scope(MyScope::class)
-@Scoped
-class SessionData
+class SessionData          // same as @Scope(MyScope::class) @Scoped
 ```
 
-`@Scope` + `@Scoped` keeps working when a future release makes `@Scope` alone a scoped definition, as with KSP.
+`@Scope` + `@Scoped` keeps working and generates the same code. Before 1.3.0, `@Scope` alone declared nothing and the plugin reported `KOIN-W016`: add `@Scoped` there.
+
+The plugin does not turn every `@Scope` into a definition. It reports `KOIN-W016`, and generates nothing, for a ViewModel (add `@KoinViewModel`), a Worker (use `@KoinWorker`), a function whose `@Scope` names no scope, a declaration Koin cannot build, and a function of a `@Module` class that has no declared return type or is inherited from a base class. A class that only marks a scope (`@Scope` with no argument, or `@Scope(X::class) class X`) is not a definition either, and gets no warning. The full table is in [TRANSFORMATIONS.md](TRANSFORMATIONS.md#51-scope-on-class).
+
+A library whose consumers still compile with a plugin before 1.3.0 keeps `@Scoped` next to `@Scope` on its functions: an older plugin reads a `@Scope`-only class of the library, not a `@Scope`-only function.
 
 ### Package Changes
 

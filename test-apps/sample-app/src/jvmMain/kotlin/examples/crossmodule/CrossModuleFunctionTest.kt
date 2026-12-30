@@ -3,6 +3,7 @@ package examples.crossmodule
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.KoinApplication
 import org.koin.core.annotation.Module
+import org.koin.core.annotation.Scope
 import org.koin.core.annotation.Singleton
 
 /**
@@ -28,6 +29,13 @@ class CrossModuleConsumer(val config: featureutil.FeatureConfig)
  */
 @Singleton
 class CrossModuleBoundFunctionConsumer(val logger: feature.FeatureLogger)
+
+/**
+ * Depends on a `@Scope`-only function of FeatureModule, another Gradle module: compile safety must
+ * see it as a scoped definition of FeatureSession.
+ */
+@Scope(featureutil.FeatureSession::class)
+class CrossModuleLedgerConsumer(val ledger: feature.FeatureSessionLedger)
 
 @KoinApplication(modules = [CrossModuleFunctionModule::class])
 interface CrossModuleFunctionApp

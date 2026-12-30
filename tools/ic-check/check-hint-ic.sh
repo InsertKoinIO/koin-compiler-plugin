@@ -176,9 +176,59 @@ scenario_hidden_dependency() {
     expect "hidden-dependency: a module that doesn't start Koin is never reported" $r
 }
 
+# 5. `@Scope` alone on a library class no @ComponentScan of the library covers: the class reaches
+#    the app through a definition hint only. Removing `@Scope` must remove the library's hint
+#    (KOIN-D001 in the app), and putting it back must bring the hint back, with no clean in between.
+#    This checks the life of the hint class in the library. The app is the entry module and names
+#    the class, so it recompiles anyway: a scanning module that is neither is not covered here.
+scenario_scope_only_toggle() {
+    local dir; dir=$(new_project scope-only-toggle)
+    local src=$dir/lib/src/main/kotlin/feat
+    mkdir -p "$src" "$dir/app/src/main/kotlin/app"
+    printf 'package feat\n\nclass LibScope\n\nclass Unrelated { fun v() = 1 }\n' > "$src/LibScope.kt"
+    local scoped='package feat\n\nimport org.koin.core.annotation.Scope\n\n@Scope(LibScope::class)\nclass Session\n'
+    printf "$scoped" > "$src/Session.kt"
+    cat > "$dir/app/src/main/kotlin/app/App.kt" <<'EOF'
+package app
+
+import feat.LibScope
+import feat.Session
+import org.koin.core.annotation.ComponentScan
+import org.koin.core.annotation.KoinApplication
+import org.koin.core.annotation.Module
+import org.koin.core.annotation.Scope
+import org.koin.plugin.module.dsl.startKoin
+
+@Module
+@ComponentScan("feat", "app")
+class AppModule
+
+@Scope(LibScope::class)
+class NeedsSession(val session: Session)
+
+@KoinApplication(modules = [AppModule::class])
+object MyApp
+
+fun main() {
+    startKoin<MyApp> {}
+}
+EOF
+    local out; out=$(build "$dir")
+    echo "$out" | grep -q "BUILD SUCCESSFUL" && ! echo "$out" | grep -q "KOIN-D001" && r=ok || r=ko
+    expect "scope-only-toggle: a @Scope-only library class is a definition for the app" $r
+    printf 'package feat\n\nclass Session\n' > "$src/Session.kt"
+    build "$dir" | grep -q "KOIN-D001.*feat.Session" && r=ok || r=ko
+    expect "scope-only-toggle: KOIN-D001 once @Scope is removed" $r
+    printf "$scoped" > "$src/Session.kt"
+    out=$(build "$dir")
+    echo "$out" | grep -q "BUILD SUCCESSFUL" && ! echo "$out" | grep -q "KOIN-D001" && r=ok || r=ko
+    expect "scope-only-toggle: no KOIN-D001 once @Scope is back" $r
+}
+
 echo "Koin compiler plugin $PLUGIN_VERSION, Kotlin $KOTLIN_VERSION — work dir $WORK"
 scenario_unrelated_edit
 scenario_package_move
 scenario_relay_self_read
 scenario_hidden_dependency
+scenario_scope_only_toggle
 exit $FAILED

@@ -1,0 +1,59 @@
+Module: lib
+FILE: Lib.kt
+    package lib
+
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/SelfScope|)) public final class SelfScope : R|kotlin/Any| {
+        public constructor(): R|lib/SelfScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class SelfProvided : R|kotlin/Any| {
+        public constructor(): R|lib/SelfProvided| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|lib/SelfProvided|)) public final fun selfProvided(): R|lib/SelfProvided| {
+        ^selfProvided R|lib/SelfProvided.SelfProvided|()
+    }
+FILE: org/koin/plugin/hints/libSelfScopeDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_scoped(contributed: R|lib/SelfScope|): R|kotlin/Unit|
+FILE: org/koin/plugin/hints/lib_selfProvided_FunctionDefinition.kt
+    package org.koin.plugin.hints
+
+    @R|kotlin/Deprecated|(message = String(Koin compiler plugin internal hint function), level = Q|kotlin/DeprecationLevel|.R|kotlin/DeprecationLevel.HIDDEN|) public final fun definition_function_scoped(contributed: R|lib/SelfProvided|, funcref_lib$2fselfProvided: R|kotlin/Unit|): R|kotlin/Unit|
+Module: app
+FILE: appmodule.kt
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|(value = vararg(String(lib))) public final class AppModule : R|kotlin/Any| {
+        public constructor(): R|AppModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+FILE: test.kt
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/AppModule.AppModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval self: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(s), R|org/koin/core/qualifier/named|<R|lib/SelfScope|>())
+        lval provided: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(p), R|org/koin/core/qualifier/named|<R|lib/SelfProvided|>())
+        when () {
+            !=(R|<local>/self|.R|org/koin/core/scope/Scope.getOrNull|<R|lib/SelfScope|>(), Null(null)) ->  {
+                ^box String(FAIL: a class that is its own scope became a definition)
+            }
+        }
+
+        when () {
+            !=(R|<local>/provided|.R|org/koin/core/scope/Scope.getOrNull|<R|lib/SelfProvided|>(), Null(null)) ->  {
+                ^box String(FAIL: a function returning its own scope became a definition)
+            }
+        }
+
+        ^box String(OK)
+    }
+FILE: /appModuleModule.kt
+    public final fun R|AppModule|.module(): R|org/koin/core/module/Module|

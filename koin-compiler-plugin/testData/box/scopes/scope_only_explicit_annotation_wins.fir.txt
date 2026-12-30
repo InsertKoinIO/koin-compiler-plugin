@@ -1,0 +1,55 @@
+FILE: test.kt
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|() public final class TestModule : R|kotlin/Any| {
+        public constructor(): R|TestModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class MyScope : R|kotlin/Any| {
+        public constructor(): R|MyScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public abstract interface Greeter : R|kotlin/Any| {
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|MyScope|)) @R|org/koin/core/annotation/Factory|() public final class FactoryInScope : R|kotlin/Any| {
+        public constructor(): R|FactoryInScope| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|org/koin/core/annotation/Scope|(value = <getClass>(Q|MyScope|)) @R|org/koin/core/annotation/Scoped|(binds = <collectionLiteralCall>()) public final class Unbound : R|Greeter| {
+        public constructor(): R|Unbound| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(R|/TestModule.TestModule|().R|/module|())
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval scope: R|org/koin/core/scope/Scope| = R|<local>/koin|.R|org/koin/core/Koin.createScope|(String(scope), R|org/koin/core/qualifier/named|<R|MyScope|>())
+        when () {
+            ===(R|<local>/scope|.R|org/koin/core/scope/Scope.get|<R|FactoryInScope|>(), R|<local>/scope|.R|org/koin/core/scope/Scope.get|<R|FactoryInScope|>()) ->  {
+                ^box String(FAIL: @Factory became scoped)
+            }
+        }
+
+        when () {
+            !==(R|<local>/scope|.R|org/koin/core/scope/Scope.get|<R|Unbound|>(), R|<local>/scope|.R|org/koin/core/scope/Scope.get|<R|Unbound|>()) ->  {
+                ^box String(FAIL: @Scoped not scoped)
+            }
+        }
+
+        when () {
+            !=(R|<local>/scope|.R|org/koin/core/scope/Scope.getOrNull|<R|Greeter|>(), Null(null)) ->  {
+                ^box String(FAIL: binds = [] ignored)
+            }
+        }
+
+        ^box String(OK)
+    }
+FILE: /testModuleModule.kt
+    public final fun R|TestModule|.module(): R|org/koin/core/module/Module|
