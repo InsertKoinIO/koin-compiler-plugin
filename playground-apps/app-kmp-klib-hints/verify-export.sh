@@ -14,7 +14,9 @@ modules=":lib-export-core :lib-export-feature :lib-export-dsl-a :lib-export-dsl-
 ../../gradlew --no-configuration-cache -q -PkoinPluginVersion="$PLUGIN" -PkotlinVersion="$KOTLIN" $(for m in $modules; do printf '%s:clean ' "$m"; done) >/dev/null 2>&1
 tasks=""
 for f in Relay Dsl; do for t in IosSimulatorArm64 IosArm64; do tasks="$tasks :app-export:link${f}DebugFramework$t"; done; done
-tasks="$tasks :app-export:compileDevelopmentExecutableKotlinWasmJs :app-export:compileKotlinJvm :lib-two-roots:compileKotlinIosArm64"
+tasks="$tasks :app-export:compileKotlinJvm :lib-two-roots:compileKotlinIosArm64"
+# @ComponentScan on wasm needs Kotlin 2.4.0 (KT-82395): on 2.3.20 this task fails with every plugin version.
+[ "$KOTLIN" = 2.3.20 ] || tasks="$tasks :app-export:compileDevelopmentExecutableKotlinWasmJs"
 # --no-build-cache: a task restored from the cache did not run this compiler, and would print as PASS.
 ../../gradlew --no-configuration-cache --no-build-cache --console=plain --continue -PkoinPluginVersion="$PLUGIN" -PkotlinVersion="$KOTLIN" $tasks >"$log" 2>&1
 status=0

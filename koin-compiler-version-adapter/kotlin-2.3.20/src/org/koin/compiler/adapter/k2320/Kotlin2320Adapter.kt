@@ -1,7 +1,10 @@
 package org.koin.compiler.adapter.k2320
 
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
+import org.jetbrains.kotlin.backend.konan.KonanConfigKeys
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
+import org.jetbrains.kotlin.config.CommonConfigurationKeys
+import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.declarations.getDeprecationsProvider
@@ -48,6 +51,10 @@ class Kotlin2320Adapter : KotlinVersionAdapter {
         compiledModule: IrModuleFragment,
     ): IrExternalPackageFragment =
         IrExternalPackageFragmentImpl(IrExternalPackageFragmentSymbolImpl(), packageFqName)
+
+    // Native has its own key on 2.3; every other target uses the common one.
+    override fun moduleName(configuration: CompilerConfiguration): String? =
+        configuration.get(CommonConfigurationKeys.MODULE_NAME) ?: configuration.get(KonanConfigKeys.MODULE_NAME)
 
     override fun refreshDeprecations(
         declaration: FirCallableDeclaration,

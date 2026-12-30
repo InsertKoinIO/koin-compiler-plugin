@@ -2,6 +2,8 @@ package org.koin.compiler.adapter.k250
 
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
+import org.jetbrains.kotlin.config.CommonConfigurationKeys
+import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.declarations.getDeprecationsProvider
@@ -50,6 +52,9 @@ class Kotlin250Adapter : KotlinVersionAdapter {
         compiledModule: IrModuleFragment,
     ): IrExternalPackageFragment =
         IrExternalPackageFragmentImpl(IrExternalPackageFragmentSymbolImpl(), packageFqName, compiledModule)
+
+    override fun moduleName(configuration: CompilerConfiguration): String? =
+        configuration.get(CommonConfigurationKeys.MODULE_NAME)
 
     override fun refreshDeprecations(
         declaration: FirCallableDeclaration,
