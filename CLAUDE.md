@@ -154,6 +154,7 @@ These annotations can be applied to **classes**, **functions inside @Module clas
 | `@Single` / `@Singleton` | Generates `single { }` definition |
 | `@Factory` | Generates `factory { }` definition |
 | `@Scoped` | Generates `scoped { }` definition |
+| `@Scope(MyScope::class)` alone | Generates `scoped { }` in that scope (1.3.0+), same as `@Scope` + `@Scoped`. A scope marker is not a definition; a ViewModel, a Worker and what Koin cannot build get `KOIN-W016` — table in [docs/TRANSFORMATIONS.md](docs/TRANSFORMATIONS.md#51-scope-on-class) |
 | `@KoinViewModel` | Generates `viewModel { }` definition |
 | `@KoinWorker` | Generates `worker { }` definition |
 

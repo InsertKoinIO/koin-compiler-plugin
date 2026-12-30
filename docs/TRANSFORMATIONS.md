@@ -861,7 +861,6 @@ buildFactory(MyInjectable::class, null) { scope, params ->
 ```kotlin
 class MyScope
 
-@Scoped
 @Scope(MyScope::class)
 class SessionData
 ```
@@ -875,7 +874,21 @@ scope<MyScope> {
 }
 ```
 
-`@Scope` needs a definition annotation next to it (`@Scoped`, `@Factory`…). `@Scope` alone generates nothing and the plugin reports `KOIN-W016`. A future release makes `@Scope` alone a scoped definition, as Koin Annotations (KSP) does.
+`@Scope` alone declares a scoped definition (1.3.0+), as Koin Annotations (KSP) does. `@Scope(MyScope::class) @Scoped` generates the same code, and stays valid. A definition annotation next to `@Scope` decides the type instead: `@Scope(MyScope::class) @Factory` is a factory in that scope.
+
+The rule is the same on a class, a top-level function and a function of a `@Module` class, with a typed scope or a named one (`@Scope(name = "session")`).
+
+`@Scope` alone generates no definition in these cases:
+
+| Declaration | What the plugin does |
+|---|---|
+| A class with `@Scope` and no argument, or a class that names itself (`@Scope(X::class) class X`) | Nothing: it marks a scope. One line under `userLogs` |
+| A function that returns its own scope class (`@Scope(X::class) fun x(): X`) | Nothing: it marks a scope. One line under `userLogs` |
+| A ViewModel | `KOIN-W016`: its scope would keep one instance. Add `@KoinViewModel`, or `@Scoped` to keep one instance per scope |
+| A Worker | `KOIN-W016`: WorkManager creates it, no scope resolves it. Use `@KoinWorker` and remove `@Scope` |
+| A function with `@Scope` and no argument | `KOIN-W016`: add `@Scope(MyScope::class)` or `@Scope(name = "...")` |
+| What Koin cannot build: a private, inner or local declaration, a class with no primary constructor, a `suspend` or extension function, a return type that is not a class | `KOIN-W016` |
+| An interface, an abstract class, an object, a `@Module` class | Nothing |
 
 ### 5.2 Scope Archetypes
 
