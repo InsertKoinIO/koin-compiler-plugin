@@ -1,0 +1,54 @@
+FILE: a_network.kt
+    public final class HttpClient : R|kotlin/Any| {
+        public constructor(): R|HttpClient| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val label: R|kotlin/String| = String(http)
+            public get(): R|kotlin/String|
+
+    }
+    public final val networkModule: R|org/koin/core/module/Module| = R|org/koin/dsl/module|(<L> = module@fun R|org/koin/core/module/Module|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+        this@R|special/anonymous|.R|org/koin/plugin/module/dsl/single|<R|HttpClient|>()
+    }
+    )
+        public get(): R|org/koin/core/module/Module|
+    public abstract interface PaymentGateway : R|kotlin/Any| {
+        public abstract val provider: R|kotlin/String|
+            public get(): R|kotlin/String|
+
+    }
+    @R|org/koin/core/annotation/Singleton|() public final class StripeGateway : R|PaymentGateway| {
+        public constructor(): R|StripeGateway| {
+            super<R|kotlin/Any|>()
+        }
+
+        public open override val provider: R|kotlin/String| = String(stripe)
+            public get(): R|kotlin/String|
+
+    }
+    @R|org/koin/core/annotation/Module|() @R|org/koin/core/annotation/ComponentScan|() public final class PaymentsModule : R|kotlin/Any| {
+        public constructor(): R|PaymentsModule| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval koin: R|org/koin/core/Koin| = R|org/koin/dsl/koinApplication|(<L> = koinApplication@fun R|org/koin/core/KoinApplication|.<anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            this@R|special/anonymous|.R|org/koin/core/KoinApplication.modules|(vararg(R|/networkModule|, R|/PaymentsModule.PaymentsModule|().R|/module|()))
+        }
+        ).R|org/koin/core/KoinApplication.koin|
+        lval http: R|HttpClient| = R|<local>/koin|.R|org/koin/core/Koin.get|<R|HttpClient|>()
+        lval gateway: R|PaymentGateway| = R|<local>/koin|.R|org/koin/core/Koin.get|<R|PaymentGateway|>()
+        ^box when () {
+            ==(R|<local>/http|.R|/HttpClient.label|, String(http)) && ==(R|<local>/gateway|.R|/PaymentGateway.provider|, String(stripe)) ->  {
+                String(OK)
+            }
+            else ->  {
+                String(FAIL)
+            }
+        }
+
+    }
+FILE: /paymentsModuleModule.kt
+    public final fun R|PaymentsModule|.module(): R|org/koin/core/module/Module|

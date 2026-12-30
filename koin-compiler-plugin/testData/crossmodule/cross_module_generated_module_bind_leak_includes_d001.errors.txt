@@ -1,0 +1,6 @@
+[Koin][KOIN-D001] Missing dependency: lib.Ledger
+  required by: dsl:app.CheckoutService (parameter 'ledger')
+  in module: app.appModule
+[Koin][KOIN-D001] Missing dependency: lib.PaymentGateway
+  required by: dsl:app.CheckoutService (parameter 'gateway')
+  in module: app.appModule

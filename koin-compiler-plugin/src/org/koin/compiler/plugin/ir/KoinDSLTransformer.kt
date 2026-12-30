@@ -563,15 +563,9 @@ class KoinDSLTransformer(
         // would otherwise collide onto the same bare "module" id for every annotated class.
         if (function.extensionReceiverParam != null) return null
         if (function.returnType.classFqName?.asString() != KOIN_MODULE_FQNAME) return null
-        // A collector's own-body helper has no extension receiver. Keep user-written
-        // functions with similar names (including a name clash that disabled collection).
-        val owner = function.parent
-        if (owner is IrClass && function.startOffset == UNDEFINED_OFFSET &&
-            function.name == owner.collectorMemberName("__koinOwnModule")
-        ) {
-            return null
-        }
-        val ownerOk = when (owner) {
+        // A collector's own-body helper has no extension receiver.
+        if (isGeneratedOwnModule(function)) return null
+        val ownerOk = when (function.parent) {
             is IrFile, is IrClass, is IrPackageFragment -> true
             else -> false
         }
@@ -959,6 +953,8 @@ class KoinDSLTransformer(
      * `named(...)` options only exist on [transformedCall] once children have been visited.
      */
     private fun collectPostDescentSafetyData(functionName: Name, callee: IrSimpleFunction, transformedCall: IrCall) {
+        if (insidePluginGeneratedCode()) return
+
         // Detect Koin's .bind(Interface::class) — add the bound type to the last collected DslDef.
         // Match by full FqName so we don't trip on unrelated `bind` functions from other libraries
         // (e.g., Arrow `Raise.bind()`, ktor `resourceScope { bind() }`) — those crashed the IR
@@ -1559,10 +1555,24 @@ class KoinDSLTransformer(
         }
     }
 
-    /** The plugin's own `fun T.module()` for a `@Module` class: its body is generated, not user DSL. */
-    private fun isPluginGeneratedModuleFunction(function: IrSimpleFunction): Boolean =
-        function.name.asString() == KoinPluginConstants.MODULE_FUNCTION_NAME &&
+    /**
+     * The plugin's own `fun T.module()` for a `@Module` class, or the member that holds the definitions
+     * instead when T has includes on JVM: its body is generated, not user DSL.
+     */
+    private fun isPluginGeneratedModuleFunction(function: IrSimpleFunction): Boolean {
+        if (isGeneratedOwnModule(function)) return true
+        return function.name.asString() == KoinPluginConstants.MODULE_FUNCTION_NAME &&
             function.extensionReceiverParam?.type?.getClass()?.hasAnnotation(KoinAnnotationFqNames.MODULE) == true
+    }
+
+    /**
+     * The generated `__koinOwnModule` member (`flattenModules`). A user-written function with a similar
+     * name has a source position (including a name clash that disabled collection).
+     */
+    private fun isGeneratedOwnModule(function: IrSimpleFunction): Boolean {
+        val owner = function.parent as? IrClass ?: return false
+        return function.startOffset == UNDEFINED_OFFSET && function.name == owner.collectorMemberName("__koinOwnModule")
+    }
 
     private fun insidePluginGeneratedCode(): Boolean {
         var parent: IrDeclarationParent? = transformContext.function

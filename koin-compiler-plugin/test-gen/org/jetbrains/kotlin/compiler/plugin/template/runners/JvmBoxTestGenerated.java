@@ -117,6 +117,12 @@ public class JvmBoxTestGenerated extends AbstractJvmBoxTest {
     }
 
     @Test
+    @TestMetadata("generated_module_bind_not_attached_to_dsl_hint.kt")
+    public void testGenerated_module_bind_not_attached_to_dsl_hint() {
+      runTest("koin-compiler-plugin/testData/box/dsl/generated_module_bind_not_attached_to_dsl_hint.kt");
+    }
+
+    @Test
     @TestMetadata("hints_package_no_annotations.kt")
     public void testHints_package_no_annotations() {
       runTest("koin-compiler-plugin/testData/box/dsl/hints_package_no_annotations.kt");
